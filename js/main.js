@@ -1,6 +1,6 @@
 import { loadManifest, getRows, toCandles, coverage, tfAvailable, tzOffsetFn, clearRangeCache, TF, TF_ORDER, DURATIONS, baseTf } from './data.js';
 import { computeAll, computeDisplay, readDisplaySignals, PRESETS, DEFAULT_PRESET_BY_MARKET, normalizeParams } from './indicators.js';
-import { Account, AI_TRADERS, AI_LEVELS, readChart, rng, FEE } from './traders.js';
+import { Account, AI_TRADERS, AI_LEVELS, readChart, rng, feeModel, MMR } from './traders.js';
 import { GameChart, priceFmt, volFmt, fmtLocal, COLORS } from './chart.js';
 import { LESSONS, lessonHTML } from './lessons.js';
 import { sfx, setSound } from './sound.js';
@@ -103,7 +103,7 @@ function renderHome() {
 }
 
 // ---------------- 設定頁 ----------------
-const setup = { market: 'crypto', cat: '全部', q: '', multi: false, asset: 'random', assets: [], dur: 'month', mode: 'open', short: true, ais: ['ma', 'rsi', 'macd', 'quant', 'hold'], aiLevel: 'normal' };
+const setup = { market: 'crypto', cat: '全部', q: '', multi: false, asset: 'random', assets: [], dur: 'month', mode: 'open', short: true, ais: ['ma', 'rsi', 'macd', 'quant', 'hold'], aiLevel: 'normal', lev: 1 };
 
 function segBind(el, cb) {
   el.addEventListener('click', (e) => {
@@ -138,7 +138,16 @@ function renderAssets() {
 }
 $('#cat-chips').addEventListener('click', (e) => { const c = e.target.closest('.chip'); if (!c) return; sfx('click'); setup.cat = c.dataset.cat; renderAssets(); });
 $('#asset-search').addEventListener('input', (e) => { setup.q = e.target.value; renderAssets(); });
+const LEVS = { crypto: [1, 2, 3, 5, 10, 20, 50, 100, 125], us: [1, 2, 4], tw: [1, 2.5] };
+const LEV_NOTE = { crypto: '永續合約', us: '保證金帳戶', tw: '融資融券' };
+function renderLev() {
+  const list = LEVS[setup.market];
+  if (!list.includes(setup.lev)) setup.lev = 1;
+  $('#opt-lev').innerHTML = list.map((v) => `<button data-v="${v}" class="${v === setup.lev ? 'on' : ''}">${v}x${v === 1 ? '<small>不開槓桿</small>' : ''}</button>`).join('');
+  $('#lev-note').textContent = setup.lev > 1 ? `${LEV_NOTE[setup.market]}，虧損達保證金會被強制平倉（爆倉）` : '';
+}
 function renderDur() {
+  renderLev();
   const kind = setup.market === 'crypto' ? 'crypto' : 'stock';
   $('#opt-dur').innerHTML = Object.entries(DURATIONS).map(([k, d]) => `<button data-v="${k}" class="${k === setup.dur ? 'on' : ''}">${d.label}<small>${d.sub}・每步 ${TF[d.base[kind]].step}</small></button>`).join('');
 }
@@ -158,6 +167,7 @@ $('#asset-grid').addEventListener('click', (e) => {
   renderAssets();
 });
 segBind($('#opt-dur'), (v) => { setup.dur = v; renderAssets(); });
+segBind($('#opt-lev'), (v) => { setup.lev = +v; renderLev(); });
 segBind($('#opt-multi'), (v) => { setup.multi = v === '1'; renderAssets(); });
 segBind($('#opt-mode'), (v) => (setup.mode = v));
 segBind($('#opt-short'), (v) => (setup.short = v === '1'));
@@ -196,7 +206,7 @@ $('#btn-start').onclick = () => {
   if (setup.multi) assets = setup.assets.length ? setup.assets.map((id) => manifest.assets.find((a) => a.id === id)) : shuffle(pool).slice(0, 3);
   else assets = [setup.asset === 'random' ? shuffle(pool)[0] : manifest.assets.find((a) => a.id === setup.asset)];
   if (!assets.length || assets.some((a) => !a)) { toast2('這個分類沒有符合的標的'); return; }
-  startGame({ assets, dur: setup.dur, blind: setup.mode === 'blind', allowShort: setup.short, ais: [...setup.ais], aiLevel: setup.aiLevel, seed: Math.floor(Math.random() * 1e9) });
+  startGame({ assets, dur: setup.dur, blind: setup.mode === 'blind', allowShort: setup.short, lev: setup.lev, ais: [...setup.ais], aiLevel: setup.aiLevel, seed: Math.floor(Math.random() * 1e9) });
 };
 $('#btn-daily').onclick = () => {
   sfx('click');
@@ -211,10 +221,12 @@ $('#btn-daily').onclick = () => {
 // 玩家可以隨時切換要看的 K 線週期；較大週期最後一根 K 棒會像實際盯盤一樣，隨時間即時變動。
 let game = null;
 let chart = null;
-let autoTimer = null;
+let autoTimer = null; // 時間流動的計時器
 
 const lowerBound = (arr, t) => { let lo = 0, hi = arr.length; while (lo < hi) { const m = (lo + hi) >> 1; if (arr[m].time < t) lo = m + 1; else hi = m; } return lo; };
 const lastLE = (arr, t) => lowerBound(arr, t + 1) - 1;
+// 最後一根 time ≤ T 的 K 棒（T 可以是小數）
+const idxLE = (arr, T) => { let lo = 0, hi = arr.length; while (lo < hi) { const m = (lo + hi) >> 1; if (arr[m].time <= T) lo = m + 1; else hi = m; } return lo - 1; };
 const assetLabel = (g, a) => (g.cfg.blind ? `標的 ${'ABCDE'[a]}` : g.A[a].asset.name);
 const assetIcon = (g, a) => (g.cfg.blind ? '❓' : g.A[a].asset.icon);
 
@@ -274,15 +286,32 @@ async function startGame(cfg) {
       if (x.idx[0] < 30) throw new Error('開賽前的歷史資料不足');
     }
 
+    // 4) 盤中報價：用拿得到的最細 K 線（加密貨幣當沖 1 分K、股票近 60 天 5 分K…），K 棒內依「開→高→低→收」模擬走勢
+    for (const x of A) {
+      const ftf = kind === 'crypto'
+        ? (cfg.dur === 'day' ? '1m' : btf === '1d' ? '1h' : '15m')
+        : ['5m', '1h', '1d'].find((tf) => tfAvailable(x.asset, tf, ws, we)) || btf;
+      loading(true, `載入 ${cfg.blind ? '神秘標的' : x.asset.name} 的盤中走勢…`);
+      x.fine = toCandles(await getRows(x.asset, ftf, ws, we + TF[ftf].sec)).filter((c) => c.time >= ws && c.time < we);
+      if (!x.fine.length) x.fine = x.base.filter((c) => c.time >= ws && c.time < we);
+      x.ftf = ftf; x.fsec = TF[ftf].sec;
+      const pi = lowerBound(x.base, ws) - 1;
+      x.prevClose = pi >= 0 ? x.base[pi].close : x.fine[0].open;
+      x.p0 = x.prevClose;
+    }
+
     const market = cfg.assets[0].market;
     const isTW = market === 'tw';
     const cash = isTW ? 1_000_000 : 100_000;
     const n = A.length;
+    const lev = cfg.lev || 1;
+    const fees = A.map((x) => feeModel(x.asset, { leverage: lev, allowShort: cfg.allowShort, dayTrade: cfg.dur === 'day' }));
     game = {
-      cfg, A, n, kind, btf, bsec, ws, we, timeline, k: 0, market,
+      cfg, A, n, kind, btf, bsec, ws, we, timeline, k: 0, market, T: ws, lev, fees, mmr: MMR[market],
+      speed: 5, playing: false, orders: [], orderType: 'market', oid: 1,
       cur: isTW ? 'NT$' : '$', cash, over: false,
-      me: new Account('me', cash, n),
-      ais: cfg.ais.map((id) => ({ def: AI_MAP[id], acc: new Account(id, cash, n), rand: rng(cfg.seed + id.length * 97), last: Array(n).fill(-99), held: Array(n).fill(false), mistakes: {}, mistakeLog: [] })),
+      me: new Account('me', cash, n, fees),
+      ais: cfg.ais.map((id) => ({ def: AI_MAP[id], acc: new Account(id, cash, n, fees), lev: Math.min(lev, AI_MAP[id].maxLev || 1), rand: rng(cfg.seed + id.length * 97), last: Array(n).fill(-99), held: Array(n).fill(false), mistakes: {}, mistakeLog: [] })),
       errMul: AI_LEVELS[cfg.aiLevel || 'normal'].mul,
       step: 0.5, focus: null, lastRank: null, sel: 0, tf: dur.view[kind],
       params: currentParams(market),
@@ -306,10 +335,13 @@ async function startGame(cfg) {
   const a0 = g.A[0].asset;
   $('#hud-icon').textContent = g.cfg.blind ? '❓' : g.n > 1 ? '🧺' : a0.icon;
   $('#hud-name').textContent = g.cfg.blind ? (g.n > 1 ? `神秘組合（${g.n} 檔）` : '神秘標的 ???') : g.n > 1 ? `組合：${g.A.map((x) => x.asset.name).join('、')}` : `${a0.name} ${a0.ticker}`;
-  $('#hud-meta').textContent = `${MARKET_NAME[g.market]} · ${DURATIONS[g.cfg.dur].label}（每步 ${TF[g.btf].step}）${g.cfg.blind ? ' · 盲測' : ''}${g.cfg.daily ? ' · 每日挑戰' : ''}`;
+  $('#hud-meta').innerHTML = `${MARKET_NAME[g.market]} · ${DURATIONS[g.cfg.dur].label} · <b class="lev">${g.lev}x</b> · <button class="linkbtn" id="btn-fee">手續費 ${esc(g.fees[0].name)}</button>${g.cfg.blind ? ' · 盲測' : ''}${g.cfg.daily ? ' · 每日挑戰' : ''}`;
+  $('#btn-fee').onclick = showFees;
   $('#sell-label').textContent = g.cfg.allowShort ? '賣出/空' : '賣出';
   $('#feed').innerHTML = '';
   $$('#opt-step button').forEach((b) => b.classList.toggle('on', b.dataset.v === '0.5'));
+  setOrderType('market');
+  renderSpeed();
   updateParamChip();
 
   show('game');
@@ -317,12 +349,12 @@ async function startGame(cfg) {
   renderTfChips();
   rebuildChart();
 
-  sysMsg(`🔔 比賽開始！${DURATIONS[g.cfg.dur].label}，共 ${g.timeline.length - 1} 步，每步 ${TF[g.btf].step}。起始資金 ${g.cur}${money(g.cash)}。上方可以切換 K 線週期，自己決定看短線還是長線。`);
+  sysMsg(`🔔 比賽開始！${DURATIONS[g.cfg.dur].label}、槓桿 ${g.lev}x，起始資金 ${g.cur}${money(g.cash)}。按 ▶ 讓時間開始流動（預設 5 倍速），隨時可以暫停想策略或切換倍速。手續費：${g.fees[0].note}。`);
   g.ais.forEach((x) => feedMsg(x.def, x.def.intro.replace(/[「」]/g, ''), null));
-  aiTurn(true);
+  aiTurn(g.ws, true);
   markAll();
   renderAll();
-  $('#btn-next').classList.add('pulse');
+  $('#btn-play').classList.add('pulse');
   if (!profile.tutorial) showTutorial();
 }
 
@@ -340,23 +372,61 @@ function tfList(a) {
   return TF_ORDER.filter((tf) => tfAvailable(g.A[a].asset, tf, g.ws, g.we) || g.A[a].views[tf]);
 }
 
-const nowT = () => game.timeline[game.k] + game.bsec; // 目前時間（這一步的 K 棒剛收完）
-function prices() { const g = game; return g.A.map((x) => x.base[x.idx[g.k]].close); }
+const nowT = () => game.T;
+// K 棒內的模擬走勢：收紅 開→低→高→收；收黑 開→高→低→收
+const pathPts = (c) => (c.close >= c.open ? [c.open, c.low, c.high, c.close] : [c.open, c.high, c.low, c.close]);
+function pathPrice(c, f) {
+  const p = pathPts(c); const x = Math.max(0, Math.min(1, f)) * 3; const k = Math.min(2, Math.floor(x));
+  return p[k] + (p[k + 1] - p[k]) * (x - k);
+}
+// K 棒內 [f0, f1] 這段走勢的最高與最低
+function pathRangeIn(c, f0, f1) {
+  let lo = Math.min(pathPrice(c, f0), pathPrice(c, f1)), hi = Math.max(pathPrice(c, f0), pathPrice(c, f1));
+  const p = pathPts(c);
+  for (const k of [1, 2]) if (k / 3 > f0 && k / 3 < f1) { lo = Math.min(lo, p[k]); hi = Math.max(hi, p[k]); }
+  return { lo, hi };
+}
+function priceAt(x, T) {
+  const i = idxLE(x.fine, T);
+  if (i < 0) return x.prevClose;
+  const c = x.fine[i];
+  return T >= c.time + x.fsec ? c.close : pathPrice(c, (T - c.time) / x.fsec);
+}
+function prices(T = game.T) { return game.A.map((x) => priceAt(x, T)); }
+// (t0, t1] 之間價格碰到的最高、最低
+function rangeBetween(x, t0, t1) {
+  let lo = Infinity, hi = -Infinity;
+  const i0 = Math.max(0, idxLE(x.fine, t0)), i1 = idxLE(x.fine, t1);
+  for (let i = i0; i <= i1; i++) {
+    const c = x.fine[i]; const f0 = (Math.max(t0, c.time) - c.time) / x.fsec, f1 = (Math.min(t1, c.time + x.fsec) - c.time) / x.fsec;
+    if (f1 <= f0 || f1 <= 0 || f0 >= 1) continue;
+    const r = pathRangeIn(c, Math.max(0, f0), Math.min(1, f1)); lo = Math.min(lo, r.lo); hi = Math.max(hi, r.hi);
+  }
+  if (lo === Infinity) { const p = priceAt(x, t1); lo = hi = p; }
+  return { lo, hi };
+}
 
-// 依目前時間組出畫面上的 K 線：已收完的 K 棒 + 正在形成的最後一根
-function viewBars(a, tf) {
-  const g = game; const x = g.A[a]; const rows = x.views[tf]; const T = nowT(); const sec = TF[tf].sec;
-  let n = lowerBound(rows, T - sec + 1);
-  while (n > 0 && rows[n - 1].time + sec > T) n--;
-  const bars = rows.slice(0, n);
-  const nx = rows[n];
+// 依時間 T 組出畫面上的 K 線：已收完的 K 棒 + 正在形成的最後一根（含盤中走勢）
+function viewBars(a, tf, T = game.T) {
+  const g = game; const x = g.A[a]; const rows = x.views[tf]; const sec = TF[tf].sec;
+  const n = Math.max(0, lowerBound(rows, Math.floor(T - sec) + 1));
+  let m = n; while (m > 0 && rows[m - 1].time + sec > T) m--;
+  const bars = rows.slice(0, m);
+  const nx = rows[m];
   if (nx && nx.time < T) {
-    const b = x.base; let i = lowerBound(b, nx.time); const end = x.idx[g.k];
-    if (i <= end) {
-      const f = { time: nx.time, open: b[i].open, high: b[i].high, low: b[i].low, close: b[i].close, volume: 0 };
-      for (; i <= end; i++) { f.high = Math.max(f.high, b[i].high); f.low = Math.min(f.low, b[i].low); f.close = b[i].close; f.volume += b[i].volume; }
-      bars.push(f);
+    let f = null;
+    const add = (o, h, l, c, v) => { if (!f) f = { time: nx.time, open: o, high: h, low: l, close: c, volume: v }; else { f.high = Math.max(f.high, h); f.low = Math.min(f.low, l); f.close = c; f.volume += v; } };
+    // 開賽前那段用基準 K 線
+    const b = x.base;
+    for (let i = lowerBound(b, nx.time); i < b.length && b[i].time < g.ws && b[i].time + g.bsec <= T; i++) add(b[i].open, b[i].high, b[i].low, b[i].close, b[i].volume);
+    // 開賽後用最細的 K 線，最後一根只算到 T
+    const F = x.fine;
+    for (let i = lowerBound(F, Math.max(nx.time, g.ws)); i < F.length && F[i].time < T; i++) {
+      const c = F[i];
+      if (c.time + x.fsec <= T) add(c.open, c.high, c.low, c.close, c.volume);
+      else { const fr = (T - c.time) / x.fsec; const r = pathRangeIn(c, 0, fr); add(c.open, r.hi, r.lo, pathPrice(c, fr), c.volume * fr); }
     }
+    if (f) bars.push(f);
   }
   return bars;
 }
@@ -379,6 +449,7 @@ function rebuildChart() {
   chart.onCrosshair(renderLegend);
   $('#sub-chips .chip[data-sub=kd]').textContent = g.params.kdName;
   updateMarkers();
+  renderOrders();
 }
 
 function renderTfChips() {
@@ -388,11 +459,11 @@ function renderTfChips() {
 $('#tf-chips').addEventListener('click', async (e) => {
   const c = e.target.closest('.chip'); if (!c || !game) return;
   const tf = c.dataset.tf; if (tf === game.tf) return;
-  sfx('click'); stopAuto();
+  sfx('click'); const was = game.playing; stopAuto();
   try { loading(true, `載入 ${TF[tf].long}…`); await ensureView(game.sel, tf); }
-  catch (err) { loading(false); toast(`😵 ${err.message}`, ''); return; }
+  catch (err) { loading(false); toast(`😵 ${err.message}`, ''); if (was) play(); return; }
   loading(false);
-  game.tf = tf; renderTfChips(); rebuildChart(); renderAll();
+  game.tf = tf; renderTfChips(); rebuildChart(); renderAll(); if (was) play();
 });
 
 function renderAssetTabs() {
@@ -401,7 +472,7 @@ function renderAssetTabs() {
   if (g.n < 2) return;
   const p = prices();
   el.innerHTML = g.A.map((x, a) => {
-    const p0 = x.base[x.idx[0]].close; const chg = p[a] / p0 - 1;
+    const chg = p[a] / x.p0 - 1;
     const ex = g.me.exposure(a, p);
     const pos = Math.abs(ex) < 0.005 ? '' : `<em class="${ex > 0 ? 'pos-t' : 'neg-t'}">${ex > 0 ? '多' : '空'}${Math.round(Math.abs(ex) * 100)}%</em>`;
     return `<button class="atab ${a === g.sel ? 'on' : ''}" data-a="${a}"><span>${assetIcon(g, a)}</span><b>${esc(assetLabel(g, a))}</b><small class="${chg >= 0 ? 'pos-t' : 'neg-t'}">${pct(chg, 1)}</small>${pos}</button>`;
@@ -438,27 +509,31 @@ function markAll() {
 }
 
 // AI：跟玩家看同樣的圖（同樣的參數、含未收盤 K 棒），各自用擅長的指標判斷，偶爾會判斷錯誤
-function aiCharts(a) {
+function aiCharts(a, te) {
   const g = game; const out = {};
   for (const role of ['entry', 'trend']) {
     const tf = g.aiTf[a][role]; if (!tf) continue;
-    const bars = viewBars(a, tf).slice(-700); // 700 根已足夠讓指標收斂
+    const bars = viewBars(a, tf, te).slice(-700); // 700 根已足夠讓指標收斂
     out[role] = readChart({ bars, disp: computeDisplay(bars, g.params), ind: computeAll(bars) }, TF[tf].label + (TF[tf].sec >= 86400 ? 'K' : ''));
   }
   return out;
 }
-function aiTurn(first = false) {
-  const g = game; const p = prices(); const t = g.timeline[g.k]; const w = 1 / g.n;
-  const charts = g.A.map((_, a) => (g.A[a].base[g.A[a].idx[g.k]].time === t || first ? aiCharts(a) : null));
+function aiTurn(te, first = false) {
+  const g = game; const p = prices(te); const w = 1 / g.n;
+  const charts = g.A.map((x, a) => {
+    const i = idxLE(x.base, te - 1);
+    return first || (i >= 0 && x.base[i].time + g.bsec === te) ? aiCharts(a, te) : null;
+  });
   for (const x of g.ais) {
+    if (x.acc.equity(p) <= 0) continue; // 已經爆倉歸零
     for (let a = 0; a < g.n; a++) {
       if (!charts[a]) continue; // 這檔這一步沒有新 K 棒
       const P = x.acc.pos[a];
-      const pos = x.acc.exposure(a, p) / w;
+      const pos = x.acc.exposure(a, p) / (w * x.lev);
       if (P.units === 0) x.held[a] = false;
       const unreal = P.units > 0 ? p[a] / P.cost - 1 : P.units < 0 ? P.cost / p[a] - 1 : 0;
       const ctx = {
-        entry: charts[a].entry, trend: charts[a].trend, pos: Math.abs(pos) < 1e-6 ? 0 : pos, unreal, first, rand: x.rand,
+        entry: charts[a].entry, trend: charts[a].trend, pos: Math.abs(pos) < 1e-6 ? 0 : pos, unreal: unreal * x.lev, first, rand: x.rand,
         errMul: g.errMul, allowShort: g.cfg.allowShort, since: g.k - x.last[a], held: x.held[a], markHeld: () => { x.held[a] = true; },
       };
       const d = x.def.decide(ctx);
@@ -467,11 +542,11 @@ function aiTurn(first = false) {
       if (d.noTrade) { feedMsg(x.def, tag + d.say, null); if (d.mistake) noteMistake(x, d.mistake, a); continue; }
       let target = d.target;
       if (!g.cfg.allowShort) target = Math.max(0, target);
-      const tr = x.acc.setExposure(a, target * w, p, nowT());
+      const tr = x.acc.setExposure(a, target * w * x.lev, p, te, x.lev);
       if (tr) {
         x.last[a] = g.k;
         if (d.mistake) { tr.mistake = d.mistake; noteMistake(x, d.mistake, a); }
-        feedMsg(x.def, tag + d.say, tr);
+        feedMsg(x.def, tag + d.say + (x.lev > 1 ? `（${x.lev}x）` : ''), tr);
       }
     }
   }
@@ -482,44 +557,152 @@ function noteMistake(x, type, a) {
   x.mistakeLog.push({ type, k: game.k, a });
 }
 
-function nextStep() {
-  const g = game;
-  if (!g || g.over) return;
-  if (g.k >= g.timeline.length - 1) return finishGame();
-  g.k++;
-  markAll();
-  aiTurn();
-  const v = computeView();
-  chart.updateTail(v.bars, v.disp, v.ind);
-  sfx('tick');
-  $('#btn-next').classList.remove('pulse');
-  renderAll();
-  if (g.k >= g.timeline.length - 1) { stopAuto(); setTimeout(finishGame, 700); }
+const SPEEDS = [[1, '1x'], [5, '5x'], [30, '30x'], [300, '5分/秒'], [3600, '1時/秒'], [86400, '1天/秒']];
+function renderSpeed() {
+  $('#speed-seg').innerHTML = SPEEDS.map(([v, t]) => `<button data-v="${v}" class="${v === game.speed ? 'on' : ''}">${t}</button>`).join('');
+  $('#btn-play').innerHTML = game.playing ? '<span>⏸</span><small>暫停</small>' : '<span>▶</span><small>開始</small>';
+  $('#btn-play').classList.toggle('on', game.playing);
+}
+function play() {
+  const g = game; if (!g || g.over || g.playing) return;
+  g.playing = true; $('#btn-play').classList.remove('pulse');
+  clearInterval(autoTimer); autoTimer = setInterval(() => advance(game.speed * 0.2), 200);
+  renderSpeed();
+}
+function stopAuto() {
+  clearInterval(autoTimer); autoTimer = null;
+  if (game) { game.playing = false; if ($('#btn-play')) renderSpeed(); }
+}
+const togglePlay = () => (game && game.playing ? stopAuto() : play());
+
+// 時間往前走 dt 秒：途中處理限價單成交、強制平倉、AI 判斷（每根基準 K 棒收盤時）
+function advance(dt) {
+  const g = game; if (!g || g.over) return;
+  let target = Math.min(g.we, g.T + dt);
+  // 股票休市時間直接跳到下一次開盤
+  if (g.kind === 'stock') {
+    const F = g.A[0].fine; const i = idxLE(F, g.T);
+    if (i >= 0 && g.T >= F[i].time + g.A[0].fsec && F[i + 1]) target = Math.max(target, F[i + 1].time + Math.min(dt, g.A[0].fsec));
+  }
+  let guard = 0;
+  while (!g.over && guard++ < 5000) {
+    const ev = g.k < g.timeline.length ? g.timeline[g.k] + g.bsec : Infinity;
+    const s2 = Math.min(target, ev);
+    moveTo(s2);
+    if (s2 === ev) { g.k++; markAll(); aiTurn(ev); }
+    if (g.k >= g.timeline.length || g.T >= g.we) { refresh(); stopAuto(); setTimeout(finishGame, 600); return; }
+    if (s2 >= target) break;
+  }
+  refresh();
+}
+function skipNext() { const g = game; if (!g || g.over) return; const ev = g.k < g.timeline.length ? g.timeline[g.k] + g.bsec : g.we; advance(Math.max(1, ev - g.T)); sfx('tick'); }
+
+// 把時間移到 t：限價單是否成交、有沒有人爆倉
+function moveTo(t) {
+  const g = game; const t0 = g.T; if (t <= t0) { g.T = Math.max(t0, t); return; }
+  const rng2 = g.A.map((x) => rangeBetween(x, t0, t));
+  g.T = t;
+  // 限價單
+  for (const o of g.orders.slice()) {
+    const r = rng2[o.a];
+    const hit = o.side === 'buy' ? r.lo <= o.price : r.hi >= o.price;
+    if (!hit) continue;
+    const p = prices(); p[o.a] = o.price;
+    const tr = g.me.trade(o.a, o.side === 'buy' ? o.units : -o.units, o.price, p, t, { maxGross: g.lev, maker: true });
+    g.orders.splice(g.orders.indexOf(o), 1);
+    if (tr) { toast(`✅ 限價${o.side === 'buy' ? '買' : '賣'}單成交 @ ${priceFmt(o.price)}`, o.side); sfx(o.side); feedMsg({ name: '你', avatar: '😎', color: cssVar('--accent') }, `限價${o.side === 'buy' ? '買進' : '賣出'}成交`, tr); updateMarkers(); }
+    else toast('⚠️ 限價單成交時保證金不足，已取消', '');
+    renderOrders();
+  }
+  // 強制平倉：用這段時間對自己最不利的價格檢查
+  const check = (acc, who) => {
+    const worst = acc.pos.map((P, a) => (P.units > 0 ? rng2[a].lo : P.units < 0 ? rng2[a].hi : prices()[a]));
+    const closed = acc.checkLiquidation(worst, g.mmr, t);
+    if (closed) {
+      if (who === 'me') { g.orders = []; renderOrders(); toast('💥 爆倉了！保證金不足被強制平倉', 'sell'); sfx('lose'); sysMsg('💥 你的部位被強制平倉（爆倉）。槓桿越大，越小的反向波動就會爆倉。'); updateMarkers(); }
+      else feedMsg(who.def, '💥 爆倉了……槓桿開太大', null);
+    }
+  };
+  check(g.me, 'me');
+  g.ais.forEach((x) => check(x.acc, x));
 }
 
+function refresh() {
+  const g = game; if (!chart) return;
+  const v = computeView();
+  chart.updateTail(v.bars, v.disp, v.ind);
+  renderAll();
+}
+
+function setOrderType(t) {
+  game.orderType = t;
+  $$('#otype button').forEach((b) => b.classList.toggle('on', b.dataset.v === t));
+  $('#limit-box').hidden = t !== 'limit';
+  if (t === 'limit') $('#limit-price').value = fmtInput(prices()[game.sel]);
+}
+const fmtInput = (v) => (v >= 100 ? v.toFixed(2) : v >= 1 ? v.toFixed(4) : v.toPrecision(5));
 function playerTrade(kind) {
   const g = game;
   if (!g || g.over) return;
-  const p = prices(); const a = g.sel;
+  const p = prices(); const a = g.sel; const eq = g.me.equity(p);
+  if (eq <= 0) { toast('資金已歸零', ''); sfx('error'); return; }
   const cur = g.me.exposure(a, p);
-  const minE = g.cfg.allowShort ? -1 : 0;
+  const L = g.lev; const minE = g.cfg.allowShort ? -L : 0;
+  const me = { name: '你', avatar: '😎', color: cssVar('--accent') };
+  if (kind !== 'flat' && g.orderType === 'limit') {
+    // 限價單：價格比市價好才掛單，否則立刻以市價成交
+    const lp = parseFloat($('#limit-price').value);
+    if (!(lp > 0)) { toast('請輸入限價', ''); sfx('error'); return; }
+    let units = (g.step * L * eq) / lp;
+    if (g.fees[a].lot) units = Math.floor(units);
+    if (units <= 0) { toast('資金不足以掛這張單', ''); sfx('error'); return; }
+    if (kind === 'sell' && !g.cfg.allowShort && g.me.pos[a].units <= 0) { toast('手上沒有部位可以賣', ''); sfx('error'); return; }
+    const marketable = kind === 'buy' ? lp >= p[a] : lp <= p[a];
+    if (!marketable) {
+      const u = kind === 'sell' && !g.cfg.allowShort ? Math.min(units, g.me.pos[a].units) : units;
+      g.orders.push({ id: g.oid++, a, side: kind, price: lp, units: u });
+      toast(`📌 掛限價${kind === 'buy' ? '買' : '賣'}單 @ ${priceFmt(lp)}`, kind); sfx('click');
+      renderOrders(); return;
+    }
+  }
   let target;
-  if (kind === 'buy') target = Math.min(1, Math.round((cur + g.step) * 4) / 4);
-  else if (kind === 'sell') target = Math.max(minE, Math.round((cur - g.step) * 4) / 4);
+  if (kind === 'buy') target = Math.min(L, cur + g.step * L);
+  else if (kind === 'sell') target = Math.max(minE, cur - g.step * L);
   else target = 0;
-  const t = g.me.setExposure(a, target, p, nowT());
+  if (kind === 'flat') g.orders = g.orders.filter((o) => o.a !== a);
+  const t = g.me.setExposure(a, target, p, g.T, L);
+  renderOrders();
   if (!t) {
-    const room = 1 - (g.me.gross(p) - Math.abs(cur));
-    toast(kind === 'flat' ? '目前沒有部位' : room < 0.02 ? '資金都用完了，先賣掉其他標的吧！' : kind === 'buy' ? '已經滿倉做多囉！' : g.cfg.allowShort ? '已經滿倉放空囉！' : '手上沒有部位可以賣', '');
+    toast(kind === 'flat' ? '目前沒有部位' : kind === 'buy' ? `已達 ${L}x 上限` : g.cfg.allowShort ? `已達 ${L}x 上限` : '手上沒有部位可以賣', '');
     sfx('error'); return;
   }
   sfx(t.side === 'buy' ? 'buy' : 'sell');
   const after = g.me.exposure(a, p);
-  const label = Math.abs(after) < 0.005 ? '平倉空手' : after > 0 ? `做多 ${Math.round(after * 100)}%` : `放空 ${Math.round(-after * 100)}%`;
-  toast(`${t.side === 'buy' ? '🟢 買進' : '🔴 賣出'}${g.n > 1 ? ` ${assetLabel(g, a)}` : ''} @ ${priceFmt(p[a])} → ${label}`, t.side);
-  feedMsg({ name: '你', avatar: '😎', color: cssVar('--accent') }, (g.n > 1 ? `【${assetLabel(g, a)}】` : '') + label, t);
+  const label = Math.abs(after) < 0.005 ? '平倉空手' : after > 0 ? `做多 ${expLabel(after)}` : `放空 ${expLabel(-after)}`;
+  toast(`${t.side === 'buy' ? '🟢 市價買進' : '🔴 市價賣出'}${g.n > 1 ? ` ${assetLabel(g, a)}` : ''} @ ${priceFmt(p[a])} → ${label}（手續費 ${g.cur}${t.fee.toFixed(2)}）`, t.side);
+  feedMsg(me, (g.n > 1 ? `【${assetLabel(g, a)}】` : '') + label, t);
   updateMarkers();
   renderAll();
+}
+const expLabel = (e) => (e > 1.001 ? `${e.toFixed(e >= 10 ? 0 : 1)}x` : `${Math.round(e * 100)}%`);
+
+function renderOrders() {
+  const g = game; const el = $('#orders');
+  el.hidden = !g.orders.length;
+  el.innerHTML = g.orders.map((o) => `<span class="ord ${o.side}">${g.n > 1 ? esc(assetLabel(g, o.a)) + ' ' : ''}限價${o.side === 'buy' ? '買' : '賣'} ${priceFmt(o.price)} × ${priceFmt(o.units)}<button data-id="${o.id}" aria-label="取消">✕</button></span>`).join('');
+  if (chart) chart.setOrderLines(g.orders.filter((o) => o.a === g.sel).map((o) => ({ price: o.price, color: o.side === 'buy' ? cssVar('--up') : cssVar('--down'), title: `限${o.side === 'buy' ? '買' : '賣'}` })));
+}
+$('#orders').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b || !game) return;
+  game.orders = game.orders.filter((o) => o.id !== +b.dataset.id); sfx('click'); renderOrders();
+});
+
+function showFees() {
+  const g = game; const wasPlaying = g.playing; stopAuto();
+  const rows = g.A.map((x, i) => `<li><b>${esc(assetLabel(g, i))}</b>：${esc(g.fees[i].note)}</li>`).join('');
+  modal(`<h2>💸 手續費與槓桿</h2><ul>${rows}</ul>
+    <p>市價單＝吃單（taker）費率；限價單掛著等成交＝掛單（maker）費率。槓桿 <b>${g.lev}x</b>，維持保證金 ${(g.mmr * 100).toFixed(1)}%：帳戶淨值跌破部位價值的 ${(g.mmr * 100).toFixed(1)}% 會被強制平倉。</p>
+    <p class="note">依各交易所／券商一般用戶（無 VIP、無折扣）公開費率。未計入合約資金費率與融資利息。</p>`, () => { if (wasPlaying) play(); });
 }
 
 // ---------------- 畫面更新 ----------------
@@ -529,14 +712,16 @@ function clockText(t) {
     const day = Math.floor((t - g.ws) / 86400) + 1; const d = new Date((t + off(t)) * 1000);
     return `第 ${day} 天${g.bsec < 86400 ? ` ${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}` : ''}`;
   }
-  return fmtLocal(t + off(t), g.bsec < 86400);
+  const txt = fmtLocal(t + off(t), true);
+  if (g.speed <= 30) { const d = new Date((t + off(t)) * 1000); return `${txt}:${String(d.getUTCSeconds()).padStart(2, '0')}`; }
+  return txt;
 }
 function renderAll() {
   const g = game; const p = prices();
-  const total = g.timeline.length - 1;
-  $('#hud-round').textContent = clockText(g.bsec < 86400 ? nowT() : g.timeline[g.k]);
-  $('#hud-total').textContent = `${g.k} / ${total} 步`;
-  $('#hud-bar').style.width = `${(g.k / total) * 100}%`;
+  $('#hud-round').textContent = clockText(g.T);
+  const left = Math.max(0, g.we - g.T);
+  $('#hud-total').textContent = `剩 ${left >= 86400 ? `${Math.floor(left / 86400)} 天 ` : ''}${Math.floor((left % 86400) / 3600)} 時${left < 86400 ? ` ${Math.floor((left % 3600) / 60)} 分` : ''}`;
+  $('#hud-bar').style.width = `${((g.T - g.ws) / (g.we - g.ws)) * 100}%`;
   const eq = g.me.equity(p); const ret = eq / g.cash - 1;
   $('#hud-equity').textContent = g.cur + money(eq);
   const rEl = $('#hud-ret'); rEl.textContent = pct(ret); rEl.className = 'ret ' + (ret >= 0 ? 'pos' : 'neg');
@@ -544,19 +729,22 @@ function renderAll() {
   // 目前標的的部位
   const a = g.sel; const ex = g.me.exposure(a, p);
   const fill = $('#pos-fill');
-  const w = Math.min(50, Math.abs(ex) * 50);
+  const w = Math.min(50, (Math.abs(ex) / g.lev) * 50);
   fill.style.left = ex >= 0 ? '50%' : `${50 - w}%`;
   fill.style.width = `${w}%`;
   fill.style.background = ex >= 0 ? 'var(--up)' : 'var(--down)';
   const gross = g.me.gross(p);
-  $('#pos-text').textContent = (g.n > 1 ? `${assetLabel(g, a)} ` : '') + (Math.abs(ex) < 0.005 ? '空手' : ex > 0 ? `做多 ${Math.round(ex * 100)}%` : `放空 ${Math.round(-ex * 100)}%`) + (g.n > 1 ? `（總 ${Math.round(gross * 100)}%）` : '');
+  $('#pos-text').textContent = (g.n > 1 ? `${assetLabel(g, a)} ` : '') + (Math.abs(ex) < 0.005 ? '空手' : ex > 0 ? `做多 ${expLabel(ex)}` : `放空 ${expLabel(-ex)}`) + (g.n > 1 ? `（總 ${expLabel(gross)}）` : '');
+  $('#pos-scale').innerHTML = `<span>空 ${g.lev}x</span><span>0</span><span>多 ${g.lev}x</span>`;
   const pnlEl = $('#pos-pnl'); const P = g.me.pos[a];
   if (P.units !== 0) {
     const unreal = P.units > 0 ? p[a] / P.cost - 1 : P.cost / p[a] - 1;
-    pnlEl.innerHTML = `成本 ${priceFmt(P.cost)} <span class="${unreal >= 0 ? 'pos-t' : 'neg-t'}">${pct(unreal)}</span>`;
+    const liq = g.lev > 1 ? g.me.liqPrice(a, p, g.mmr) : null;
+    pnlEl.innerHTML = `成本 ${priceFmt(P.cost)} <span class="${unreal >= 0 ? 'pos-t' : 'neg-t'}">${pct(unreal)}</span>${liq ? `　<span class="liq">強平 ${priceFmt(liq)}</span>` : ''}`;
     chart.setCostLine(P.cost, P.units > 0 ? '多單成本' : '空單成本');
   } else { pnlEl.textContent = ''; chart.setCostLine(null); }
   $('#btn-sell').disabled = !g.cfg.allowShort && P.units <= 0;
+  $('#last-price').textContent = priceFmt(p[a]);
 
   if (g.n > 1) renderAssetTabs();
   renderRanking();
@@ -624,7 +812,7 @@ function renderLegend(i) {
   const n = (v, k = 2) => (v == null ? '-' : v.toFixed(k));
   const asset = game.A[game.sel].asset;
   const volUnit = asset.market === 'tw' && !asset.id.startsWith('^') ? ' 張' : '';
-  const forming = i === bars.length - 1 && c.time + TF[game.tf].sec > nowT() ? '<span class="live">● 未收盤</span>' : '';
+  const forming = i === bars.length - 1 && c.time + TF[game.tf].sec > game.T ? '<span class="live">● 未收盤</span>' : '';
   let html = `<div class="ohlc"><b>${TF[game.tf].long}</b> 開 ${f(c.open)} 高 ${f(c.high)} 低 ${f(c.low)} 收 ${f(c.close)} <span class="${chg >= 0 ? 'pos-t' : 'neg-t'}">${pct(chg)}</span>　量 ${volFmt(c.volume)}${volUnit} ${forming}</div>`;
   if (chart.overlays.ma) html += d.ma.map((m) => `<span style="color:${m.color}">MA${m.n} ${f(m.v[i])}</span>`).join('');
   if (chart.overlays.boll) html += `<span style="color:${COLORS.boll}">BOLL(${d.p.boll.n},${d.p.boll.k}) 上 ${f(d.boll.upper[i])} 中 ${f(d.boll.mid[i])} 下 ${f(d.boll.lower[i])}</span>`;
@@ -664,15 +852,16 @@ function toast(text, cls) {
 $('#btn-buy').onclick = () => playerTrade('buy');
 $('#btn-sell').onclick = () => playerTrade('sell');
 $('#btn-flat').onclick = () => playerTrade('flat');
-$('#btn-next').onclick = () => nextStep();
-$('#btn-auto').onclick = () => (autoTimer ? stopAuto() : startAuto());
+$('#btn-play').onclick = () => { sfx('click'); togglePlay(); };
+$('#btn-skip').onclick = () => skipNext();
+$('#speed-seg').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b || !game) return; game.speed = +b.dataset.v; sfx('click'); renderSpeed(); });
+$('#otype').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b || !game) return; sfx('click'); setOrderType(b.dataset.v); });
+$('#limit-box').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-d]'); if (!b) return;
+  const inp = $('#limit-price'); const v = parseFloat(inp.value) || prices()[game.sel];
+  inp.value = fmtInput(v * (1 + (+b.dataset.d) / 100));
+});
 segBind($('#opt-step'), (v) => game && (game.step = +v));
-function startAuto() {
-  if (!game || game.over) return;
-  $('#btn-auto').classList.add('on');
-  autoTimer = setInterval(nextStep, settings.speed);
-}
-function stopAuto() { clearInterval(autoTimer); autoTimer = null; $('#btn-auto').classList.remove('on'); }
 
 $('#overlay-chips').addEventListener('click', (e) => {
   const c = e.target.closest('.chip'); if (!c || !chart) return;
@@ -692,11 +881,11 @@ $('#btn-ind-help').onclick = () => {
 };
 
 $('#btn-pause').onclick = () => {
-  stopAuto();
-  modal(`<h2>⏸ 暫停</h2><p>${esc($('#hud-name').textContent)}・${DURATIONS[game.cfg.dur].label}・第 ${game.k} / ${game.timeline.length - 1} 步</p>
-    <p>快捷鍵：<b>B</b> 買進、<b>S</b> 賣出、<b>C</b> 平倉、<b>空白鍵</b> 下一步、<b>A</b> 自動播放</p>
+  const was = game.playing; stopAuto();
+  modal(`<h2>⏸ 暫停</h2><p>${esc($('#hud-name').textContent)}・${DURATIONS[game.cfg.dur].label}・${esc($('#hud-total').textContent)}</p>
+    <p>快捷鍵：<b>B</b> 買進、<b>S</b> 賣出、<b>C</b> 平倉、<b>空白鍵</b> 暫停／播放、<b>→</b> 跳到下一根 K 線</p>
     <div class="modal-actions"><button class="btn" id="pm-params">⚙️ 指標參數</button><button class="btn" id="pm-tut">📖 玩法說明</button><button class="btn" id="pm-quit">🏳️ 放棄回主選單</button><button class="btn btn-primary" id="pm-go">▶ 繼續</button></div>`);
-  $('#pm-go').onclick = closeModal;
+  $('#pm-go').onclick = () => { closeModal(); if (was) play(); };
   $('#pm-tut').onclick = showTutorial;
   $('#pm-params').onclick = openParams;
   $('#pm-quit').onclick = () => { closeModal(); game = null; show('home'); };
@@ -706,11 +895,11 @@ document.addEventListener('keydown', (e) => {
   if (!$('#screen-game').classList.contains('active') || !game || game.over || !$('#modal').hidden) return;
   if (e.target.matches('input, textarea')) return;
   const k = e.key.toLowerCase();
-  if (k === ' ' || k === 'arrowright' || k === 'n') { e.preventDefault(); nextStep(); }
+  if (k === ' ') { e.preventDefault(); togglePlay(); }
+  else if (k === 'arrowright' || k === 'n') { e.preventDefault(); skipNext(); }
   else if (k === 'b') playerTrade('buy');
   else if (k === 's') playerTrade('sell');
   else if (k === 'c') playerTrade('flat');
-  else if (k === 'a') autoTimer ? stopAuto() : startAuto();
 });
 
 function showTutorial() {
@@ -718,8 +907,9 @@ function showTutorial() {
   const steps = [
     ['🕯️', '看懂 K 線', '圖上方可以切換 K 線週期（5分、15分、1時、4時、日、週）：想做短線就看小週期，想看大方向就切到日K、週K。最後一根標「未收盤」的 K 棒會隨時間變動，跟實際盯盤一樣。'],
     ['🧭', '技術小幫手', '圖表下方的「技術小幫手」會用白話告訴你現在指標的狀態，▲ 偏多、▼ 偏空。不知道指標意思就按「❓ 這是什麼」。'],
-    ['🟢', '下單', '按「買進」做多、「賣出/空」減碼或放空、「平倉」全部出場。每次下單的大小可以選 25% / 50% / 100%。成交價是目前的最新價格，手續費 0.1%。多標的模式可以用上方的標的分頁切換要交易哪一檔。'],
-    ['▶', '推進時間', '想好了就按「下一步 ▶」（或空白鍵）讓時間往前走一小段（當沖每步 15 分鐘或 5 分鐘、長期每步 1 天）。⏩ 是自動播放。AI 對手也會同時交易，右邊可以看到牠們的想法。'],
+    ['🟢', '下單', '按「買進」做多、「賣出/空」減碼或放空、「平倉」全部出場。每次下單的大小是可用額度的 25% / 50% / 100%。手續費依各交易所真實費率計算（點上方「手續費」可查看）。多標的模式可以用上方的標的分頁切換要交易哪一檔。'],
+    ['▶', '時間流動', '按 ▶ 讓時間開始走（預設 5 倍速：現實 1 秒＝市場 5 秒），K 線會即時跳動。隨時可以 ⏸ 暫停想策略，或切換 1x、30x、5分/秒、1時/秒、1天/秒。⏭ 直接跳到下一根 K 線收盤。'],
+    ['📝', '市價與限價、槓桿', '市價單立刻成交（吃單手續費）；限價單掛在你設定的價格，價格碰到才成交（掛單手續費較低）。開槓桿時注意「強平價」，價格碰到就會爆倉！'],
     ['🏆', '目標', '時間到時資產最多的人獲勝！點排行榜上的 AI，可以在圖上看到它的買賣點，偷學它的招式。'],
   ];
   let k = 0;
@@ -745,7 +935,7 @@ function finishGame() {
   const total = rows.length;
   const a = g.A[0].asset;
   const last = g.timeline.length - 1;
-  const rets = g.A.map((x) => x.base[x.idx[last]].close / x.base[x.idx[0]].close - 1);
+  const rets = g.A.map((x) => priceAt(x, g.we) / x.p0 - 1);
   const mkt = rets.reduce((p, q) => p + q, 0) / g.n; // 平均分配買進持有
 
   // 標題
@@ -753,7 +943,7 @@ function finishGame() {
   const [tt] = titles[myRank] || [myRank === total ? '🐒 最後一名…再接再厲！' : `第 ${myRank} 名，繼續加油！`];
   $('#result-title').textContent = tt;
   const off = g.A[0].off;
-  const span = `${fmtLocal(g.ws + off(g.ws), g.bsec < 86400)} → ${fmtLocal(g.timeline[last] + g.bsec + off(g.timeline[last]), g.bsec < 86400)}`;
+  const span = `${fmtLocal(g.ws + off(g.ws), g.bsec < 86400)} → ${fmtLocal(g.timeline[last] + g.bsec + off(g.timeline[last]), g.bsec < 86400)}｜槓桿 ${g.lev}x`;
   const names = g.A.map((x, i) => `<b>${x.asset.icon} ${esc(x.asset.name)} ${esc(x.asset.ticker)}</b>（${esc(x.asset.exchange)}，<span class="${rets[i] >= 0 ? 'pos-t' : 'neg-t'}">${pct(rets[i])}</span>）`).join('、');
   $('#result-sub').innerHTML = `${g.cfg.blind ? '🙈 謎底揭曉：' : ''}${names}<br>${DURATIONS[g.cfg.dur].label}｜${span}${g.n > 1 ? `｜平均漲跌 <b class="${mkt >= 0 ? 'pos-t' : 'neg-t'}">${pct(mkt)}</b>` : ''}`;
 
@@ -772,6 +962,8 @@ function finishGame() {
     ['最大回撤', pct(-myStats.mdd)],
     ['交易次數', myStats.trades],
     ['勝率', myStats.winRate == null ? '-' : `${Math.round(myStats.winRate * 100)}%`],
+    ['手續費', g.cur + money(myStats.fees)],
+    ['爆倉次數', myStats.liquidated],
   ].map(([k, v]) => `<div class="stat"><small>${k}</small><b>${v}</b></div>`).join('');
 
   // 經驗值與成就
@@ -841,6 +1033,7 @@ function coachTips(g, rows, myRank, st, mkt) {
   } else tips.push('你打敗了所有 AI！試試其他對戰時長、多標的組合或盲測模式來挑戰自己。');
   if (st.ret < hold - 0.02 && hold > 0) tips.push(`同期「買進持有」（平均分配）可以賺 ${pct(hold)}，比你多。上漲趨勢中，<b>抱得住</b>往往比頻繁進出更重要。`);
   if (hold < -0.05 && st.ret > hold) tips.push(`標的同期下跌 ${pct(hold)}，你成功躲過了大部分跌幅${st.ret > 0 ? '，還賺到錢，太強了' : ''}！`);
+  if (st.liquidated) tips.push(`你被強制平倉了 ${st.liquidated} 次。${g.lev}x 槓桿下，價格只要反向約 ${(100 / g.lev).toFixed(1)}% 就會賠光保證金，記得降低槓桿或設停損。`);
   if (st.trades > (g.timeline.length - 1) / 4) tips.push(`你交易了 ${st.trades} 次，手續費共 ${g.cur}${money(st.fees)}。<b>過度交易</b>是散戶最常見的問題，等明確訊號再出手。`);
   if (st.trades === 0) tips.push('整局都沒出手。觀察也是一種學習，但試著在小幫手出現強烈訊號時，用 25% 小部位試試看！');
   if (st.mdd > 0.15) tips.push(`你的最大回撤達 ${pct(-st.mdd)}。看錯方向時要果斷<b>停損</b>，或降低每次下單比例。`);
@@ -979,7 +1172,7 @@ function openParams() {
     manifest = await loadManifest();
     const counts = { crypto: 0, us: 0, tw: 0 };
     manifest.assets.forEach((a) => counts[a.market]++);
-    $('#data-note').innerHTML = `📡 收錄 ${counts.crypto} 檔加密貨幣・${counts.us} 檔美股・${counts.tw} 檔台股真實 K 線<br>資料更新：${new Date(manifest.updated).toLocaleString('zh-TW')}　手續費每次 ${FEE * 100}%<br><small>本遊戲僅供學習，不構成任何投資建議</small>`;
+    $('#data-note').innerHTML = `📡 收錄 ${counts.crypto} 檔加密貨幣・${counts.us} 檔美股・${counts.tw} 檔台股真實 K 線<br>資料更新：${new Date(manifest.updated).toLocaleString('zh-TW')}　手續費依各交易所真實費率<br><small>本遊戲僅供學習，不構成任何投資建議</small>`;
     renderAssets();
   } catch (e) {
     $('#data-note').textContent = '⚠️ 無法載入市場資料：' + e.message;

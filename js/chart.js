@@ -187,6 +187,11 @@ export class GameChart {
     if (price) this.costLine = this.s.candle.createPriceLine({ price, color: '#ffc94d', lineStyle: 1, lineWidth: 1, axisLabelVisible: true, title: label });
   }
 
+  setOrderLines(list) {
+    (this.orderLines || []).forEach((l) => this.s.candle.removePriceLine(l));
+    this.orderLines = list.map((o) => this.s.candle.createPriceLine({ price: o.price, color: o.color, lineStyle: 2, lineWidth: 1, axisLabelVisible: true, title: o.title }));
+  }
+
   onCrosshair(fn) {
     this.chart.subscribeCrosshairMove((param) => {
       const i = param.time != null ? this.idxOf.get(param.time) : null;

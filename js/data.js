@@ -2,6 +2,7 @@
 // 時間一律用 UTC 秒；畫圖時才依市場時區換算顯示。
 
 export const TF = {
+  '1m': { step: '1 分鐘', sec: 60, label: '1分', long: '1 分K', binance: '1m' },
   '5m': { step: '5 分鐘', sec: 300, label: '5分', long: '5 分K', binance: '5m' },
   '15m': { step: '15 分鐘', sec: 900, label: '15分', long: '15 分K', binance: '15m' },
   '1h': { step: '1 小時', sec: 3600, label: '1時', long: '1 小時K', binance: '1h' },
@@ -9,7 +10,7 @@ export const TF = {
   '1d': { step: '1 天', sec: 86400, label: '日', long: '日K', binance: '1d' },
   '1w': { step: '1 週', sec: 604800, label: '週', long: '週K', binance: '1w' },
 };
-export const TF_ORDER = ['5m', '15m', '1h', '4h', '1d', '1w'];
+export const TF_ORDER = ['1m', '5m', '15m', '1h', '4h', '1d', '1w'];
 
 // 對戰時長：base = 每按一次「下一步」推進的時間；view = 開局預設看的 K 線週期
 export const DURATIONS = {

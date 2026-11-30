@@ -81,6 +81,10 @@
               <button data-v="blind">🙈 盲測 <small>結束才揭曉</small></button>
             </div>
           </div>
+          <div class="opt opt-wide">
+            <label>🎚 槓桿 <small id="lev-note" class="lev-note"></small></label>
+            <div class="seg seg-wrap" id="opt-lev"></div>
+          </div>
           <div class="opt">
             <label>允許放空</label>
             <div class="seg" id="opt-short">
@@ -175,19 +179,31 @@
       </aside>
     </div>
 
+    <div class="orders" id="orders" hidden></div>
     <div class="action-bar">
       <div class="pos-box">
         <div class="pos-label">目前部位 <b id="pos-text">空手</b></div>
         <div class="pos-meter"><div class="pos-zero"></div><i id="pos-fill"></i></div>
-        <div class="pos-scale"><span>空 100%</span><span>0</span><span>多 100%</span></div>
+        <div class="pos-scale" id="pos-scale"><span>空</span><span>0</span><span>多</span></div>
         <div class="pos-pnl" id="pos-pnl"></div>
       </div>
-      <div class="size-box">
-        <label>每次下單</label>
-        <div class="seg seg-sm" id="opt-step">
-          <button data-v="0.25">25%</button>
-          <button data-v="0.5" class="on">50%</button>
-          <button data-v="1">100%</button>
+      <div class="order-box">
+        <div class="order-row">
+          <div class="seg seg-sm" id="otype">
+            <button data-v="market" class="on">市價</button>
+            <button data-v="limit">限價</button>
+          </div>
+          <div class="seg seg-sm" id="opt-step">
+            <button data-v="0.25">25%</button>
+            <button data-v="0.5" class="on">50%</button>
+            <button data-v="1">100%</button>
+          </div>
+        </div>
+        <div class="order-row">
+          <span class="last">現價 <b id="last-price">-</b></span>
+          <div class="limit-box" id="limit-box" hidden>
+            <button data-d="-1">-1%</button><input id="limit-price" inputmode="decimal" aria-label="限價"><button data-d="1">+1%</button>
+          </div>
         </div>
       </div>
       <div class="trade-btns">
@@ -195,9 +211,12 @@
         <button class="btn btn-sell" id="btn-sell"><span id="sell-label">賣出</span><small>S</small></button>
         <button class="btn btn-flat" id="btn-flat"><span>平倉</span><small>C</small></button>
       </div>
-      <div class="play-btns">
-        <button class="btn btn-next" id="btn-next"><span>下一步 ▶</span><small>空白鍵</small></button>
-        <button class="btn btn-auto" id="btn-auto" title="自動播放 (A)">⏩</button>
+      <div class="play-box">
+        <div class="play-row">
+          <button class="btn btn-play" id="btn-play"><span>▶</span><small>開始</small></button>
+          <button class="btn btn-skip" id="btn-skip" title="跳到下一根 K 線收盤（→）">⏭</button>
+        </div>
+        <div class="seg seg-sm speed-seg" id="speed-seg"></div>
       </div>
     </div>
   </section>

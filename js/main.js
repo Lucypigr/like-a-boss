@@ -340,6 +340,8 @@ async function startGame(cfg) {
   $('#sell-label').textContent = g.cfg.allowShort ? '賣出/空' : '賣出';
   $('#feed').innerHTML = '';
   $$('#opt-step button').forEach((b) => b.classList.toggle('on', b.dataset.v === '0.5'));
+  g.active = g.A[0].fine.length * g.A[0].fsec;
+  g.speed = defaultSpeed(g.active);
   setOrderType('market');
   renderSpeed();
   updateParamChip();
@@ -349,7 +351,7 @@ async function startGame(cfg) {
   renderTfChips();
   rebuildChart();
 
-  sysMsg(`🔔 比賽開始！${DURATIONS[g.cfg.dur].label}、槓桿 ${g.lev}x，起始資金 ${g.cur}${money(g.cash)}。按 ▶ 讓時間開始流動（預設 5 倍速），隨時可以暫停想策略或切換倍速。手續費：${g.fees[0].note}。`);
+  sysMsg(`🔔 比賽開始！${DURATIONS[g.cfg.dur].label}、槓桿 ${g.lev}x，起始資金 ${g.cur}${money(g.cash)}。按 ▶ 讓時間開始流動，預設速度「${SPEEDS.find(([v]) => v === g.speed)[1]}」，照這個速度大約 ${fmtDur(g.active / g.speed)} 玩完；隨時可以暫停想策略或切換倍速。手續費：${g.fees[0].note}。`);
   g.ais.forEach((x) => feedMsg(x.def, x.def.intro.replace(/[「」]/g, ''), null));
   aiTurn(g.ws, true);
   markAll();
@@ -557,11 +559,18 @@ function noteMistake(x, type, a) {
   x.mistakeLog.push({ type, k: game.k, a });
 }
 
-const SPEEDS = [[1, '1x'], [5, '5x'], [30, '30x'], [300, '5分/秒'], [3600, '1時/秒'], [86400, '1天/秒']];
+const SPEEDS = [[1, '1x'], [5, '5x'], [30, '30x'], [60, '1分/秒'], [300, '5分/秒'], [900, '15分/秒'], [3600, '1時/秒'], [14400, '4時/秒'], [86400, '1天/秒']];
+// 預設速度：讓一局大約 6 分鐘玩完（以實際有交易的時間計算，股票休市不算）
+function defaultSpeed(activeSec) {
+  const ideal = activeSec / 360;
+  return SPEEDS.reduce((best, [v]) => (Math.abs(Math.log(v / ideal)) < Math.abs(Math.log(best / ideal)) - 1e-9 ? v : best), SPEEDS[0][0]);
+}
+const fmtDur = (sec) => (sec >= 3600 ? `${Math.floor(sec / 3600)} 小時 ${Math.round((sec % 3600) / 60)} 分` : sec >= 60 ? `${Math.round(sec / 60)} 分鐘` : `${Math.round(sec)} 秒`);
 function renderSpeed() {
   $('#speed-seg').innerHTML = SPEEDS.map(([v, t]) => `<button data-v="${v}" class="${v === game.speed ? 'on' : ''}">${t}</button>`).join('');
   $('#btn-play').innerHTML = game.playing ? '<span>⏸</span><small>暫停</small>' : '<span>▶</span><small>開始</small>';
   $('#btn-play').classList.toggle('on', game.playing);
+  $('#speed-eta').textContent = `約 ${fmtDur(Math.max(0, (game.active || 0) * (1 - (game.T - game.ws) / (game.we - game.ws))) / game.speed)} 結束`;
 }
 function play() {
   const g = game; if (!g || g.over || g.playing) return;
@@ -855,6 +864,8 @@ $('#btn-flat').onclick = () => playerTrade('flat');
 $('#btn-play').onclick = () => { sfx('click'); togglePlay(); };
 $('#btn-skip').onclick = () => skipNext();
 $('#speed-seg').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b || !game) return; game.speed = +b.dataset.v; sfx('click'); renderSpeed(); });
+setInterval(() => { if (game && game.playing && $('#speed-eta')) renderSpeedEta(); }, 2000);
+function renderSpeedEta() { $('#speed-eta').textContent = `約 ${fmtDur(Math.max(0, game.active * (1 - (game.T - game.ws) / (game.we - game.ws))) / game.speed)} 結束`; }
 $('#otype').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b || !game) return; sfx('click'); setOrderType(b.dataset.v); });
 $('#limit-box').addEventListener('click', (e) => {
   const b = e.target.closest('button[data-d]'); if (!b) return;
@@ -908,7 +919,7 @@ function showTutorial() {
     ['🕯️', '看懂 K 線', '圖上方可以切換 K 線週期（5分、15分、1時、4時、日、週）：想做短線就看小週期，想看大方向就切到日K、週K。最後一根標「未收盤」的 K 棒會隨時間變動，跟實際盯盤一樣。'],
     ['🧭', '技術小幫手', '圖表下方的「技術小幫手」會用白話告訴你現在指標的狀態，▲ 偏多、▼ 偏空。不知道指標意思就按「❓ 這是什麼」。'],
     ['🟢', '下單', '按「買進」做多、「賣出/空」減碼或放空、「平倉」全部出場。每次下單的大小是可用額度的 25% / 50% / 100%。手續費依各交易所真實費率計算（點上方「手續費」可查看）。多標的模式可以用上方的標的分頁切換要交易哪一檔。'],
-    ['▶', '時間流動', '按 ▶ 讓時間開始走（預設 5 倍速：現實 1 秒＝市場 5 秒），K 線會即時跳動。隨時可以 ⏸ 暫停想策略，或切換 1x、30x、5分/秒、1時/秒、1天/秒。⏭ 直接跳到下一根 K 線收盤。'],
+    ['▶', '時間流動', '按 ▶ 讓時間開始走，K 線會即時跳動。預設速度會依對戰時長自動調整，讓一局大約 6 分鐘玩完（例如加密貨幣當沖是 5分/秒：現實 1 秒＝市場 5 分鐘）。隨時可以 ⏸ 暫停想策略，或切換 1x、5x、30x……1天/秒。⏭ 直接跳到下一根 K 線收盤。'],
     ['📝', '市價與限價、槓桿', '市價單立刻成交（吃單手續費）；限價單掛在你設定的價格，價格碰到才成交（掛單手續費較低）。開槓桿時注意「強平價」，價格碰到就會爆倉！'],
     ['🏆', '目標', '時間到時資產最多的人獲勝！點排行榜上的 AI，可以在圖上看到它的買賣點，偷學它的招式。'],
   ];

@@ -522,3 +522,15 @@ small { font-weight: 500; }
   .legend { font-size: 10px; max-width: calc(100% - 60px); }
   .chart-box { height: 42vh; }
 }
+
+.speed-seg { overflow-x: auto; scrollbar-width: none; }
+.speed-seg button { flex: 0 0 auto; min-width: 44px; }
+.speed-eta { font-size: 11px; color: var(--muted); text-align: center; }
+@media (max-width: 980px) { .play-box { flex-wrap: wrap; } .speed-eta { flex: 1 1 100%; } }
+.play-box, .speed-seg { min-width: 0; }
+@media (max-width: 980px) {
+  .play-box { flex-wrap: nowrap; align-items: center; }
+  .speed-seg { flex: 1 1 0; }
+  .speed-eta { display: none; }
+}
+@media (max-width: 560px) { .speed-seg button { min-width: 40px; } }

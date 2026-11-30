@@ -95,7 +95,7 @@ function renderHome() {
 }
 
 // ---------------- 設定頁 ----------------
-const setup = { market: 'crypto', asset: null, tf: '1d', rounds: 80, mode: 'open', short: true, ais: ['ma', 'rsi', 'macd', 'hold'] };
+const setup = { market: 'crypto', cat: '全部', q: '', asset: null, tf: '1d', rounds: 80, mode: 'open', short: true, ais: ['ma', 'rsi', 'macd', 'hold'] };
 
 function segBind(el, cb) {
   el.addEventListener('click', (e) => {
@@ -106,12 +106,22 @@ function segBind(el, cb) {
 }
 function renderAssets() {
   $$('.market-card').forEach((c) => c.classList.toggle('on', c.dataset.market === setup.market));
-  const list = manifest.assets.filter((a) => a.market === setup.market);
-  if (!list.find((a) => a.id === setup.asset)) setup.asset = 'random';
-  $('#asset-grid').innerHTML = `<button class="asset random ${setup.asset === 'random' ? 'on' : ''}" data-id="random"><span class="ai">🎲</span><div><b>隨機抽一檔</b><small>考驗臨場判斷</small></div></button>` +
-    list.map((a) => `<button class="asset ${setup.asset === a.id ? 'on' : ''}" data-id="${esc(a.id)}"><span class="ai">${a.icon}</span><div><b>${esc(a.name)}</b><small>${esc(a.ticker)} · ${esc(a.exchange)}</small></div></button>`).join('');
+  const all = manifest.assets.filter((a) => a.market === setup.market);
+  const cats = [...new Set(all.map((a) => a.cat).filter(Boolean))];
+  if (setup.cat !== '全部' && !cats.includes(setup.cat)) setup.cat = '全部';
+  $('#cat-chips').innerHTML = ['全部', ...cats].map((c) => `<button class="chip ${c === setup.cat ? 'on' : ''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('');
+  const q = setup.q.trim().toLowerCase();
+  const list = all.filter((a) => (setup.cat === '全部' || a.cat === setup.cat) &&
+    (!q || [a.name, a.ticker, a.id, a.exchange].some((x) => String(x).toLowerCase().includes(q))));
+  if (setup.asset !== 'random' && !all.find((a) => a.id === setup.asset)) setup.asset = 'random';
+  $('#asset-count').textContent = `（共 ${all.length} 檔${list.length !== all.length ? `，顯示 ${list.length} 檔` : ''}）`;
+  $('#asset-grid').innerHTML = `<button class="asset random ${setup.asset === 'random' ? 'on' : ''}" data-id="random"><span class="ai">🎲</span><div><b>隨機抽一檔</b><small>${setup.cat === '全部' ? '考驗臨場判斷' : `從「${esc(setup.cat)}」抽`}</small></div></button>` +
+    list.map((a) => `<button class="asset ${setup.asset === a.id ? 'on' : ''}" data-id="${esc(a.id)}"><span class="ai">${a.icon}</span><div><b>${esc(a.name)}</b><small>${esc(a.ticker)} · ${esc(a.exchange)}</small></div></button>`).join('') +
+    (list.length ? '' : '<div class="empty" style="grid-column:1/-1">找不到符合的標的</div>');
   renderTf();
 }
+$('#cat-chips').addEventListener('click', (e) => { const c = e.target.closest('.chip'); if (!c) return; sfx('click'); setup.cat = c.dataset.cat; renderAssets(); });
+$('#asset-search').addEventListener('input', (e) => { setup.q = e.target.value; renderAssets(); });
 function renderTf() {
   const list = manifest.assets.filter((a) => a.market === setup.market);
   const a = list.find((x) => x.id === setup.asset);
@@ -119,7 +129,7 @@ function renderTf() {
   if (!tfs.find(([k]) => k === setup.tf)) setup.tf = '1d';
   $('#opt-tf').innerHTML = tfs.map(([k, v]) => `<button data-v="${k}" class="${k === setup.tf ? 'on' : ''}">${v.label}</button>`).join('');
 }
-$('#market-tabs').addEventListener('click', (e) => { const c = e.target.closest('.market-card'); if (!c) return; sfx('click'); setup.market = c.dataset.market; setup.asset = 'random'; renderAssets(); });
+$('#market-tabs').addEventListener('click', (e) => { const c = e.target.closest('.market-card'); if (!c) return; sfx('click'); setup.market = c.dataset.market; setup.asset = 'random'; setup.cat = '全部'; setup.q = ''; $('#asset-search').value = ''; renderAssets(); });
 $('#asset-grid').addEventListener('click', (e) => { const b = e.target.closest('.asset'); if (!b) return; sfx('click'); setup.asset = b.dataset.id; renderAssets(); });
 segBind($('#opt-tf'), (v) => (setup.tf = v));
 segBind($('#opt-rounds'), (v) => (setup.rounds = +v));
@@ -147,7 +157,7 @@ $('#btn-random-ai').onclick = () => { const ids = AI_TRADERS.map((a) => a.id).so
 $('#btn-to-step2').onclick = () => { sfx('click'); $('#setup-step1').hidden = true; $('#setup-step2').hidden = false; $('#step2').classList.add('on'); renderAIs(); window.scrollTo(0, 0); };
 $('#btn-back-step1').onclick = () => { sfx('click'); $('#setup-step1').hidden = false; $('#setup-step2').hidden = true; $('#step2').classList.remove('on'); };
 $('#btn-start').onclick = () => {
-  const list = manifest.assets.filter((a) => a.market === setup.market && a.timeframes[setup.tf]);
+  const list = manifest.assets.filter((a) => a.market === setup.market && a.timeframes[setup.tf] && (setup.cat === '全部' || a.cat === setup.cat));
   const asset = setup.asset === 'random' ? list[Math.floor(Math.random() * list.length)] : list.find((a) => a.id === setup.asset) || list[0];
   startGame({ asset, tf: setup.tf, rounds: setup.rounds, blind: setup.mode === 'blind', allowShort: setup.short, ais: [...setup.ais], seed: Math.floor(Math.random() * 1e9) });
 };

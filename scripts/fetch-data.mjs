@@ -10,43 +10,63 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DATA_DIR = join(ROOT, 'data');
 const UA = { 'User-Agent': 'Mozilla/5.0 (compatible; kline-game-data/1.0)' };
 
+// 標的清單：[代號, 中文名稱, 圖示, 分類]
+const BINANCE = [
+  ['BTC', '比特幣', '₿', '主流幣'], ['ETH', '以太坊', 'Ξ', '主流幣'], ['BNB', '幣安幣', '🔶', '平台幣'], ['SOL', 'Solana', '◎', '公鏈'],
+  ['DOGE', '狗狗幣', '🐕', '迷因幣'], ['SHIB', '柴犬幣', '🐶', '迷因幣'], ['PEPE', '佩佩蛙', '🐸', '迷因幣'], ['WIF', 'dogwifhat', '🧢', '迷因幣'],
+  ['TRX', '波場', '🔺', '公鏈'], ['LINK', 'Chainlink', '🔗', 'DeFi'], ['SUI', 'Sui', '💧', '公鏈'], ['APT', 'Aptos', '🅰️', '公鏈'],
+  ['ARB', 'Arbitrum', '🔵', 'Layer2'], ['NEAR', 'NEAR', '🌐', '公鏈'], ['INJ', 'Injective', '💉', 'DeFi'], ['FET', 'Fetch.ai', '🤖', 'AI 幣'],
+  ['RENDER', 'Render', '🎨', 'AI 幣'], ['PENDLE', 'Pendle', '⏳', 'DeFi'],
+];
+const OKX = [
+  ['OKB', 'OKB', '⭕', '平台幣'], ['XRP', '瑞波幣', '✕', '主流幣'], ['SAND', 'The Sandbox', '🏖️', '遊戲幣'], ['POL', 'Polygon', '🟪', 'Layer2'], ['ETC', '以太經典', '🟢', '公鏈'],
+  ['OP', 'Optimism', '🔴', 'Layer2'], ['ATOM', 'Cosmos', '⚛️', '公鏈'], ['HBAR', 'Hedera', 'ℏ', '公鏈'],
+];
+const COINBASE = [
+  ['LTC', '萊特幣', 'Ł', '主流幣'], ['AVAX', 'Avalanche', '🏔️', '公鏈'], ['UNI', 'Uniswap', '🦄', 'DeFi'], ['AAVE', 'Aave', '👻', 'DeFi'],
+  ['BCH', '比特幣現金', '💵', '主流幣'], ['FIL', 'Filecoin', '📁', '儲存'],
+];
+const KRAKEN = [
+  ['ADA', '艾達幣', '₳', '公鏈'], ['DOT', '波卡', '●', '公鏈'], ['XLM', '恆星幣', '✨', '支付'], ['XMR', '門羅幣', '🕶️', '隱私幣'],
+];
+const US = [
+  ['AAPL', '蘋果', '🍎', '科技巨頭'], ['MSFT', '微軟', '🪟', '科技巨頭'], ['NVDA', '輝達', '🟩', '科技巨頭'], ['GOOGL', 'Alphabet', '🔍', '科技巨頭'],
+  ['AMZN', '亞馬遜', '📦', '科技巨頭'], ['META', 'Meta', '♾️', '科技巨頭'], ['TSLA', '特斯拉', '🚗', '科技巨頭'],
+  ['AVGO', '博通', '📡', '半導體'], ['AMD', '超微', '🔴', '半導體'], ['TSM', '台積電 ADR', '🔷', '半導體'], ['ASML', '艾司摩爾', '🔬', '半導體'],
+  ['INTC', '英特爾', '💠', '半導體'], ['QCOM', '高通', '📶', '半導體'], ['MU', '美光', '💾', '半導體'], ['ARM', '安謀', '💪', '半導體'], ['SMCI', '美超微', '🖥️', '半導體'],
+  ['NFLX', '網飛', '🎬', '軟體網路'], ['ORCL', '甲骨文', '🗄️', '軟體網路'], ['CRM', 'Salesforce', '☁️', '軟體網路'], ['ADBE', 'Adobe', '🅰️', '軟體網路'],
+  ['PLTR', 'Palantir', '👁️', '軟體網路'], ['UBER', 'Uber', '🚕', '軟體網路'], ['SHOP', 'Shopify', '🛍️', '軟體網路'], ['COIN', 'Coinbase', '🪙', '軟體網路'], ['MSTR', '微策略', '🧠', '軟體網路'],
+  ['JPM', '摩根大通', '🏦', '金融'], ['BAC', '美國銀行', '🏛️', '金融'], ['GS', '高盛', '💼', '金融'], ['V', 'Visa', '💳', '金融'], ['MA', '萬事達卡', '🟠', '金融'], ['BRK-B', '波克夏', '👴', '金融'],
+  ['KO', '可口可樂', '🥤', '消費'], ['PEP', '百事', '🧃', '消費'], ['MCD', '麥當勞', '🍔', '消費'], ['SBUX', '星巴克', '☕', '消費'], ['NKE', 'Nike', '👟', '消費'],
+  ['DIS', '迪士尼', '🏰', '消費'], ['WMT', '沃爾瑪', '🛒', '消費'], ['COST', '好市多', '🏬', '消費'],
+  ['LLY', '禮來', '💊', '醫療能源'], ['JNJ', '嬌生', '🩹', '醫療能源'], ['PFE', '輝瑞', '💉', '醫療能源'], ['XOM', '埃克森美孚', '🛢️', '醫療能源'], ['CVX', '雪佛龍', '⛽', '醫療能源'], ['BA', '波音', '✈️', '醫療能源'],
+  ['SPY', '標普500 ETF', '🇺🇸', 'ETF'], ['QQQ', '那斯達克100 ETF', '💻', 'ETF'], ['DIA', '道瓊 ETF', '🏛️', 'ETF'], ['IWM', '羅素2000 ETF', '🏘️', 'ETF'],
+  ['SOXX', '半導體 ETF', '🔌', 'ETF'], ['TQQQ', '三倍那斯達克 ETF', '🚀', 'ETF'], ['ARKK', '方舟創新 ETF', '🛸', 'ETF'], ['GLD', '黃金 ETF', '🥇', 'ETF'], ['TLT', '20年美債 ETF', '📜', 'ETF'],
+];
+const TW = [
+  ['2330', '台積電', '🔷', '半導體'], ['2454', '聯發科', '📱', '半導體'], ['2303', '聯電', '🔹', '半導體'], ['3711', '日月光投控', '🧩', '半導體'],
+  ['2379', '瑞昱', '🔊', '半導體'], ['3034', '聯詠', '🖼️', '半導體'], ['2408', '南亞科', '💾', '半導體'], ['3661', '世芯-KY', '🧠', '半導體'],
+  ['3443', '創意', '💡', '半導體'], ['5347', '世界', '🌏', '半導體', 'TWO'], ['6488', '環球晶', '🟣', '半導體', 'TWO'],
+  ['2317', '鴻海', '🏭', '電子AI'], ['2382', '廣達', '🖥️', '電子AI'], ['3231', '緯創', '🔧', '電子AI'], ['6669', '緯穎', '🗄️', '電子AI'],
+  ['2308', '台達電', '⚡', '電子AI'], ['2357', '華碩', '💻', '電子AI'], ['2353', '宏碁', '🖱️', '電子AI'], ['2376', '技嘉', '🎮', '電子AI'],
+  ['2345', '智邦', '🔌', '電子AI'], ['3017', '奇鋐', '🌀', '電子AI'], ['3008', '大立光', '🔭', '電子AI'], ['2327', '國巨', '🔋', '電子AI'], ['2395', '研華', '📟', '電子AI'],
+  ['2881', '富邦金', '🏦', '金融'], ['2882', '國泰金', '🌳', '金融'], ['2891', '中信金', '💳', '金融'], ['2886', '兆豐金', '🏛️', '金融'],
+  ['2884', '玉山金', '⛰️', '金融'], ['2892', '第一金', '1️⃣', '金融'], ['5880', '合庫金', '🤝', '金融'],
+  ['2603', '長榮', '🚢', '航運'], ['2609', '陽明', '⛴️', '航運'], ['2615', '萬海', '🌊', '航運'], ['2618', '長榮航', '✈️', '航運'], ['2610', '華航', '🛫', '航運'],
+  ['1301', '台塑', '🧪', '傳產'], ['1303', '南亞', '🧵', '傳產'], ['2002', '中鋼', '🔩', '傳產'], ['1216', '統一', '🍜', '傳產'],
+  ['2912', '統一超', '🏪', '傳產'], ['2412', '中華電', '📞', '傳產'], ['2207', '和泰車', '🚙', '傳產'], ['9910', '豐泰', '👟', '傳產'],
+  ['0050', '元大台灣50', '🇹🇼', 'ETF'], ['006208', '富邦台50', '🎌', 'ETF'], ['0056', '元大高股息', '💰', 'ETF'], ['00878', '國泰永續高股息', '🌱', 'ETF'],
+  ['00919', '群益台灣精選高息', '🎯', 'ETF'], ['00631L', '元大台灣50正2', '🚀', 'ETF'],
+];
+
 export const ASSETS = [
-  // ---- 加密貨幣 ----
-  { id: 'BTCUSDT', name: '比特幣', ticker: 'BTC/USDT', market: 'crypto', exchange: 'Binance', icon: '₿', src: { type: 'binance', symbol: 'BTCUSDT' } },
-  { id: 'ETHUSDT', name: '以太坊', ticker: 'ETH/USDT', market: 'crypto', exchange: 'Binance', icon: 'Ξ', src: { type: 'binance', symbol: 'ETHUSDT' } },
-  { id: 'BNBUSDT', name: '幣安幣', ticker: 'BNB/USDT', market: 'crypto', exchange: 'Binance', icon: '🔶', src: { type: 'binance', symbol: 'BNBUSDT' } },
-  { id: 'SOLUSDT', name: 'Solana', ticker: 'SOL/USDT', market: 'crypto', exchange: 'Binance', icon: '◎', src: { type: 'binance', symbol: 'SOLUSDT' } },
-  { id: 'DOGEUSDT', name: '狗狗幣', ticker: 'DOGE/USDT', market: 'crypto', exchange: 'Binance', icon: '🐕', src: { type: 'binance', symbol: 'DOGEUSDT' } },
-  { id: 'XRP-USDT', name: '瑞波幣', ticker: 'XRP/USDT', market: 'crypto', exchange: 'OKX', icon: '✕', src: { type: 'okx', symbol: 'XRP-USDT' } },
-  { id: 'OKB-USDT', name: 'OKB', ticker: 'OKB/USDT', market: 'crypto', exchange: 'OKX', icon: '⭕', src: { type: 'okx', symbol: 'OKB-USDT' } },
-  { id: 'LTC-USD', name: '萊特幣', ticker: 'LTC/USD', market: 'crypto', exchange: 'Coinbase', icon: 'Ł', src: { type: 'coinbase', symbol: 'LTC-USD' } },
-  { id: 'AVAX-USD', name: 'Avalanche', ticker: 'AVAX/USD', market: 'crypto', exchange: 'Coinbase', icon: '🔺', src: { type: 'coinbase', symbol: 'AVAX-USD' } },
-  { id: 'ADAUSD', name: '艾達幣', ticker: 'ADA/USD', market: 'crypto', exchange: 'Kraken', icon: '₳', src: { type: 'kraken', symbol: 'ADAUSD' } },
-  { id: 'DOTUSD', name: '波卡', ticker: 'DOT/USD', market: 'crypto', exchange: 'Kraken', icon: '●', src: { type: 'kraken', symbol: 'DOTUSD' } },
-  // ---- 美股 ----
-  { id: 'AAPL', name: '蘋果', ticker: 'AAPL', market: 'us', exchange: 'NASDAQ', icon: '🍎', src: { type: 'yahoo', symbol: 'AAPL' } },
-  { id: 'NVDA', name: '輝達', ticker: 'NVDA', market: 'us', exchange: 'NASDAQ', icon: '🟩', src: { type: 'yahoo', symbol: 'NVDA' } },
-  { id: 'TSLA', name: '特斯拉', ticker: 'TSLA', market: 'us', exchange: 'NASDAQ', icon: '🚗', src: { type: 'yahoo', symbol: 'TSLA' } },
-  { id: 'MSFT', name: '微軟', ticker: 'MSFT', market: 'us', exchange: 'NASDAQ', icon: '🪟', src: { type: 'yahoo', symbol: 'MSFT' } },
-  { id: 'AMZN', name: '亞馬遜', ticker: 'AMZN', market: 'us', exchange: 'NASDAQ', icon: '📦', src: { type: 'yahoo', symbol: 'AMZN' } },
-  { id: 'GOOGL', name: 'Alphabet', ticker: 'GOOGL', market: 'us', exchange: 'NASDAQ', icon: '🔍', src: { type: 'yahoo', symbol: 'GOOGL' } },
-  { id: 'META', name: 'Meta', ticker: 'META', market: 'us', exchange: 'NASDAQ', icon: '♾️', src: { type: 'yahoo', symbol: 'META' } },
-  { id: 'AMD', name: '超微', ticker: 'AMD', market: 'us', exchange: 'NASDAQ', icon: '🔴', src: { type: 'yahoo', symbol: 'AMD' } },
-  { id: 'NFLX', name: '網飛', ticker: 'NFLX', market: 'us', exchange: 'NASDAQ', icon: '🎬', src: { type: 'yahoo', symbol: 'NFLX' } },
-  { id: 'SPY', name: '標普500 ETF', ticker: 'SPY', market: 'us', exchange: 'NYSE Arca', icon: '🇺🇸', src: { type: 'yahoo', symbol: 'SPY' } },
-  { id: 'QQQ', name: '那斯達克100 ETF', ticker: 'QQQ', market: 'us', exchange: 'NASDAQ', icon: '💻', src: { type: 'yahoo', symbol: 'QQQ' } },
-  // ---- 台股 ----
-  { id: '2330.TW', name: '台積電', ticker: '2330', market: 'tw', exchange: 'TWSE', icon: '🔷', src: { type: 'yahoo', symbol: '2330.TW' } },
-  { id: '2317.TW', name: '鴻海', ticker: '2317', market: 'tw', exchange: 'TWSE', icon: '🏭', src: { type: 'yahoo', symbol: '2317.TW' } },
-  { id: '2454.TW', name: '聯發科', ticker: '2454', market: 'tw', exchange: 'TWSE', icon: '📱', src: { type: 'yahoo', symbol: '2454.TW' } },
-  { id: '2308.TW', name: '台達電', ticker: '2308', market: 'tw', exchange: 'TWSE', icon: '⚡', src: { type: 'yahoo', symbol: '2308.TW' } },
-  { id: '2303.TW', name: '聯電', ticker: '2303', market: 'tw', exchange: 'TWSE', icon: '🔹', src: { type: 'yahoo', symbol: '2303.TW' } },
-  { id: '2603.TW', name: '長榮', ticker: '2603', market: 'tw', exchange: 'TWSE', icon: '🚢', src: { type: 'yahoo', symbol: '2603.TW' } },
-  { id: '2881.TW', name: '富邦金', ticker: '2881', market: 'tw', exchange: 'TWSE', icon: '🏦', src: { type: 'yahoo', symbol: '2881.TW' } },
-  { id: '2412.TW', name: '中華電', ticker: '2412', market: 'tw', exchange: 'TWSE', icon: '📞', src: { type: 'yahoo', symbol: '2412.TW' } },
-  { id: '3008.TW', name: '大立光', ticker: '3008', market: 'tw', exchange: 'TWSE', icon: '🔭', src: { type: 'yahoo', symbol: '3008.TW' } },
-  { id: '0050.TW', name: '元大台灣50', ticker: '0050', market: 'tw', exchange: 'TWSE', icon: '🇹🇼', src: { type: 'yahoo', symbol: '0050.TW' } },
-  { id: '^TWII', name: '加權指數', ticker: 'TAIEX', market: 'tw', exchange: 'TWSE', icon: '📈', src: { type: 'yahoo', symbol: '^TWII' } },
+  ...BINANCE.map(([s, name, icon, cat]) => ({ id: `${s}USDT`, name, ticker: `${s}/USDT`, market: 'crypto', exchange: 'Binance', icon, cat, src: { type: 'binance', symbol: `${s}USDT` } })),
+  ...OKX.map(([s, name, icon, cat]) => ({ id: `${s}-USDT`, name, ticker: `${s}/USDT`, market: 'crypto', exchange: 'OKX', icon, cat, src: { type: 'okx', symbol: `${s}-USDT` } })),
+  ...COINBASE.map(([s, name, icon, cat]) => ({ id: `${s}-USD`, name, ticker: `${s}/USD`, market: 'crypto', exchange: 'Coinbase', icon, cat, src: { type: 'coinbase', symbol: `${s}-USD` } })),
+  ...KRAKEN.map(([s, name, icon, cat]) => ({ id: `${s}USD`, name, ticker: `${s}/USD`, market: 'crypto', exchange: 'Kraken', icon, cat, src: { type: 'kraken', symbol: `${s}USD` } })),
+  ...US.map(([s, name, icon, cat]) => ({ id: s, name, ticker: s, market: 'us', exchange: cat === 'ETF' ? 'NYSE Arca / NASDAQ' : 'NYSE / NASDAQ', icon, cat, src: { type: 'yahoo', symbol: s } })),
+  { id: '^TWII', name: '加權指數', ticker: 'TAIEX', market: 'tw', exchange: 'TWSE', icon: '📈', cat: 'ETF', src: { type: 'yahoo', symbol: '^TWII' } },
+  ...TW.map(([s, name, icon, cat, ex = 'TW']) => ({ id: `${s}.${ex}`, name, ticker: s, market: 'tw', exchange: ex === 'TWO' ? '櫃買中心' : 'TWSE', icon, cat, src: { type: 'yahoo', symbol: `${s}.${ex}` } })),
 ];
 
 // 時間週期：日 K 全部都有；加密貨幣另有 4 小時 K
@@ -133,7 +153,8 @@ function sig(v) {
   // 保留有效位數以縮小檔案
   if (v === 0) return 0;
   const a = Math.abs(v);
-  const d = a >= 1000 ? 2 : a >= 1 ? 4 : a >= 0.01 ? 6 : 8;
+  if (a < 0.01) return Number(v.toPrecision(6));
+  const d = a >= 1000 ? 2 : a >= 1 ? 4 : 6;
   return Number(v.toFixed(d));
 }
 
@@ -154,7 +175,7 @@ async function main() {
 
   for (const a of ASSETS) {
     const tfs = a.market === 'crypto' ? ['1d', '4h'] : ['1d'];
-    const entry = { id: a.id, name: a.name, ticker: a.ticker, market: a.market, exchange: a.exchange, icon: a.icon, src: a.src, timeframes: {} };
+    const entry = { id: a.id, name: a.name, ticker: a.ticker, market: a.market, exchange: a.exchange, icon: a.icon, cat: a.cat, src: a.src, timeframes: {} };
     for (const tf of tfs) {
       const file = `${a.id.replace(/[^A-Za-z0-9.-]/g, '_')}_${tf}.json`;
       try {

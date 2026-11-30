@@ -50,10 +50,14 @@
       <div id="setup-step1">
         <div class="market-tabs" id="market-tabs">
           <button class="market-card" data-market="crypto"><span class="mc-icon">🪙</span><b>加密貨幣</b><small>Binance · OKX · Coinbase · Kraken</small></button>
-          <button class="market-card" data-market="us"><span class="mc-icon">🗽</span><b>美股</b><small>NASDAQ · NYSE</small></button>
-          <button class="market-card" data-market="tw"><span class="mc-icon">🏯</span><b>台股</b><small>臺灣證券交易所</small></button>
+          <button class="market-card" data-market="us"><span class="mc-icon">🗽</span><b>美股</b><small>NASDAQ · NYSE · ETF</small></button>
+          <button class="market-card" data-market="tw"><span class="mc-icon">🏯</span><b>台股</b><small>上市 · 上櫃 · ETF</small></button>
         </div>
-        <h3 class="sec-title">選擇標的</h3>
+        <div class="asset-head">
+          <h3 class="sec-title">選擇標的 <small id="asset-count"></small></h3>
+          <input type="search" id="asset-search" class="search" placeholder="🔍 搜尋名稱或代號，例如 台積電、NVDA、BTC" autocomplete="off" />
+        </div>
+        <div class="chips cat-chips" id="cat-chips"></div>
         <div class="asset-grid" id="asset-grid"></div>
 
         <div class="opts">

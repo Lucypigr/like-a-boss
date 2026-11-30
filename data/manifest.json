@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-30T12:57:56.109Z",
+ "updated": "2026-11-30T14:18:21.699Z",
  "assets": [
   {
    "id": "BTCUSDT",
@@ -8,6 +8,7 @@
    "market": "crypto",
    "exchange": "Binance",
    "icon": "₿",
+   "cat": "主流幣",
    "src": {
     "type": "binance",
     "symbol": "BTCUSDT"
@@ -36,6 +37,7 @@
    "market": "crypto",
    "exchange": "Binance",
    "icon": "Ξ",
+   "cat": "主流幣",
    "src": {
     "type": "binance",
     "symbol": "ETHUSDT"
@@ -64,6 +66,7 @@
    "market": "crypto",
    "exchange": "Binance",
    "icon": "🔶",
+   "cat": "平台幣",
    "src": {
     "type": "binance",
     "symbol": "BNBUSDT"
@@ -92,6 +95,7 @@
    "market": "crypto",
    "exchange": "Binance",
    "icon": "◎",
+   "cat": "公鏈",
    "src": {
     "type": "binance",
     "symbol": "SOLUSDT"
@@ -120,6 +124,7 @@
    "market": "crypto",
    "exchange": "Binance",
    "icon": "🐕",
+   "cat": "迷因幣",
    "src": {
     "type": "binance",
     "symbol": "DOGEUSDT"
@@ -142,26 +147,375 @@
    }
   },
   {
-   "id": "XRP-USDT",
-   "name": "瑞波幣",
-   "ticker": "XRP/USDT",
+   "id": "SHIBUSDT",
+   "name": "柴犬幣",
+   "ticker": "SHIB/USDT",
    "market": "crypto",
-   "exchange": "OKX",
-   "icon": "✕",
+   "exchange": "Binance",
+   "icon": "🐶",
+   "cat": "迷因幣",
    "src": {
-    "type": "okx",
-    "symbol": "XRP-USDT"
+    "type": "binance",
+    "symbol": "SHIBUSDT"
    },
    "timeframes": {
     "1d": {
-     "file": "XRP-USDT_1d.json",
+     "file": "SHIBUSDT_1d.json",
      "label": "日K",
      "count": 1000,
      "from": 1709683200,
      "to": 1795996800
     },
     "4h": {
-     "file": "XRP-USDT_4h.json",
+     "file": "SHIBUSDT_4h.json",
+     "label": "4小時K",
+     "count": 1000,
+     "from": 1781654400,
+     "to": 1796040000
+    }
+   }
+  },
+  {
+   "id": "PEPEUSDT",
+   "name": "佩佩蛙",
+   "ticker": "PEPE/USDT",
+   "market": "crypto",
+   "exchange": "Binance",
+   "icon": "🐸",
+   "cat": "迷因幣",
+   "src": {
+    "type": "binance",
+    "symbol": "PEPEUSDT"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "PEPEUSDT_1d.json",
+     "label": "日K",
+     "count": 1000,
+     "from": 1709683200,
+     "to": 1795996800
+    },
+    "4h": {
+     "file": "PEPEUSDT_4h.json",
+     "label": "4小時K",
+     "count": 1000,
+     "from": 1781654400,
+     "to": 1796040000
+    }
+   }
+  },
+  {
+   "id": "WIFUSDT",
+   "name": "dogwifhat",
+   "ticker": "WIF/USDT",
+   "market": "crypto",
+   "exchange": "Binance",
+   "icon": "🧢",
+   "cat": "迷因幣",
+   "src": {
+    "type": "binance",
+    "symbol": "WIFUSDT"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "WIFUSDT_1d.json",
+     "label": "日K",
+     "count": 1000,
+     "from": 1709683200,
+     "to": 1795996800
+    },
+    "4h": {
+     "file": "WIFUSDT_4h.json",
+     "label": "4小時K",
+     "count": 1000,
+     "from": 1781654400,
+     "to": 1796040000
+    }
+   }
+  },
+  {
+   "id": "TRXUSDT",
+   "name": "波場",
+   "ticker": "TRX/USDT",
+   "market": "crypto",
+   "exchange": "Binance",
+   "icon": "🔺",
+   "cat": "公鏈",
+   "src": {
+    "type": "binance",
+    "symbol": "TRXUSDT"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "TRXUSDT_1d.json",
+     "label": "日K",
+     "count": 1000,
+     "from": 1709683200,
+     "to": 1795996800
+    },
+    "4h": {
+     "file": "TRXUSDT_4h.json",
+     "label": "4小時K",
+     "count": 1000,
+     "from": 1781654400,
+     "to": 1796040000
+    }
+   }
+  },
+  {
+   "id": "LINKUSDT",
+   "name": "Chainlink",
+   "ticker": "LINK/USDT",
+   "market": "crypto",
+   "exchange": "Binance",
+   "icon": "🔗",
+   "cat": "DeFi",
+   "src": {
+    "type": "binance",
+    "symbol": "LINKUSDT"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "LINKUSDT_1d.json",
+     "label": "日K",
+     "count": 1000,
+     "from": 1709683200,
+     "to": 1795996800
+    },
+    "4h": {
+     "file": "LINKUSDT_4h.json",
+     "label": "4小時K",
+     "count": 1000,
+     "from": 1781654400,
+     "to": 1796040000
+    }
+   }
+  },
+  {
+   "id": "SUIUSDT",
+   "name": "Sui",
+   "ticker": "SUI/USDT",
+   "market": "crypto",
+   "exchange": "Binance",
+   "icon": "💧",
+   "cat": "公鏈",
+   "src": {
+    "type": "binance",
+    "symbol": "SUIUSDT"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "SUIUSDT_1d.json",
+     "label": "日K",
+     "count": 1000,
+     "from": 1709683200,
+     "to": 1795996800
+    },
+    "4h": {
+     "file": "SUIUSDT_4h.json",
+     "label": "4小時K",
+     "count": 1000,
+     "from": 1781654400,
+     "to": 1796040000
+    }
+   }
+  },
+  {
+   "id": "APTUSDT",
+   "name": "Aptos",
+   "ticker": "APT/USDT",
+   "market": "crypto",
+   "exchange": "Binance",
+   "icon": "🅰️",
+   "cat": "公鏈",
+   "src": {
+    "type": "binance",
+    "symbol": "APTUSDT"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "APTUSDT_1d.json",
+     "label": "日K",
+     "count": 1000,
+     "from": 1709683200,
+     "to": 1795996800
+    },
+    "4h": {
+     "file": "APTUSDT_4h.json",
+     "label": "4小時K",
+     "count": 1000,
+     "from": 1781654400,
+     "to": 1796040000
+    }
+   }
+  },
+  {
+   "id": "ARBUSDT",
+   "name": "Arbitrum",
+   "ticker": "ARB/USDT",
+   "market": "crypto",
+   "exchange": "Binance",
+   "icon": "🔵",
+   "cat": "Layer2",
+   "src": {
+    "type": "binance",
+    "symbol": "ARBUSDT"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "ARBUSDT_1d.json",
+     "label": "日K",
+     "count": 1000,
+     "from": 1709683200,
+     "to": 1795996800
+    },
+    "4h": {
+     "file": "ARBUSDT_4h.json",
+     "label": "4小時K",
+     "count": 1000,
+     "from": 1781654400,
+     "to": 1796040000
+    }
+   }
+  },
+  {
+   "id": "NEARUSDT",
+   "name": "NEAR",
+   "ticker": "NEAR/USDT",
+   "market": "crypto",
+   "exchange": "Binance",
+   "icon": "🌐",
+   "cat": "公鏈",
+   "src": {
+    "type": "binance",
+    "symbol": "NEARUSDT"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "NEARUSDT_1d.json",
+     "label": "日K",
+     "count": 1000,
+     "from": 1709683200,
+     "to": 1795996800
+    },
+    "4h": {
+     "file": "NEARUSDT_4h.json",
+     "label": "4小時K",
+     "count": 1000,
+     "from": 1781654400,
+     "to": 1796040000
+    }
+   }
+  },
+  {
+   "id": "INJUSDT",
+   "name": "Injective",
+   "ticker": "INJ/USDT",
+   "market": "crypto",
+   "exchange": "Binance",
+   "icon": "💉",
+   "cat": "DeFi",
+   "src": {
+    "type": "binance",
+    "symbol": "INJUSDT"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "INJUSDT_1d.json",
+     "label": "日K",
+     "count": 1000,
+     "from": 1709683200,
+     "to": 1795996800
+    },
+    "4h": {
+     "file": "INJUSDT_4h.json",
+     "label": "4小時K",
+     "count": 1000,
+     "from": 1781654400,
+     "to": 1796040000
+    }
+   }
+  },
+  {
+   "id": "FETUSDT",
+   "name": "Fetch.ai",
+   "ticker": "FET/USDT",
+   "market": "crypto",
+   "exchange": "Binance",
+   "icon": "🤖",
+   "cat": "AI 幣",
+   "src": {
+    "type": "binance",
+    "symbol": "FETUSDT"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "FETUSDT_1d.json",
+     "label": "日K",
+     "count": 1000,
+     "from": 1709683200,
+     "to": 1795996800
+    },
+    "4h": {
+     "file": "FETUSDT_4h.json",
+     "label": "4小時K",
+     "count": 1000,
+     "from": 1781654400,
+     "to": 1796040000
+    }
+   }
+  },
+  {
+   "id": "RENDERUSDT",
+   "name": "Render",
+   "ticker": "RENDER/USDT",
+   "market": "crypto",
+   "exchange": "Binance",
+   "icon": "🎨",
+   "cat": "AI 幣",
+   "src": {
+    "type": "binance",
+    "symbol": "RENDERUSDT"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "RENDERUSDT_1d.json",
+     "label": "日K",
+     "count": 858,
+     "from": 1721952000,
+     "to": 1795996800
+    },
+    "4h": {
+     "file": "RENDERUSDT_4h.json",
+     "label": "4小時K",
+     "count": 1000,
+     "from": 1781654400,
+     "to": 1796040000
+    }
+   }
+  },
+  {
+   "id": "PENDLEUSDT",
+   "name": "Pendle",
+   "ticker": "PENDLE/USDT",
+   "market": "crypto",
+   "exchange": "Binance",
+   "icon": "⏳",
+   "cat": "DeFi",
+   "src": {
+    "type": "binance",
+    "symbol": "PENDLEUSDT"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "PENDLEUSDT_1d.json",
+     "label": "日K",
+     "count": 1000,
+     "from": 1709683200,
+     "to": 1795996800
+    },
+    "4h": {
+     "file": "PENDLEUSDT_4h.json",
      "label": "4小時K",
      "count": 1000,
      "from": 1781654400,
@@ -176,6 +530,7 @@
    "market": "crypto",
    "exchange": "OKX",
    "icon": "⭕",
+   "cat": "平台幣",
    "src": {
     "type": "okx",
     "symbol": "OKB-USDT"
@@ -198,12 +553,216 @@
    }
   },
   {
+   "id": "XRP-USDT",
+   "name": "瑞波幣",
+   "ticker": "XRP/USDT",
+   "market": "crypto",
+   "exchange": "OKX",
+   "icon": "✕",
+   "cat": "主流幣",
+   "src": {
+    "type": "okx",
+    "symbol": "XRP-USDT"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "XRP-USDT_1d.json",
+     "label": "日K",
+     "count": 1000,
+     "from": 1709683200,
+     "to": 1795996800
+    },
+    "4h": {
+     "file": "XRP-USDT_4h.json",
+     "label": "4小時K",
+     "count": 1000,
+     "from": 1781654400,
+     "to": 1796040000
+    }
+   }
+  },
+  {
+   "id": "SAND-USDT",
+   "name": "The Sandbox",
+   "ticker": "SAND/USDT",
+   "market": "crypto",
+   "exchange": "OKX",
+   "icon": "🏖️",
+   "cat": "遊戲幣",
+   "src": {
+    "type": "okx",
+    "symbol": "SAND-USDT"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "SAND-USDT_1d.json",
+     "label": "日K",
+     "count": 1000,
+     "from": 1709683200,
+     "to": 1795996800
+    },
+    "4h": {
+     "file": "SAND-USDT_4h.json",
+     "label": "4小時K",
+     "count": 1000,
+     "from": 1781654400,
+     "to": 1796040000
+    }
+   }
+  },
+  {
+   "id": "POL-USDT",
+   "name": "Polygon",
+   "ticker": "POL/USDT",
+   "market": "crypto",
+   "exchange": "OKX",
+   "icon": "🟪",
+   "cat": "Layer2",
+   "src": {
+    "type": "okx",
+    "symbol": "POL-USDT"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "POL-USDT_1d.json",
+     "label": "日K",
+     "count": 818,
+     "from": 1725408000,
+     "to": 1795996800
+    },
+    "4h": {
+     "file": "POL-USDT_4h.json",
+     "label": "4小時K",
+     "count": 1000,
+     "from": 1781654400,
+     "to": 1796040000
+    }
+   }
+  },
+  {
+   "id": "ETC-USDT",
+   "name": "以太經典",
+   "ticker": "ETC/USDT",
+   "market": "crypto",
+   "exchange": "OKX",
+   "icon": "🟢",
+   "cat": "公鏈",
+   "src": {
+    "type": "okx",
+    "symbol": "ETC-USDT"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "ETC-USDT_1d.json",
+     "label": "日K",
+     "count": 1000,
+     "from": 1709683200,
+     "to": 1795996800
+    },
+    "4h": {
+     "file": "ETC-USDT_4h.json",
+     "label": "4小時K",
+     "count": 1000,
+     "from": 1781654400,
+     "to": 1796040000
+    }
+   }
+  },
+  {
+   "id": "OP-USDT",
+   "name": "Optimism",
+   "ticker": "OP/USDT",
+   "market": "crypto",
+   "exchange": "OKX",
+   "icon": "🔴",
+   "cat": "Layer2",
+   "src": {
+    "type": "okx",
+    "symbol": "OP-USDT"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "OP-USDT_1d.json",
+     "label": "日K",
+     "count": 1000,
+     "from": 1709683200,
+     "to": 1795996800
+    },
+    "4h": {
+     "file": "OP-USDT_4h.json",
+     "label": "4小時K",
+     "count": 1000,
+     "from": 1781654400,
+     "to": 1796040000
+    }
+   }
+  },
+  {
+   "id": "ATOM-USDT",
+   "name": "Cosmos",
+   "ticker": "ATOM/USDT",
+   "market": "crypto",
+   "exchange": "OKX",
+   "icon": "⚛️",
+   "cat": "公鏈",
+   "src": {
+    "type": "okx",
+    "symbol": "ATOM-USDT"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "ATOM-USDT_1d.json",
+     "label": "日K",
+     "count": 1000,
+     "from": 1709683200,
+     "to": 1795996800
+    },
+    "4h": {
+     "file": "ATOM-USDT_4h.json",
+     "label": "4小時K",
+     "count": 1000,
+     "from": 1781654400,
+     "to": 1796040000
+    }
+   }
+  },
+  {
+   "id": "HBAR-USDT",
+   "name": "Hedera",
+   "ticker": "HBAR/USDT",
+   "market": "crypto",
+   "exchange": "OKX",
+   "icon": "ℏ",
+   "cat": "公鏈",
+   "src": {
+    "type": "okx",
+    "symbol": "HBAR-USDT"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "HBAR-USDT_1d.json",
+     "label": "日K",
+     "count": 1000,
+     "from": 1709683200,
+     "to": 1795996800
+    },
+    "4h": {
+     "file": "HBAR-USDT_4h.json",
+     "label": "4小時K",
+     "count": 1000,
+     "from": 1781654400,
+     "to": 1796040000
+    }
+   }
+  },
+  {
    "id": "LTC-USD",
    "name": "萊特幣",
    "ticker": "LTC/USD",
    "market": "crypto",
    "exchange": "Coinbase",
    "icon": "Ł",
+   "cat": "主流幣",
    "src": {
     "type": "coinbase",
     "symbol": "LTC-USD"
@@ -231,7 +790,8 @@
    "ticker": "AVAX/USD",
    "market": "crypto",
    "exchange": "Coinbase",
-   "icon": "🔺",
+   "icon": "🏔️",
+   "cat": "公鏈",
    "src": {
     "type": "coinbase",
     "symbol": "AVAX-USD"
@@ -254,12 +814,129 @@
    }
   },
   {
+   "id": "UNI-USD",
+   "name": "Uniswap",
+   "ticker": "UNI/USD",
+   "market": "crypto",
+   "exchange": "Coinbase",
+   "icon": "🦄",
+   "cat": "DeFi",
+   "src": {
+    "type": "coinbase",
+    "symbol": "UNI-USD"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "UNI-USD_1d.json",
+     "label": "日K",
+     "count": 1200,
+     "from": 1692403200,
+     "to": 1795996800
+    },
+    "4h": {
+     "file": "UNI-USD_4h.json",
+     "label": "6小時K",
+     "count": 1200,
+     "from": 1770141600,
+     "to": 1796040000
+    }
+   }
+  },
+  {
+   "id": "AAVE-USD",
+   "name": "Aave",
+   "ticker": "AAVE/USD",
+   "market": "crypto",
+   "exchange": "Coinbase",
+   "icon": "👻",
+   "cat": "DeFi",
+   "src": {
+    "type": "coinbase",
+    "symbol": "AAVE-USD"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "AAVE-USD_1d.json",
+     "label": "日K",
+     "count": 1200,
+     "from": 1692403200,
+     "to": 1795996800
+    },
+    "4h": {
+     "file": "AAVE-USD_4h.json",
+     "label": "6小時K",
+     "count": 1200,
+     "from": 1770141600,
+     "to": 1796040000
+    }
+   }
+  },
+  {
+   "id": "BCH-USD",
+   "name": "比特幣現金",
+   "ticker": "BCH/USD",
+   "market": "crypto",
+   "exchange": "Coinbase",
+   "icon": "💵",
+   "cat": "主流幣",
+   "src": {
+    "type": "coinbase",
+    "symbol": "BCH-USD"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "BCH-USD_1d.json",
+     "label": "日K",
+     "count": 1200,
+     "from": 1692403200,
+     "to": 1795996800
+    },
+    "4h": {
+     "file": "BCH-USD_4h.json",
+     "label": "6小時K",
+     "count": 1200,
+     "from": 1770141600,
+     "to": 1796040000
+    }
+   }
+  },
+  {
+   "id": "FIL-USD",
+   "name": "Filecoin",
+   "ticker": "FIL/USD",
+   "market": "crypto",
+   "exchange": "Coinbase",
+   "icon": "📁",
+   "cat": "儲存",
+   "src": {
+    "type": "coinbase",
+    "symbol": "FIL-USD"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "FIL-USD_1d.json",
+     "label": "日K",
+     "count": 1200,
+     "from": 1692403200,
+     "to": 1795996800
+    },
+    "4h": {
+     "file": "FIL-USD_4h.json",
+     "label": "6小時K",
+     "count": 1200,
+     "from": 1770141600,
+     "to": 1796040000
+    }
+   }
+  },
+  {
    "id": "ADAUSD",
    "name": "艾達幣",
    "ticker": "ADA/USD",
    "market": "crypto",
    "exchange": "Kraken",
    "icon": "₳",
+   "cat": "公鏈",
    "src": {
     "type": "kraken",
     "symbol": "ADAUSD"
@@ -288,6 +965,7 @@
    "market": "crypto",
    "exchange": "Kraken",
    "icon": "●",
+   "cat": "公鏈",
    "src": {
     "type": "kraken",
     "symbol": "DOTUSD"
@@ -310,12 +988,71 @@
    }
   },
   {
+   "id": "XLMUSD",
+   "name": "恆星幣",
+   "ticker": "XLM/USD",
+   "market": "crypto",
+   "exchange": "Kraken",
+   "icon": "✨",
+   "cat": "支付",
+   "src": {
+    "type": "kraken",
+    "symbol": "XLMUSD"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "XLMUSD_1d.json",
+     "label": "日K",
+     "count": 721,
+     "from": 1733788800,
+     "to": 1795996800
+    },
+    "4h": {
+     "file": "XLMUSD_4h.json",
+     "label": "4小時K",
+     "count": 721,
+     "from": 1785672000,
+     "to": 1796040000
+    }
+   }
+  },
+  {
+   "id": "XMRUSD",
+   "name": "門羅幣",
+   "ticker": "XMR/USD",
+   "market": "crypto",
+   "exchange": "Kraken",
+   "icon": "🕶️",
+   "cat": "隱私幣",
+   "src": {
+    "type": "kraken",
+    "symbol": "XMRUSD"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "XMRUSD_1d.json",
+     "label": "日K",
+     "count": 721,
+     "from": 1733788800,
+     "to": 1795996800
+    },
+    "4h": {
+     "file": "XMRUSD_4h.json",
+     "label": "4小時K",
+     "count": 721,
+     "from": 1785672000,
+     "to": 1796040000
+    }
+   }
+  },
+  {
    "id": "AAPL",
    "name": "蘋果",
    "ticker": "AAPL",
    "market": "us",
-   "exchange": "NASDAQ",
+   "exchange": "NYSE / NASDAQ",
    "icon": "🍎",
+   "cat": "科技巨頭",
    "src": {
     "type": "yahoo",
     "symbol": "AAPL"
@@ -331,54 +1068,13 @@
    }
   },
   {
-   "id": "NVDA",
-   "name": "輝達",
-   "ticker": "NVDA",
-   "market": "us",
-   "exchange": "NASDAQ",
-   "icon": "🟩",
-   "src": {
-    "type": "yahoo",
-    "symbol": "NVDA"
-   },
-   "timeframes": {
-    "1d": {
-     "file": "NVDA_1d.json",
-     "label": "日K",
-     "count": 1255,
-     "from": 1638196200,
-     "to": 1795789800
-    }
-   }
-  },
-  {
-   "id": "TSLA",
-   "name": "特斯拉",
-   "ticker": "TSLA",
-   "market": "us",
-   "exchange": "NASDAQ",
-   "icon": "🚗",
-   "src": {
-    "type": "yahoo",
-    "symbol": "TSLA"
-   },
-   "timeframes": {
-    "1d": {
-     "file": "TSLA_1d.json",
-     "label": "日K",
-     "count": 1255,
-     "from": 1638196200,
-     "to": 1795789800
-    }
-   }
-  },
-  {
    "id": "MSFT",
    "name": "微軟",
    "ticker": "MSFT",
    "market": "us",
-   "exchange": "NASDAQ",
+   "exchange": "NYSE / NASDAQ",
    "icon": "🪟",
+   "cat": "科技巨頭",
    "src": {
     "type": "yahoo",
     "symbol": "MSFT"
@@ -394,19 +1090,20 @@
    }
   },
   {
-   "id": "AMZN",
-   "name": "亞馬遜",
-   "ticker": "AMZN",
+   "id": "NVDA",
+   "name": "輝達",
+   "ticker": "NVDA",
    "market": "us",
-   "exchange": "NASDAQ",
-   "icon": "📦",
+   "exchange": "NYSE / NASDAQ",
+   "icon": "🟩",
+   "cat": "科技巨頭",
    "src": {
     "type": "yahoo",
-    "symbol": "AMZN"
+    "symbol": "NVDA"
    },
    "timeframes": {
     "1d": {
-     "file": "AMZN_1d.json",
+     "file": "NVDA_1d.json",
      "label": "日K",
      "count": 1255,
      "from": 1638196200,
@@ -419,8 +1116,9 @@
    "name": "Alphabet",
    "ticker": "GOOGL",
    "market": "us",
-   "exchange": "NASDAQ",
+   "exchange": "NYSE / NASDAQ",
    "icon": "🔍",
+   "cat": "科技巨頭",
    "src": {
     "type": "yahoo",
     "symbol": "GOOGL"
@@ -436,12 +1134,35 @@
    }
   },
   {
+   "id": "AMZN",
+   "name": "亞馬遜",
+   "ticker": "AMZN",
+   "market": "us",
+   "exchange": "NYSE / NASDAQ",
+   "icon": "📦",
+   "cat": "科技巨頭",
+   "src": {
+    "type": "yahoo",
+    "symbol": "AMZN"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "AMZN_1d.json",
+     "label": "日K",
+     "count": 1255,
+     "from": 1638196200,
+     "to": 1795789800
+    }
+   }
+  },
+  {
    "id": "META",
    "name": "Meta",
    "ticker": "META",
    "market": "us",
-   "exchange": "NASDAQ",
+   "exchange": "NYSE / NASDAQ",
    "icon": "♾️",
+   "cat": "科技巨頭",
    "src": {
     "type": "yahoo",
     "symbol": "META"
@@ -457,12 +1178,57 @@
    }
   },
   {
+   "id": "TSLA",
+   "name": "特斯拉",
+   "ticker": "TSLA",
+   "market": "us",
+   "exchange": "NYSE / NASDAQ",
+   "icon": "🚗",
+   "cat": "科技巨頭",
+   "src": {
+    "type": "yahoo",
+    "symbol": "TSLA"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "TSLA_1d.json",
+     "label": "日K",
+     "count": 1255,
+     "from": 1638196200,
+     "to": 1795789800
+    }
+   }
+  },
+  {
+   "id": "AVGO",
+   "name": "博通",
+   "ticker": "AVGO",
+   "market": "us",
+   "exchange": "NYSE / NASDAQ",
+   "icon": "📡",
+   "cat": "半導體",
+   "src": {
+    "type": "yahoo",
+    "symbol": "AVGO"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "AVGO_1d.json",
+     "label": "日K",
+     "count": 1255,
+     "from": 1638196200,
+     "to": 1795789800
+    }
+   }
+  },
+  {
    "id": "AMD",
    "name": "超微",
    "ticker": "AMD",
    "market": "us",
-   "exchange": "NASDAQ",
+   "exchange": "NYSE / NASDAQ",
    "icon": "🔴",
+   "cat": "半導體",
    "src": {
     "type": "yahoo",
     "symbol": "AMD"
@@ -478,12 +1244,167 @@
    }
   },
   {
+   "id": "TSM",
+   "name": "台積電 ADR",
+   "ticker": "TSM",
+   "market": "us",
+   "exchange": "NYSE / NASDAQ",
+   "icon": "🔷",
+   "cat": "半導體",
+   "src": {
+    "type": "yahoo",
+    "symbol": "TSM"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "TSM_1d.json",
+     "label": "日K",
+     "count": 1255,
+     "from": 1638196200,
+     "to": 1795789800
+    }
+   }
+  },
+  {
+   "id": "ASML",
+   "name": "艾司摩爾",
+   "ticker": "ASML",
+   "market": "us",
+   "exchange": "NYSE / NASDAQ",
+   "icon": "🔬",
+   "cat": "半導體",
+   "src": {
+    "type": "yahoo",
+    "symbol": "ASML"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "ASML_1d.json",
+     "label": "日K",
+     "count": 1255,
+     "from": 1638196200,
+     "to": 1795789800
+    }
+   }
+  },
+  {
+   "id": "INTC",
+   "name": "英特爾",
+   "ticker": "INTC",
+   "market": "us",
+   "exchange": "NYSE / NASDAQ",
+   "icon": "💠",
+   "cat": "半導體",
+   "src": {
+    "type": "yahoo",
+    "symbol": "INTC"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "INTC_1d.json",
+     "label": "日K",
+     "count": 1255,
+     "from": 1638196200,
+     "to": 1795789800
+    }
+   }
+  },
+  {
+   "id": "QCOM",
+   "name": "高通",
+   "ticker": "QCOM",
+   "market": "us",
+   "exchange": "NYSE / NASDAQ",
+   "icon": "📶",
+   "cat": "半導體",
+   "src": {
+    "type": "yahoo",
+    "symbol": "QCOM"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "QCOM_1d.json",
+     "label": "日K",
+     "count": 1255,
+     "from": 1638196200,
+     "to": 1795789800
+    }
+   }
+  },
+  {
+   "id": "MU",
+   "name": "美光",
+   "ticker": "MU",
+   "market": "us",
+   "exchange": "NYSE / NASDAQ",
+   "icon": "💾",
+   "cat": "半導體",
+   "src": {
+    "type": "yahoo",
+    "symbol": "MU"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "MU_1d.json",
+     "label": "日K",
+     "count": 1255,
+     "from": 1638196200,
+     "to": 1795789800
+    }
+   }
+  },
+  {
+   "id": "ARM",
+   "name": "安謀",
+   "ticker": "ARM",
+   "market": "us",
+   "exchange": "NYSE / NASDAQ",
+   "icon": "💪",
+   "cat": "半導體",
+   "src": {
+    "type": "yahoo",
+    "symbol": "ARM"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "ARM_1d.json",
+     "label": "日K",
+     "count": 805,
+     "from": 1694698200,
+     "to": 1795789800
+    }
+   }
+  },
+  {
+   "id": "SMCI",
+   "name": "美超微",
+   "ticker": "SMCI",
+   "market": "us",
+   "exchange": "NYSE / NASDAQ",
+   "icon": "🖥️",
+   "cat": "半導體",
+   "src": {
+    "type": "yahoo",
+    "symbol": "SMCI"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "SMCI_1d.json",
+     "label": "日K",
+     "count": 1255,
+     "from": 1638196200,
+     "to": 1795789800
+    }
+   }
+  },
+  {
    "id": "NFLX",
    "name": "網飛",
    "ticker": "NFLX",
    "market": "us",
-   "exchange": "NASDAQ",
+   "exchange": "NYSE / NASDAQ",
    "icon": "🎬",
+   "cat": "軟體網路",
    "src": {
     "type": "yahoo",
     "symbol": "NFLX"
@@ -499,12 +1420,629 @@
    }
   },
   {
+   "id": "ORCL",
+   "name": "甲骨文",
+   "ticker": "ORCL",
+   "market": "us",
+   "exchange": "NYSE / NASDAQ",
+   "icon": "🗄️",
+   "cat": "軟體網路",
+   "src": {
+    "type": "yahoo",
+    "symbol": "ORCL"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "ORCL_1d.json",
+     "label": "日K",
+     "count": 1255,
+     "from": 1638196200,
+     "to": 1795789800
+    }
+   }
+  },
+  {
+   "id": "CRM",
+   "name": "Salesforce",
+   "ticker": "CRM",
+   "market": "us",
+   "exchange": "NYSE / NASDAQ",
+   "icon": "☁️",
+   "cat": "軟體網路",
+   "src": {
+    "type": "yahoo",
+    "symbol": "CRM"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "CRM_1d.json",
+     "label": "日K",
+     "count": 1255,
+     "from": 1638196200,
+     "to": 1795789800
+    }
+   }
+  },
+  {
+   "id": "ADBE",
+   "name": "Adobe",
+   "ticker": "ADBE",
+   "market": "us",
+   "exchange": "NYSE / NASDAQ",
+   "icon": "🅰️",
+   "cat": "軟體網路",
+   "src": {
+    "type": "yahoo",
+    "symbol": "ADBE"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "ADBE_1d.json",
+     "label": "日K",
+     "count": 1255,
+     "from": 1638196200,
+     "to": 1795789800
+    }
+   }
+  },
+  {
+   "id": "PLTR",
+   "name": "Palantir",
+   "ticker": "PLTR",
+   "market": "us",
+   "exchange": "NYSE / NASDAQ",
+   "icon": "👁️",
+   "cat": "軟體網路",
+   "src": {
+    "type": "yahoo",
+    "symbol": "PLTR"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "PLTR_1d.json",
+     "label": "日K",
+     "count": 1255,
+     "from": 1638196200,
+     "to": 1795789800
+    }
+   }
+  },
+  {
+   "id": "UBER",
+   "name": "Uber",
+   "ticker": "UBER",
+   "market": "us",
+   "exchange": "NYSE / NASDAQ",
+   "icon": "🚕",
+   "cat": "軟體網路",
+   "src": {
+    "type": "yahoo",
+    "symbol": "UBER"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "UBER_1d.json",
+     "label": "日K",
+     "count": 1255,
+     "from": 1638196200,
+     "to": 1795789800
+    }
+   }
+  },
+  {
+   "id": "SHOP",
+   "name": "Shopify",
+   "ticker": "SHOP",
+   "market": "us",
+   "exchange": "NYSE / NASDAQ",
+   "icon": "🛍️",
+   "cat": "軟體網路",
+   "src": {
+    "type": "yahoo",
+    "symbol": "SHOP"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "SHOP_1d.json",
+     "label": "日K",
+     "count": 1255,
+     "from": 1638196200,
+     "to": 1795789800
+    }
+   }
+  },
+  {
+   "id": "COIN",
+   "name": "Coinbase",
+   "ticker": "COIN",
+   "market": "us",
+   "exchange": "NYSE / NASDAQ",
+   "icon": "🪙",
+   "cat": "軟體網路",
+   "src": {
+    "type": "yahoo",
+    "symbol": "COIN"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "COIN_1d.json",
+     "label": "日K",
+     "count": 1255,
+     "from": 1638196200,
+     "to": 1795789800
+    }
+   }
+  },
+  {
+   "id": "MSTR",
+   "name": "微策略",
+   "ticker": "MSTR",
+   "market": "us",
+   "exchange": "NYSE / NASDAQ",
+   "icon": "🧠",
+   "cat": "軟體網路",
+   "src": {
+    "type": "yahoo",
+    "symbol": "MSTR"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "MSTR_1d.json",
+     "label": "日K",
+     "count": 1255,
+     "from": 1638196200,
+     "to": 1795789800
+    }
+   }
+  },
+  {
+   "id": "JPM",
+   "name": "摩根大通",
+   "ticker": "JPM",
+   "market": "us",
+   "exchange": "NYSE / NASDAQ",
+   "icon": "🏦",
+   "cat": "金融",
+   "src": {
+    "type": "yahoo",
+    "symbol": "JPM"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "JPM_1d.json",
+     "label": "日K",
+     "count": 1255,
+     "from": 1638196200,
+     "to": 1795789800
+    }
+   }
+  },
+  {
+   "id": "BAC",
+   "name": "美國銀行",
+   "ticker": "BAC",
+   "market": "us",
+   "exchange": "NYSE / NASDAQ",
+   "icon": "🏛️",
+   "cat": "金融",
+   "src": {
+    "type": "yahoo",
+    "symbol": "BAC"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "BAC_1d.json",
+     "label": "日K",
+     "count": 1255,
+     "from": 1638196200,
+     "to": 1795789800
+    }
+   }
+  },
+  {
+   "id": "GS",
+   "name": "高盛",
+   "ticker": "GS",
+   "market": "us",
+   "exchange": "NYSE / NASDAQ",
+   "icon": "💼",
+   "cat": "金融",
+   "src": {
+    "type": "yahoo",
+    "symbol": "GS"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "GS_1d.json",
+     "label": "日K",
+     "count": 1255,
+     "from": 1638196200,
+     "to": 1795789800
+    }
+   }
+  },
+  {
+   "id": "V",
+   "name": "Visa",
+   "ticker": "V",
+   "market": "us",
+   "exchange": "NYSE / NASDAQ",
+   "icon": "💳",
+   "cat": "金融",
+   "src": {
+    "type": "yahoo",
+    "symbol": "V"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "V_1d.json",
+     "label": "日K",
+     "count": 1255,
+     "from": 1638196200,
+     "to": 1795789800
+    }
+   }
+  },
+  {
+   "id": "MA",
+   "name": "萬事達卡",
+   "ticker": "MA",
+   "market": "us",
+   "exchange": "NYSE / NASDAQ",
+   "icon": "🟠",
+   "cat": "金融",
+   "src": {
+    "type": "yahoo",
+    "symbol": "MA"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "MA_1d.json",
+     "label": "日K",
+     "count": 1255,
+     "from": 1638196200,
+     "to": 1795789800
+    }
+   }
+  },
+  {
+   "id": "BRK-B",
+   "name": "波克夏",
+   "ticker": "BRK-B",
+   "market": "us",
+   "exchange": "NYSE / NASDAQ",
+   "icon": "👴",
+   "cat": "金融",
+   "src": {
+    "type": "yahoo",
+    "symbol": "BRK-B"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "BRK-B_1d.json",
+     "label": "日K",
+     "count": 1255,
+     "from": 1638196200,
+     "to": 1795789800
+    }
+   }
+  },
+  {
+   "id": "KO",
+   "name": "可口可樂",
+   "ticker": "KO",
+   "market": "us",
+   "exchange": "NYSE / NASDAQ",
+   "icon": "🥤",
+   "cat": "消費",
+   "src": {
+    "type": "yahoo",
+    "symbol": "KO"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "KO_1d.json",
+     "label": "日K",
+     "count": 1255,
+     "from": 1638196200,
+     "to": 1795789800
+    }
+   }
+  },
+  {
+   "id": "PEP",
+   "name": "百事",
+   "ticker": "PEP",
+   "market": "us",
+   "exchange": "NYSE / NASDAQ",
+   "icon": "🧃",
+   "cat": "消費",
+   "src": {
+    "type": "yahoo",
+    "symbol": "PEP"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "PEP_1d.json",
+     "label": "日K",
+     "count": 1255,
+     "from": 1638196200,
+     "to": 1795789800
+    }
+   }
+  },
+  {
+   "id": "MCD",
+   "name": "麥當勞",
+   "ticker": "MCD",
+   "market": "us",
+   "exchange": "NYSE / NASDAQ",
+   "icon": "🍔",
+   "cat": "消費",
+   "src": {
+    "type": "yahoo",
+    "symbol": "MCD"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "MCD_1d.json",
+     "label": "日K",
+     "count": 1255,
+     "from": 1638196200,
+     "to": 1795789800
+    }
+   }
+  },
+  {
+   "id": "SBUX",
+   "name": "星巴克",
+   "ticker": "SBUX",
+   "market": "us",
+   "exchange": "NYSE / NASDAQ",
+   "icon": "☕",
+   "cat": "消費",
+   "src": {
+    "type": "yahoo",
+    "symbol": "SBUX"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "SBUX_1d.json",
+     "label": "日K",
+     "count": 1255,
+     "from": 1638196200,
+     "to": 1795789800
+    }
+   }
+  },
+  {
+   "id": "NKE",
+   "name": "Nike",
+   "ticker": "NKE",
+   "market": "us",
+   "exchange": "NYSE / NASDAQ",
+   "icon": "👟",
+   "cat": "消費",
+   "src": {
+    "type": "yahoo",
+    "symbol": "NKE"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "NKE_1d.json",
+     "label": "日K",
+     "count": 1255,
+     "from": 1638196200,
+     "to": 1795789800
+    }
+   }
+  },
+  {
+   "id": "DIS",
+   "name": "迪士尼",
+   "ticker": "DIS",
+   "market": "us",
+   "exchange": "NYSE / NASDAQ",
+   "icon": "🏰",
+   "cat": "消費",
+   "src": {
+    "type": "yahoo",
+    "symbol": "DIS"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "DIS_1d.json",
+     "label": "日K",
+     "count": 1255,
+     "from": 1638196200,
+     "to": 1795789800
+    }
+   }
+  },
+  {
+   "id": "WMT",
+   "name": "沃爾瑪",
+   "ticker": "WMT",
+   "market": "us",
+   "exchange": "NYSE / NASDAQ",
+   "icon": "🛒",
+   "cat": "消費",
+   "src": {
+    "type": "yahoo",
+    "symbol": "WMT"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "WMT_1d.json",
+     "label": "日K",
+     "count": 1255,
+     "from": 1638196200,
+     "to": 1795789800
+    }
+   }
+  },
+  {
+   "id": "COST",
+   "name": "好市多",
+   "ticker": "COST",
+   "market": "us",
+   "exchange": "NYSE / NASDAQ",
+   "icon": "🏬",
+   "cat": "消費",
+   "src": {
+    "type": "yahoo",
+    "symbol": "COST"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "COST_1d.json",
+     "label": "日K",
+     "count": 1255,
+     "from": 1638196200,
+     "to": 1795789800
+    }
+   }
+  },
+  {
+   "id": "LLY",
+   "name": "禮來",
+   "ticker": "LLY",
+   "market": "us",
+   "exchange": "NYSE / NASDAQ",
+   "icon": "💊",
+   "cat": "醫療能源",
+   "src": {
+    "type": "yahoo",
+    "symbol": "LLY"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "LLY_1d.json",
+     "label": "日K",
+     "count": 1255,
+     "from": 1638196200,
+     "to": 1795789800
+    }
+   }
+  },
+  {
+   "id": "JNJ",
+   "name": "嬌生",
+   "ticker": "JNJ",
+   "market": "us",
+   "exchange": "NYSE / NASDAQ",
+   "icon": "🩹",
+   "cat": "醫療能源",
+   "src": {
+    "type": "yahoo",
+    "symbol": "JNJ"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "JNJ_1d.json",
+     "label": "日K",
+     "count": 1255,
+     "from": 1638196200,
+     "to": 1795789800
+    }
+   }
+  },
+  {
+   "id": "PFE",
+   "name": "輝瑞",
+   "ticker": "PFE",
+   "market": "us",
+   "exchange": "NYSE / NASDAQ",
+   "icon": "💉",
+   "cat": "醫療能源",
+   "src": {
+    "type": "yahoo",
+    "symbol": "PFE"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "PFE_1d.json",
+     "label": "日K",
+     "count": 1255,
+     "from": 1638196200,
+     "to": 1795789800
+    }
+   }
+  },
+  {
+   "id": "XOM",
+   "name": "埃克森美孚",
+   "ticker": "XOM",
+   "market": "us",
+   "exchange": "NYSE / NASDAQ",
+   "icon": "🛢️",
+   "cat": "醫療能源",
+   "src": {
+    "type": "yahoo",
+    "symbol": "XOM"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "XOM_1d.json",
+     "label": "日K",
+     "count": 1255,
+     "from": 1638196200,
+     "to": 1795789800
+    }
+   }
+  },
+  {
+   "id": "CVX",
+   "name": "雪佛龍",
+   "ticker": "CVX",
+   "market": "us",
+   "exchange": "NYSE / NASDAQ",
+   "icon": "⛽",
+   "cat": "醫療能源",
+   "src": {
+    "type": "yahoo",
+    "symbol": "CVX"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "CVX_1d.json",
+     "label": "日K",
+     "count": 1255,
+     "from": 1638196200,
+     "to": 1795789800
+    }
+   }
+  },
+  {
+   "id": "BA",
+   "name": "波音",
+   "ticker": "BA",
+   "market": "us",
+   "exchange": "NYSE / NASDAQ",
+   "icon": "✈️",
+   "cat": "醫療能源",
+   "src": {
+    "type": "yahoo",
+    "symbol": "BA"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "BA_1d.json",
+     "label": "日K",
+     "count": 1255,
+     "from": 1638196200,
+     "to": 1795789800
+    }
+   }
+  },
+  {
    "id": "SPY",
    "name": "標普500 ETF",
    "ticker": "SPY",
    "market": "us",
-   "exchange": "NYSE Arca",
+   "exchange": "NYSE Arca / NASDAQ",
    "icon": "🇺🇸",
+   "cat": "ETF",
    "src": {
     "type": "yahoo",
     "symbol": "SPY"
@@ -524,8 +2062,9 @@
    "name": "那斯達克100 ETF",
    "ticker": "QQQ",
    "market": "us",
-   "exchange": "NASDAQ",
+   "exchange": "NYSE Arca / NASDAQ",
    "icon": "💻",
+   "cat": "ETF",
    "src": {
     "type": "yahoo",
     "symbol": "QQQ"
@@ -541,12 +2080,189 @@
    }
   },
   {
+   "id": "DIA",
+   "name": "道瓊 ETF",
+   "ticker": "DIA",
+   "market": "us",
+   "exchange": "NYSE Arca / NASDAQ",
+   "icon": "🏛️",
+   "cat": "ETF",
+   "src": {
+    "type": "yahoo",
+    "symbol": "DIA"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "DIA_1d.json",
+     "label": "日K",
+     "count": 1255,
+     "from": 1638196200,
+     "to": 1795789800
+    }
+   }
+  },
+  {
+   "id": "IWM",
+   "name": "羅素2000 ETF",
+   "ticker": "IWM",
+   "market": "us",
+   "exchange": "NYSE Arca / NASDAQ",
+   "icon": "🏘️",
+   "cat": "ETF",
+   "src": {
+    "type": "yahoo",
+    "symbol": "IWM"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "IWM_1d.json",
+     "label": "日K",
+     "count": 1255,
+     "from": 1638196200,
+     "to": 1795789800
+    }
+   }
+  },
+  {
+   "id": "SOXX",
+   "name": "半導體 ETF",
+   "ticker": "SOXX",
+   "market": "us",
+   "exchange": "NYSE Arca / NASDAQ",
+   "icon": "🔌",
+   "cat": "ETF",
+   "src": {
+    "type": "yahoo",
+    "symbol": "SOXX"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "SOXX_1d.json",
+     "label": "日K",
+     "count": 1255,
+     "from": 1638196200,
+     "to": 1795789800
+    }
+   }
+  },
+  {
+   "id": "TQQQ",
+   "name": "三倍那斯達克 ETF",
+   "ticker": "TQQQ",
+   "market": "us",
+   "exchange": "NYSE Arca / NASDAQ",
+   "icon": "🚀",
+   "cat": "ETF",
+   "src": {
+    "type": "yahoo",
+    "symbol": "TQQQ"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "TQQQ_1d.json",
+     "label": "日K",
+     "count": 1255,
+     "from": 1638196200,
+     "to": 1795789800
+    }
+   }
+  },
+  {
+   "id": "ARKK",
+   "name": "方舟創新 ETF",
+   "ticker": "ARKK",
+   "market": "us",
+   "exchange": "NYSE Arca / NASDAQ",
+   "icon": "🛸",
+   "cat": "ETF",
+   "src": {
+    "type": "yahoo",
+    "symbol": "ARKK"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "ARKK_1d.json",
+     "label": "日K",
+     "count": 1255,
+     "from": 1638196200,
+     "to": 1795789800
+    }
+   }
+  },
+  {
+   "id": "GLD",
+   "name": "黃金 ETF",
+   "ticker": "GLD",
+   "market": "us",
+   "exchange": "NYSE Arca / NASDAQ",
+   "icon": "🥇",
+   "cat": "ETF",
+   "src": {
+    "type": "yahoo",
+    "symbol": "GLD"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "GLD_1d.json",
+     "label": "日K",
+     "count": 1255,
+     "from": 1638196200,
+     "to": 1795789800
+    }
+   }
+  },
+  {
+   "id": "TLT",
+   "name": "20年美債 ETF",
+   "ticker": "TLT",
+   "market": "us",
+   "exchange": "NYSE Arca / NASDAQ",
+   "icon": "📜",
+   "cat": "ETF",
+   "src": {
+    "type": "yahoo",
+    "symbol": "TLT"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "TLT_1d.json",
+     "label": "日K",
+     "count": 1255,
+     "from": 1638196200,
+     "to": 1795789800
+    }
+   }
+  },
+  {
+   "id": "^TWII",
+   "name": "加權指數",
+   "ticker": "TAIEX",
+   "market": "tw",
+   "exchange": "TWSE",
+   "icon": "📈",
+   "cat": "ETF",
+   "src": {
+    "type": "yahoo",
+    "symbol": "^TWII"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "_TWII_1d.json",
+     "label": "日K",
+     "count": 1212,
+     "from": 1638234000,
+     "to": 1796000400
+    }
+   }
+  },
+  {
    "id": "2330.TW",
    "name": "台積電",
    "ticker": "2330",
    "market": "tw",
    "exchange": "TWSE",
    "icon": "🔷",
+   "cat": "半導體",
    "src": {
     "type": "yahoo",
     "symbol": "2330.TW"
@@ -562,33 +2278,13 @@
    }
   },
   {
-   "id": "2317.TW",
-   "name": "鴻海",
-   "ticker": "2317",
-   "market": "tw",
-   "exchange": "TWSE",
-   "icon": "🏭",
-   "src": {
-    "type": "yahoo",
-    "symbol": "2317.TW"
-   },
-   "timeframes": {
-    "1d": {
-     "file": "2317.TW_1d.json",
-     "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
-     "to": 1796000400
-    }
-   }
-  },
-  {
    "id": "2454.TW",
    "name": "聯發科",
    "ticker": "2454",
    "market": "tw",
    "exchange": "TWSE",
    "icon": "📱",
+   "cat": "半導體",
    "src": {
     "type": "yahoo",
     "symbol": "2454.TW"
@@ -604,33 +2300,13 @@
    }
   },
   {
-   "id": "2308.TW",
-   "name": "台達電",
-   "ticker": "2308",
-   "market": "tw",
-   "exchange": "TWSE",
-   "icon": "⚡",
-   "src": {
-    "type": "yahoo",
-    "symbol": "2308.TW"
-   },
-   "timeframes": {
-    "1d": {
-     "file": "2308.TW_1d.json",
-     "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
-     "to": 1796000400
-    }
-   }
-  },
-  {
    "id": "2303.TW",
    "name": "聯電",
    "ticker": "2303",
    "market": "tw",
    "exchange": "TWSE",
    "icon": "🔹",
+   "cat": "半導體",
    "src": {
     "type": "yahoo",
     "symbol": "2303.TW"
@@ -646,19 +2322,20 @@
    }
   },
   {
-   "id": "2603.TW",
-   "name": "長榮",
-   "ticker": "2603",
+   "id": "3711.TW",
+   "name": "日月光投控",
+   "ticker": "3711",
    "market": "tw",
    "exchange": "TWSE",
-   "icon": "🚢",
+   "icon": "🧩",
+   "cat": "半導體",
    "src": {
     "type": "yahoo",
-    "symbol": "2603.TW"
+    "symbol": "3711.TW"
    },
    "timeframes": {
     "1d": {
-     "file": "2603.TW_1d.json",
+     "file": "3711.TW_1d.json",
      "label": "日K",
      "count": 1212,
      "from": 1638234000,
@@ -667,19 +2344,20 @@
    }
   },
   {
-   "id": "2881.TW",
-   "name": "富邦金",
-   "ticker": "2881",
+   "id": "2379.TW",
+   "name": "瑞昱",
+   "ticker": "2379",
    "market": "tw",
    "exchange": "TWSE",
-   "icon": "🏦",
+   "icon": "🔊",
+   "cat": "半導體",
    "src": {
     "type": "yahoo",
-    "symbol": "2881.TW"
+    "symbol": "2379.TW"
    },
    "timeframes": {
     "1d": {
-     "file": "2881.TW_1d.json",
+     "file": "2379.TW_1d.json",
      "label": "日K",
      "count": 1212,
      "from": 1638234000,
@@ -688,19 +2366,350 @@
    }
   },
   {
-   "id": "2412.TW",
-   "name": "中華電",
-   "ticker": "2412",
+   "id": "3034.TW",
+   "name": "聯詠",
+   "ticker": "3034",
    "market": "tw",
    "exchange": "TWSE",
-   "icon": "📞",
+   "icon": "🖼️",
+   "cat": "半導體",
    "src": {
     "type": "yahoo",
-    "symbol": "2412.TW"
+    "symbol": "3034.TW"
    },
    "timeframes": {
     "1d": {
-     "file": "2412.TW_1d.json",
+     "file": "3034.TW_1d.json",
+     "label": "日K",
+     "count": 1212,
+     "from": 1638234000,
+     "to": 1796000400
+    }
+   }
+  },
+  {
+   "id": "2408.TW",
+   "name": "南亞科",
+   "ticker": "2408",
+   "market": "tw",
+   "exchange": "TWSE",
+   "icon": "💾",
+   "cat": "半導體",
+   "src": {
+    "type": "yahoo",
+    "symbol": "2408.TW"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "2408.TW_1d.json",
+     "label": "日K",
+     "count": 1212,
+     "from": 1638234000,
+     "to": 1796000400
+    }
+   }
+  },
+  {
+   "id": "3661.TW",
+   "name": "世芯-KY",
+   "ticker": "3661",
+   "market": "tw",
+   "exchange": "TWSE",
+   "icon": "🧠",
+   "cat": "半導體",
+   "src": {
+    "type": "yahoo",
+    "symbol": "3661.TW"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "3661.TW_1d.json",
+     "label": "日K",
+     "count": 1212,
+     "from": 1638234000,
+     "to": 1796000400
+    }
+   }
+  },
+  {
+   "id": "3443.TW",
+   "name": "創意",
+   "ticker": "3443",
+   "market": "tw",
+   "exchange": "TWSE",
+   "icon": "💡",
+   "cat": "半導體",
+   "src": {
+    "type": "yahoo",
+    "symbol": "3443.TW"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "3443.TW_1d.json",
+     "label": "日K",
+     "count": 1212,
+     "from": 1638234000,
+     "to": 1796000400
+    }
+   }
+  },
+  {
+   "id": "5347.TWO",
+   "name": "世界",
+   "ticker": "5347",
+   "market": "tw",
+   "exchange": "櫃買中心",
+   "icon": "🌏",
+   "cat": "半導體",
+   "src": {
+    "type": "yahoo",
+    "symbol": "5347.TWO"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "5347.TWO_1d.json",
+     "label": "日K",
+     "count": 1212,
+     "from": 1638234000,
+     "to": 1796000400
+    }
+   }
+  },
+  {
+   "id": "6488.TWO",
+   "name": "環球晶",
+   "ticker": "6488",
+   "market": "tw",
+   "exchange": "櫃買中心",
+   "icon": "🟣",
+   "cat": "半導體",
+   "src": {
+    "type": "yahoo",
+    "symbol": "6488.TWO"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "6488.TWO_1d.json",
+     "label": "日K",
+     "count": 1212,
+     "from": 1638234000,
+     "to": 1796000400
+    }
+   }
+  },
+  {
+   "id": "2317.TW",
+   "name": "鴻海",
+   "ticker": "2317",
+   "market": "tw",
+   "exchange": "TWSE",
+   "icon": "🏭",
+   "cat": "電子AI",
+   "src": {
+    "type": "yahoo",
+    "symbol": "2317.TW"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "2317.TW_1d.json",
+     "label": "日K",
+     "count": 1212,
+     "from": 1638234000,
+     "to": 1796000400
+    }
+   }
+  },
+  {
+   "id": "2382.TW",
+   "name": "廣達",
+   "ticker": "2382",
+   "market": "tw",
+   "exchange": "TWSE",
+   "icon": "🖥️",
+   "cat": "電子AI",
+   "src": {
+    "type": "yahoo",
+    "symbol": "2382.TW"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "2382.TW_1d.json",
+     "label": "日K",
+     "count": 1212,
+     "from": 1638234000,
+     "to": 1796000400
+    }
+   }
+  },
+  {
+   "id": "3231.TW",
+   "name": "緯創",
+   "ticker": "3231",
+   "market": "tw",
+   "exchange": "TWSE",
+   "icon": "🔧",
+   "cat": "電子AI",
+   "src": {
+    "type": "yahoo",
+    "symbol": "3231.TW"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "3231.TW_1d.json",
+     "label": "日K",
+     "count": 1212,
+     "from": 1638234000,
+     "to": 1796000400
+    }
+   }
+  },
+  {
+   "id": "6669.TW",
+   "name": "緯穎",
+   "ticker": "6669",
+   "market": "tw",
+   "exchange": "TWSE",
+   "icon": "🗄️",
+   "cat": "電子AI",
+   "src": {
+    "type": "yahoo",
+    "symbol": "6669.TW"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "6669.TW_1d.json",
+     "label": "日K",
+     "count": 1212,
+     "from": 1638234000,
+     "to": 1796000400
+    }
+   }
+  },
+  {
+   "id": "2308.TW",
+   "name": "台達電",
+   "ticker": "2308",
+   "market": "tw",
+   "exchange": "TWSE",
+   "icon": "⚡",
+   "cat": "電子AI",
+   "src": {
+    "type": "yahoo",
+    "symbol": "2308.TW"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "2308.TW_1d.json",
+     "label": "日K",
+     "count": 1212,
+     "from": 1638234000,
+     "to": 1796000400
+    }
+   }
+  },
+  {
+   "id": "2357.TW",
+   "name": "華碩",
+   "ticker": "2357",
+   "market": "tw",
+   "exchange": "TWSE",
+   "icon": "💻",
+   "cat": "電子AI",
+   "src": {
+    "type": "yahoo",
+    "symbol": "2357.TW"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "2357.TW_1d.json",
+     "label": "日K",
+     "count": 1212,
+     "from": 1638234000,
+     "to": 1796000400
+    }
+   }
+  },
+  {
+   "id": "2353.TW",
+   "name": "宏碁",
+   "ticker": "2353",
+   "market": "tw",
+   "exchange": "TWSE",
+   "icon": "🖱️",
+   "cat": "電子AI",
+   "src": {
+    "type": "yahoo",
+    "symbol": "2353.TW"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "2353.TW_1d.json",
+     "label": "日K",
+     "count": 1212,
+     "from": 1638234000,
+     "to": 1796000400
+    }
+   }
+  },
+  {
+   "id": "2376.TW",
+   "name": "技嘉",
+   "ticker": "2376",
+   "market": "tw",
+   "exchange": "TWSE",
+   "icon": "🎮",
+   "cat": "電子AI",
+   "src": {
+    "type": "yahoo",
+    "symbol": "2376.TW"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "2376.TW_1d.json",
+     "label": "日K",
+     "count": 1212,
+     "from": 1638234000,
+     "to": 1796000400
+    }
+   }
+  },
+  {
+   "id": "2345.TW",
+   "name": "智邦",
+   "ticker": "2345",
+   "market": "tw",
+   "exchange": "TWSE",
+   "icon": "🔌",
+   "cat": "電子AI",
+   "src": {
+    "type": "yahoo",
+    "symbol": "2345.TW"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "2345.TW_1d.json",
+     "label": "日K",
+     "count": 1212,
+     "from": 1638234000,
+     "to": 1796000400
+    }
+   }
+  },
+  {
+   "id": "3017.TW",
+   "name": "奇鋐",
+   "ticker": "3017",
+   "market": "tw",
+   "exchange": "TWSE",
+   "icon": "🌀",
+   "cat": "電子AI",
+   "src": {
+    "type": "yahoo",
+    "symbol": "3017.TW"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "3017.TW_1d.json",
      "label": "日K",
      "count": 1212,
      "from": 1638234000,
@@ -715,6 +2724,7 @@
    "market": "tw",
    "exchange": "TWSE",
    "icon": "🔭",
+   "cat": "電子AI",
    "src": {
     "type": "yahoo",
     "symbol": "3008.TW"
@@ -730,12 +2740,497 @@
    }
   },
   {
+   "id": "2327.TW",
+   "name": "國巨",
+   "ticker": "2327",
+   "market": "tw",
+   "exchange": "TWSE",
+   "icon": "🔋",
+   "cat": "電子AI",
+   "src": {
+    "type": "yahoo",
+    "symbol": "2327.TW"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "2327.TW_1d.json",
+     "label": "日K",
+     "count": 1212,
+     "from": 1638234000,
+     "to": 1796000400
+    }
+   }
+  },
+  {
+   "id": "2395.TW",
+   "name": "研華",
+   "ticker": "2395",
+   "market": "tw",
+   "exchange": "TWSE",
+   "icon": "📟",
+   "cat": "電子AI",
+   "src": {
+    "type": "yahoo",
+    "symbol": "2395.TW"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "2395.TW_1d.json",
+     "label": "日K",
+     "count": 1212,
+     "from": 1638234000,
+     "to": 1796000400
+    }
+   }
+  },
+  {
+   "id": "2881.TW",
+   "name": "富邦金",
+   "ticker": "2881",
+   "market": "tw",
+   "exchange": "TWSE",
+   "icon": "🏦",
+   "cat": "金融",
+   "src": {
+    "type": "yahoo",
+    "symbol": "2881.TW"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "2881.TW_1d.json",
+     "label": "日K",
+     "count": 1212,
+     "from": 1638234000,
+     "to": 1796000400
+    }
+   }
+  },
+  {
+   "id": "2882.TW",
+   "name": "國泰金",
+   "ticker": "2882",
+   "market": "tw",
+   "exchange": "TWSE",
+   "icon": "🌳",
+   "cat": "金融",
+   "src": {
+    "type": "yahoo",
+    "symbol": "2882.TW"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "2882.TW_1d.json",
+     "label": "日K",
+     "count": 1212,
+     "from": 1638234000,
+     "to": 1796000400
+    }
+   }
+  },
+  {
+   "id": "2891.TW",
+   "name": "中信金",
+   "ticker": "2891",
+   "market": "tw",
+   "exchange": "TWSE",
+   "icon": "💳",
+   "cat": "金融",
+   "src": {
+    "type": "yahoo",
+    "symbol": "2891.TW"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "2891.TW_1d.json",
+     "label": "日K",
+     "count": 1212,
+     "from": 1638234000,
+     "to": 1796000400
+    }
+   }
+  },
+  {
+   "id": "2886.TW",
+   "name": "兆豐金",
+   "ticker": "2886",
+   "market": "tw",
+   "exchange": "TWSE",
+   "icon": "🏛️",
+   "cat": "金融",
+   "src": {
+    "type": "yahoo",
+    "symbol": "2886.TW"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "2886.TW_1d.json",
+     "label": "日K",
+     "count": 1212,
+     "from": 1638234000,
+     "to": 1796000400
+    }
+   }
+  },
+  {
+   "id": "2884.TW",
+   "name": "玉山金",
+   "ticker": "2884",
+   "market": "tw",
+   "exchange": "TWSE",
+   "icon": "⛰️",
+   "cat": "金融",
+   "src": {
+    "type": "yahoo",
+    "symbol": "2884.TW"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "2884.TW_1d.json",
+     "label": "日K",
+     "count": 1212,
+     "from": 1638234000,
+     "to": 1796000400
+    }
+   }
+  },
+  {
+   "id": "2892.TW",
+   "name": "第一金",
+   "ticker": "2892",
+   "market": "tw",
+   "exchange": "TWSE",
+   "icon": "1️⃣",
+   "cat": "金融",
+   "src": {
+    "type": "yahoo",
+    "symbol": "2892.TW"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "2892.TW_1d.json",
+     "label": "日K",
+     "count": 1212,
+     "from": 1638234000,
+     "to": 1796000400
+    }
+   }
+  },
+  {
+   "id": "5880.TW",
+   "name": "合庫金",
+   "ticker": "5880",
+   "market": "tw",
+   "exchange": "TWSE",
+   "icon": "🤝",
+   "cat": "金融",
+   "src": {
+    "type": "yahoo",
+    "symbol": "5880.TW"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "5880.TW_1d.json",
+     "label": "日K",
+     "count": 1212,
+     "from": 1638234000,
+     "to": 1796000400
+    }
+   }
+  },
+  {
+   "id": "2603.TW",
+   "name": "長榮",
+   "ticker": "2603",
+   "market": "tw",
+   "exchange": "TWSE",
+   "icon": "🚢",
+   "cat": "航運",
+   "src": {
+    "type": "yahoo",
+    "symbol": "2603.TW"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "2603.TW_1d.json",
+     "label": "日K",
+     "count": 1212,
+     "from": 1638234000,
+     "to": 1796000400
+    }
+   }
+  },
+  {
+   "id": "2609.TW",
+   "name": "陽明",
+   "ticker": "2609",
+   "market": "tw",
+   "exchange": "TWSE",
+   "icon": "⛴️",
+   "cat": "航運",
+   "src": {
+    "type": "yahoo",
+    "symbol": "2609.TW"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "2609.TW_1d.json",
+     "label": "日K",
+     "count": 1212,
+     "from": 1638234000,
+     "to": 1796000400
+    }
+   }
+  },
+  {
+   "id": "2615.TW",
+   "name": "萬海",
+   "ticker": "2615",
+   "market": "tw",
+   "exchange": "TWSE",
+   "icon": "🌊",
+   "cat": "航運",
+   "src": {
+    "type": "yahoo",
+    "symbol": "2615.TW"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "2615.TW_1d.json",
+     "label": "日K",
+     "count": 1212,
+     "from": 1638234000,
+     "to": 1796000400
+    }
+   }
+  },
+  {
+   "id": "2618.TW",
+   "name": "長榮航",
+   "ticker": "2618",
+   "market": "tw",
+   "exchange": "TWSE",
+   "icon": "✈️",
+   "cat": "航運",
+   "src": {
+    "type": "yahoo",
+    "symbol": "2618.TW"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "2618.TW_1d.json",
+     "label": "日K",
+     "count": 1212,
+     "from": 1638234000,
+     "to": 1796000400
+    }
+   }
+  },
+  {
+   "id": "2610.TW",
+   "name": "華航",
+   "ticker": "2610",
+   "market": "tw",
+   "exchange": "TWSE",
+   "icon": "🛫",
+   "cat": "航運",
+   "src": {
+    "type": "yahoo",
+    "symbol": "2610.TW"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "2610.TW_1d.json",
+     "label": "日K",
+     "count": 1212,
+     "from": 1638234000,
+     "to": 1796000400
+    }
+   }
+  },
+  {
+   "id": "1301.TW",
+   "name": "台塑",
+   "ticker": "1301",
+   "market": "tw",
+   "exchange": "TWSE",
+   "icon": "🧪",
+   "cat": "傳產",
+   "src": {
+    "type": "yahoo",
+    "symbol": "1301.TW"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "1301.TW_1d.json",
+     "label": "日K",
+     "count": 1212,
+     "from": 1638234000,
+     "to": 1796000400
+    }
+   }
+  },
+  {
+   "id": "1303.TW",
+   "name": "南亞",
+   "ticker": "1303",
+   "market": "tw",
+   "exchange": "TWSE",
+   "icon": "🧵",
+   "cat": "傳產",
+   "src": {
+    "type": "yahoo",
+    "symbol": "1303.TW"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "1303.TW_1d.json",
+     "label": "日K",
+     "count": 1212,
+     "from": 1638234000,
+     "to": 1796000400
+    }
+   }
+  },
+  {
+   "id": "2002.TW",
+   "name": "中鋼",
+   "ticker": "2002",
+   "market": "tw",
+   "exchange": "TWSE",
+   "icon": "🔩",
+   "cat": "傳產",
+   "src": {
+    "type": "yahoo",
+    "symbol": "2002.TW"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "2002.TW_1d.json",
+     "label": "日K",
+     "count": 1212,
+     "from": 1638234000,
+     "to": 1796000400
+    }
+   }
+  },
+  {
+   "id": "1216.TW",
+   "name": "統一",
+   "ticker": "1216",
+   "market": "tw",
+   "exchange": "TWSE",
+   "icon": "🍜",
+   "cat": "傳產",
+   "src": {
+    "type": "yahoo",
+    "symbol": "1216.TW"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "1216.TW_1d.json",
+     "label": "日K",
+     "count": 1212,
+     "from": 1638234000,
+     "to": 1796000400
+    }
+   }
+  },
+  {
+   "id": "2912.TW",
+   "name": "統一超",
+   "ticker": "2912",
+   "market": "tw",
+   "exchange": "TWSE",
+   "icon": "🏪",
+   "cat": "傳產",
+   "src": {
+    "type": "yahoo",
+    "symbol": "2912.TW"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "2912.TW_1d.json",
+     "label": "日K",
+     "count": 1212,
+     "from": 1638234000,
+     "to": 1796000400
+    }
+   }
+  },
+  {
+   "id": "2412.TW",
+   "name": "中華電",
+   "ticker": "2412",
+   "market": "tw",
+   "exchange": "TWSE",
+   "icon": "📞",
+   "cat": "傳產",
+   "src": {
+    "type": "yahoo",
+    "symbol": "2412.TW"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "2412.TW_1d.json",
+     "label": "日K",
+     "count": 1212,
+     "from": 1638234000,
+     "to": 1796000400
+    }
+   }
+  },
+  {
+   "id": "2207.TW",
+   "name": "和泰車",
+   "ticker": "2207",
+   "market": "tw",
+   "exchange": "TWSE",
+   "icon": "🚙",
+   "cat": "傳產",
+   "src": {
+    "type": "yahoo",
+    "symbol": "2207.TW"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "2207.TW_1d.json",
+     "label": "日K",
+     "count": 1212,
+     "from": 1638234000,
+     "to": 1796000400
+    }
+   }
+  },
+  {
+   "id": "9910.TW",
+   "name": "豐泰",
+   "ticker": "9910",
+   "market": "tw",
+   "exchange": "TWSE",
+   "icon": "👟",
+   "cat": "傳產",
+   "src": {
+    "type": "yahoo",
+    "symbol": "9910.TW"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "9910.TW_1d.json",
+     "label": "日K",
+     "count": 1212,
+     "from": 1638234000,
+     "to": 1796000400
+    }
+   }
+  },
+  {
    "id": "0050.TW",
    "name": "元大台灣50",
    "ticker": "0050",
    "market": "tw",
    "exchange": "TWSE",
    "icon": "🇹🇼",
+   "cat": "ETF",
    "src": {
     "type": "yahoo",
     "symbol": "0050.TW"
@@ -751,21 +3246,110 @@
    }
   },
   {
-   "id": "^TWII",
-   "name": "加權指數",
-   "ticker": "TAIEX",
+   "id": "006208.TW",
+   "name": "富邦台50",
+   "ticker": "006208",
    "market": "tw",
    "exchange": "TWSE",
-   "icon": "📈",
+   "icon": "🎌",
+   "cat": "ETF",
    "src": {
     "type": "yahoo",
-    "symbol": "^TWII"
+    "symbol": "006208.TW"
    },
    "timeframes": {
     "1d": {
-     "file": "_TWII_1d.json",
+     "file": "006208.TW_1d.json",
      "label": "日K",
-     "count": 1212,
+     "count": 1213,
+     "from": 1638234000,
+     "to": 1796000400
+    }
+   }
+  },
+  {
+   "id": "0056.TW",
+   "name": "元大高股息",
+   "ticker": "0056",
+   "market": "tw",
+   "exchange": "TWSE",
+   "icon": "💰",
+   "cat": "ETF",
+   "src": {
+    "type": "yahoo",
+    "symbol": "0056.TW"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "0056.TW_1d.json",
+     "label": "日K",
+     "count": 1213,
+     "from": 1638234000,
+     "to": 1796000400
+    }
+   }
+  },
+  {
+   "id": "00878.TW",
+   "name": "國泰永續高股息",
+   "ticker": "00878",
+   "market": "tw",
+   "exchange": "TWSE",
+   "icon": "🌱",
+   "cat": "ETF",
+   "src": {
+    "type": "yahoo",
+    "symbol": "00878.TW"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "00878.TW_1d.json",
+     "label": "日K",
+     "count": 1213,
+     "from": 1638234000,
+     "to": 1796000400
+    }
+   }
+  },
+  {
+   "id": "00919.TW",
+   "name": "群益台灣精選高息",
+   "ticker": "00919",
+   "market": "tw",
+   "exchange": "TWSE",
+   "icon": "🎯",
+   "cat": "ETF",
+   "src": {
+    "type": "yahoo",
+    "symbol": "00919.TW"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "00919.TW_1d.json",
+     "label": "日K",
+     "count": 1001,
+     "from": 1665622800,
+     "to": 1796000400
+    }
+   }
+  },
+  {
+   "id": "00631L.TW",
+   "name": "元大台灣50正2",
+   "ticker": "00631L",
+   "market": "tw",
+   "exchange": "TWSE",
+   "icon": "🚀",
+   "cat": "ETF",
+   "src": {
+    "type": "yahoo",
+    "symbol": "00631L.TW"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "00631L.TW_1d.json",
+     "label": "日K",
+     "count": 1213,
      "from": 1638234000,
      "to": 1796000400
     }

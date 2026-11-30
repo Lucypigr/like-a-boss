@@ -17,7 +17,8 @@ export const OVERLAY_LEGEND = {
 export function priceFmt(v) {
   if (v == null || !Number.isFinite(v)) return '-';
   const a = Math.abs(v);
-  const d = a >= 1000 ? 2 : a >= 10 ? 2 : a >= 1 ? 3 : a >= 0.01 ? 5 : 7;
+  if (a > 0 && a < 0.01) return v.toPrecision(4);
+  const d = a >= 10 ? 2 : a >= 1 ? 3 : 5;
   return v.toLocaleString('en-US', { minimumFractionDigits: d > 2 ? 2 : d, maximumFractionDigits: d });
 }
 
@@ -36,7 +37,7 @@ function fmtTime(t, intraday) {
   return intraday ? `${s} ${pad(d.getHours())}:${pad(d.getMinutes())}` : s;
 }
 
-const PF = { type: 'custom', minMove: 0.00000001, formatter: priceFmt };
+const PF = { type: 'custom', minMove: 1e-10, formatter: priceFmt };
 
 export class GameChart {
   constructor(el, { up, down, intraday = false, blind = false, baseIndex = 0, minimal = false }) {

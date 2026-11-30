@@ -1,0 +1,50 @@
+name: 更新行情並部署到 GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 22 * * *'   # 每天台灣時間 06:17 更新一次（美股收盤後）
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: 抓取最新 K 線
+        continue-on-error: true   # 抓不到就沿用 repo 內既有的資料
+        run: node scripts/fetch-data.mjs
+      - name: 把新資料存回 repo
+        if: github.event_name != 'push'
+        continue-on-error: true
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data
+          git diff --cached --quiet || (git commit -m "chore: 更新行情資料 $(date -u +%F)" && git push)
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

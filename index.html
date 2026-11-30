@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>K線大亨 Like a Boss｜技術分析交易對戰</title>
+  <meta name="description" content="用真實加密貨幣、美股、台股 K 線學習技術分析，和 AI 交易者比賽誰賺得多！" />
+  <meta name="theme-color" content="#0b1026" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📈</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Russo+One&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="bg-grid" aria-hidden="true"></div>
+
+  <!-- ===================== 主選單 ===================== -->
+  <section id="screen-home" class="screen active">
+    <div class="home-wrap">
+      <div class="profile-bar" id="profile-bar"></div>
+      <header class="logo">
+        <div class="logo-candles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+        <h1>K線大亨</h1>
+        <p class="logo-sub">LIKE A BOSS · 技術分析交易對戰</p>
+      </header>
+      <p class="tagline">用<b>真實市場</b>的 K 線，學會看技術指標，<br class="br-m">打敗 AI 交易者，成為交易界的老大！</p>
+      <div class="menu">
+        <button class="btn btn-xl btn-primary" data-go="setup">⚔️ 開始對戰</button>
+        <button class="btn btn-xl btn-gold" id="btn-daily">📅 每日挑戰 <small id="daily-tag"></small></button>
+        <div class="menu-row">
+          <button class="btn btn-lg" data-go="school">📚 指標教室</button>
+          <button class="btn btn-lg" data-go="records">🏆 戰績成就</button>
+        </div>
+        <button class="btn btn-ghost" id="btn-settings">⚙️ 設定</button>
+      </div>
+      <p class="data-note" id="data-note">載入市場資料中…</p>
+    </div>
+  </section>
+
+  <!-- ===================== 遊戲設定 ===================== -->
+  <section id="screen-setup" class="screen">
+    <div class="panel-page">
+      <div class="page-head">
+        <button class="btn btn-icon" data-go="home" aria-label="返回">←</button>
+        <h2>選擇戰場</h2>
+        <div class="steps"><span class="on">1 市場</span><span id="step2">2 對手</span></div>
+      </div>
+
+      <div id="setup-step1">
+        <div class="market-tabs" id="market-tabs">
+          <button class="market-card" data-market="crypto"><span class="mc-icon">🪙</span><b>加密貨幣</b><small>Binance · OKX · Coinbase · Kraken</small></button>
+          <button class="market-card" data-market="us"><span class="mc-icon">🗽</span><b>美股</b><small>NASDAQ · NYSE</small></button>
+          <button class="market-card" data-market="tw"><span class="mc-icon">🏯</span><b>台股</b><small>臺灣證券交易所</small></button>
+        </div>
+        <h3 class="sec-title">選擇標的</h3>
+        <div class="asset-grid" id="asset-grid"></div>
+
+        <div class="opts">
+          <div class="opt">
+            <label>K 線週期</label>
+            <div class="seg" id="opt-tf"></div>
+          </div>
+          <div class="opt">
+            <label>對戰回合（K 線根數）</label>
+            <div class="seg" id="opt-rounds">
+              <button data-v="40">40 <small>快速</small></button>
+              <button data-v="80" class="on">80 <small>標準</small></button>
+              <button data-v="150">150 <small>長期</small></button>
+            </div>
+          </div>
+          <div class="opt">
+            <label>模式</label>
+            <div class="seg" id="opt-mode">
+              <button data-v="open" class="on">公開 <small>顯示名稱日期</small></button>
+              <button data-v="blind">🙈 盲測 <small>結束才揭曉</small></button>
+            </div>
+          </div>
+          <div class="opt">
+            <label>允許放空</label>
+            <div class="seg" id="opt-short">
+              <button data-v="1" class="on">可以</button>
+              <button data-v="0">只能做多</button>
+            </div>
+          </div>
+        </div>
+        <div class="page-foot"><button class="btn btn-lg btn-primary" id="btn-to-step2">下一步：選對手 →</button></div>
+      </div>
+
+      <div id="setup-step2" hidden>
+        <p class="hint-line">選 <b>1～5 位</b> AI 對手。每位 AI 只會用一種技術分析方法，觀察它們的操作就是最好的學習！</p>
+        <div class="ai-grid" id="ai-grid"></div>
+        <div class="page-foot">
+          <button class="btn btn-lg" id="btn-back-step1">← 上一步</button>
+          <button class="btn btn-lg btn-ghost" id="btn-random-ai">🎲 隨機</button>
+          <button class="btn btn-xl btn-primary" id="btn-start">開戰！⚔️</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== 對戰畫面 ===================== -->
+  <section id="screen-game" class="screen">
+    <div class="hud">
+      <button class="btn btn-icon" id="btn-pause" aria-label="選單">☰</button>
+      <div class="hud-asset">
+        <span class="hud-icon" id="hud-icon"></span>
+        <div>
+          <b id="hud-name"></b>
+          <small id="hud-meta"></small>
+        </div>
+      </div>
+      <div class="hud-round">
+        <div class="round-text">回合 <b id="hud-round">0</b> / <span id="hud-total">0</span></div>
+        <div class="bar"><i id="hud-bar"></i></div>
+      </div>
+      <div class="hud-equity">
+        <small>我的資產</small>
+        <b id="hud-equity">100,000</b>
+        <span id="hud-ret" class="ret">+0.00%</span>
+      </div>
+    </div>
+
+    <div class="game-main">
+      <div class="chart-col">
+        <div class="chart-tools">
+          <div class="chips" id="overlay-chips">
+            <button data-ov="ma" class="chip on">均線 MA</button>
+            <button data-ov="boll" class="chip">布林 BOLL</button>
+            <button data-ov="don" class="chip">通道 DC</button>
+          </div>
+          <div class="chips" id="sub-chips">
+            <button data-sub="macd" class="chip on">MACD</button>
+            <button data-sub="rsi" class="chip">RSI</button>
+            <button data-sub="kd" class="chip">KD</button>
+          </div>
+          <button class="chip chip-help" id="btn-ind-help">❓ 這是什麼</button>
+        </div>
+        <div class="chart-box">
+          <div id="chart"></div>
+          <div class="legend" id="legend"></div>
+          <div class="toast-zone" id="toast-zone"></div>
+        </div>
+        <div class="helper" id="helper">
+          <div class="helper-head"><span>🧭 技術小幫手</span><button class="mini" id="btn-helper-toggle">隱藏</button></div>
+          <div class="helper-body" id="helper-body"></div>
+        </div>
+      </div>
+
+      <aside class="side-col">
+        <div class="card">
+          <div class="card-head">🏁 即時排行 <small>點 AI 可在圖上看它的買賣點</small></div>
+          <ol class="ranking" id="ranking"></ol>
+        </div>
+        <div class="card feed-card">
+          <div class="card-head">💬 交易頻道</div>
+          <div class="feed" id="feed"></div>
+        </div>
+      </aside>
+    </div>
+
+    <div class="action-bar">
+      <div class="pos-box">
+        <div class="pos-label">目前部位 <b id="pos-text">空手</b></div>
+        <div class="pos-meter"><div class="pos-zero"></div><i id="pos-fill"></i></div>
+        <div class="pos-scale"><span>空 100%</span><span>0</span><span>多 100%</span></div>
+        <div class="pos-pnl" id="pos-pnl"></div>
+      </div>
+      <div class="size-box">
+        <label>每次下單</label>
+        <div class="seg seg-sm" id="opt-step">
+          <button data-v="0.25">25%</button>
+          <button data-v="0.5" class="on">50%</button>
+          <button data-v="1">100%</button>
+        </div>
+      </div>
+      <div class="trade-btns">
+        <button class="btn btn-buy" id="btn-buy"><span>買進</span><small>B</small></button>
+        <button class="btn btn-sell" id="btn-sell"><span id="sell-label">賣出</span><small>S</small></button>
+        <button class="btn btn-flat" id="btn-flat"><span>平倉</span><small>C</small></button>
+      </div>
+      <div class="play-btns">
+        <button class="btn btn-next" id="btn-next"><span>下一根 ▶</span><small>空白鍵</small></button>
+        <button class="btn btn-auto" id="btn-auto" title="自動播放 (A)">⏩</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== 結算 ===================== -->
+  <section id="screen-result" class="screen">
+    <div class="panel-page result-page">
+      <h2 class="result-title" id="result-title"></h2>
+      <p class="result-sub" id="result-sub"></p>
+      <div class="podium" id="podium"></div>
+      <div class="result-grid">
+        <div class="card">
+          <div class="card-head">📈 資產曲線大賽</div>
+          <div id="race-chart" class="race-chart"></div>
+        </div>
+        <div class="card">
+          <div class="card-head">📊 我的成績單</div>
+          <div class="stat-grid" id="my-stats"></div>
+          <div class="xp-gain" id="xp-gain"></div>
+        </div>
+      </div>
+      <div class="card coach">
+        <div class="card-head">🎓 教練講評</div>
+        <ul id="coach"></ul>
+      </div>
+      <div class="card">
+        <div class="card-head">🔁 復盤：完整走勢與我的買賣點</div>
+        <div id="replay-chart" class="replay-chart"></div>
+      </div>
+      <div class="page-foot">
+        <button class="btn btn-lg" data-go="home">🏠 主選單</button>
+        <button class="btn btn-lg" id="btn-same">🔄 同標的再戰</button>
+        <button class="btn btn-xl btn-primary" id="btn-again">⚔️ 換一局</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== 指標教室 ===================== -->
+  <section id="screen-school" class="screen">
+    <div class="panel-page">
+      <div class="page-head">
+        <button class="btn btn-icon" data-go="home" aria-label="返回">←</button>
+        <h2>📚 指標教室</h2>
+      </div>
+      <div class="school-grid" id="school-grid"></div>
+    </div>
+  </section>
+
+  <!-- ===================== 戰績 ===================== -->
+  <section id="screen-records" class="screen">
+    <div class="panel-page">
+      <div class="page-head">
+        <button class="btn btn-icon" data-go="home" aria-label="返回">←</button>
+        <h2>🏆 戰績與成就</h2>
+      </div>
+      <div class="stat-grid big" id="records-stats"></div>
+      <h3 class="sec-title">成就徽章</h3>
+      <div class="ach-grid" id="ach-grid"></div>
+      <h3 class="sec-title">最近對戰</h3>
+      <div class="history" id="history"></div>
+    </div>
+  </section>
+
+  <!-- ===================== 彈窗 ===================== -->
+  <div class="modal" id="modal" hidden>
+    <div class="modal-card">
+      <button class="modal-x" id="modal-x" aria-label="關閉">✕</button>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <div class="loading" id="loading" hidden><div class="spinner"></div><p id="loading-text">載入 K 線中…</p></div>
+
+  <script src="vendor/lightweight-charts.standalone.production.js"></script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

@@ -214,44 +214,62 @@ export class GameChart {
 
   // ---------- 畫線：水平線、趨勢線、斐波那契 ----------
   // 點擊位置 → { t（UTC 秒，K 棒時間）, price }
-  pointFromClick(param) {
+  pointFromClick(param, magnet = false) {
     if (!param.point) return null;
     if (param.paneIndex != null && param.paneIndex !== 0) return { wrongPane: true };
-    const price = this.s.candle.coordinateToPrice(param.point.y);
+    let price = this.s.candle.coordinateToPrice(param.point.y);
     let i = param.time != null ? this.idxOf.get(param.time) : null;
     if (i == null) { const lg = this.chart.timeScale().coordinateToLogical(param.point.x); if (lg == null) return null; i = Math.max(0, Math.min(this.bars.length - 1, Math.round(lg))); }
     if (price == null || !this.bars[i]) return null;
-    return { t: this.bars[i].time, price };
-  }
-  idxOfTime(t) { const b = this.bars; let lo = 0, hi = b.length - 1, ans = 0; while (lo <= hi) { const m = (lo + hi) >> 1; if (b[m].time <= t) { ans = m; lo = m + 1; } else hi = m - 1; } return ans; }
-  setDrawings(list) {
-    for (const d of this.drawn) { if (d.series) this.chart.removeSeries(d.series); if (d.line) this.s.candle.removePriceLine(d.line); }
-    this.drawn = [];
-    if (!this.bars.length) return;
-    const noScale = { autoscaleInfoProvider: () => null };
-    for (const d of list) {
-      if (d.type === 'hline') {
-        this.drawn.push({ line: this.s.candle.createPriceLine({ price: d.p1.price, color: d.color || '#ffd43b', lineWidth: 1, lineStyle: 0, axisLabelVisible: true, title: '' }) });
-      } else if (d.type === 'trend') {
-        let i1 = this.idxOfTime(d.p1.t), i2 = this.idxOfTime(d.p2.t); let a = d.p1, b = d.p2;
-        if (i2 < i1) { [i1, i2] = [i2, i1]; [a, b] = [b, a]; }
-        if (i1 === i2) continue;
-        const slope = (b.price - a.price) / (i2 - i1);
-        const last = this.bars.length - 1;
-        const ser = this.chart.addSeries(L.LineSeries, { priceFormat: PF, color: d.color || '#4dabf7', lineWidth: 2, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false, ...noScale }, 0);
-        const pts = [{ time: this.dtime(i1), value: a.price }];
-        if (i2 < last) pts.push({ time: this.dtime(i2), value: b.price });
-        pts.push({ time: this.dtime(Math.max(i2, last)), value: a.price + slope * (Math.max(i2, last) - i1) });
-        ser.setData(pts);
-        this.drawn.push({ series: ser });
-      } else if (d.type === 'fib') {
-        const LV = [[0, '#868e96'], [0.236, '#ff6b6b'], [0.382, '#ffa94d'], [0.5, '#ffd43b'], [0.618, '#51cf66'], [0.786, '#4dabf7'], [1, '#868e96']];
-        for (const [r, col] of LV) {
-          const price = d.p2.price + (d.p1.price - d.p2.price) * r;
-          this.drawn.push({ line: this.s.candle.createPriceLine({ price, color: col, lineWidth: 1, lineStyle: r === 0 || r === 1 ? 0 : 2, axisLabelVisible: true, title: `Fib ${r}` }) });
-        }
+    let snap = null;
+    if (magnet) {
+      // 磁鐵：吸到這根 K 棒最近的開、高、低、收
+      const c = this.bars[i]; let best = Infinity;
+      for (const [k, v] of [['開', c.open], ['高', c.high], ['低', c.low], ['收', c.close]]) {
+        const yy = this.s.candle.priceToCoordinate(v); if (yy == null) continue;
+        const d = Math.abs(yy - param.point.y); if (d < best) { best = d; price = v; snap = k; }
       }
     }
+    return { t: this.bars[i].time, price, snap };
+  }
+  setMagnet(on) { this.chart.applyOptions({ crosshair: { mode: on ? L.CrosshairMode.MagnetOHLC : L.CrosshairMode.Normal } }); }
+  idxOfTime(t) { const b = this.bars; let lo = 0, hi = b.length - 1, ans = 0; while (lo <= hi) { const m = (lo + hi) >> 1; if (b[m].time <= t) { ans = m; lo = m + 1; } else hi = m - 1; } return ans; }
+  _clear(arr) { for (const d of arr) { if (d.series) this.chart.removeSeries(d.series); if (d.line) this.s.candle.removePriceLine(d.line); } arr.length = 0; }
+  _draw(d, out, preview = false) {
+    const noScale = { autoscaleInfoProvider: () => null };
+    const alpha = preview ? 'aa' : '';
+    if (d.type === 'hline') {
+      out.push({ line: this.s.candle.createPriceLine({ price: d.p1.price, color: (d.color || '#ffd43b') + alpha, lineWidth: 1, lineStyle: preview ? 2 : 0, axisLabelVisible: true, title: '' }) });
+    } else if (d.type === 'trend') {
+      let i1 = this.idxOfTime(d.p1.t), i2 = this.idxOfTime(d.p2.t); let a = d.p1, b = d.p2;
+      if (i2 < i1) { [i1, i2] = [i2, i1]; [a, b] = [b, a]; }
+      if (i1 === i2) return;
+      const slope = (b.price - a.price) / (i2 - i1);
+      const last = this.bars.length - 1;
+      const ser = this.chart.addSeries(L.LineSeries, { priceFormat: PF, color: (d.color || '#4dabf7') + alpha, lineWidth: 2, lineStyle: preview ? 2 : 0, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false, pointMarkersVisible: true, pointMarkersRadius: 3, ...noScale }, 0);
+      const pts = [{ time: this.dtime(i1), value: a.price }];
+      if (i2 < last) pts.push({ time: this.dtime(i2), value: b.price });
+      pts.push({ time: this.dtime(Math.max(i2, last)), value: a.price + slope * (Math.max(i2, last) - i1) });
+      ser.setData(pts);
+      out.push({ series: ser });
+    } else if (d.type === 'fib') {
+      const LV = [[0, '#868e96'], [0.236, '#ff6b6b'], [0.382, '#ffa94d'], [0.5, '#ffd43b'], [0.618, '#51cf66'], [0.786, '#4dabf7'], [1, '#868e96']];
+      for (const [r, col] of LV) {
+        const price = d.p2.price + (d.p1.price - d.p2.price) * r;
+        out.push({ line: this.s.candle.createPriceLine({ price, color: col + alpha, lineWidth: 1, lineStyle: r === 0 || r === 1 ? 0 : 2, axisLabelVisible: !preview || r === 0 || r === 1, title: `Fib ${r}` }) });
+      }
+    }
+  }
+  setDrawings(list) {
+    this._clear(this.drawn);
+    if (!this.bars.length) return;
+    for (const d of list) this._draw(d, this.drawn);
+  }
+  // 畫線預覽（跟著游標移動）
+  setPreview(d) {
+    this.previewArr = this.previewArr || [];
+    this._clear(this.previewArr);
+    if (d && this.bars.length) this._draw(d, this.previewArr, true);
   }
 
   setOrderLines(list) {
@@ -277,6 +295,14 @@ export class GameChart {
       const h0 = this.chart.paneSize(0).height;
       if (x > this.chart.timeScale().width()) return; // 點在價格軸上
       fn({ point: { x, y }, paneIndex: y <= h0 ? 0 : 1 });
+    });
+  }
+  onMove(fn) {
+    let raf = 0, last = null;
+    this.el.addEventListener('pointermove', (e) => {
+      const r = this.el.getBoundingClientRect(); last = { x: e.clientX - r.left, y: e.clientY - r.top };
+      if (raf) return;
+      raf = requestAnimationFrame(() => { raf = 0; const h0 = this.chart.paneSize(0).height; if (last.x <= this.chart.timeScale().width()) fn({ point: last, paneIndex: last.y <= h0 ? 0 : 1 }); });
     });
   }
   remove() { this.chart.remove(); }

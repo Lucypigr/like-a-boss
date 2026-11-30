@@ -584,3 +584,24 @@ small { font-weight: 500; }
   .play-box { width: 300px; }
   .speed-seg { width: 100%; }
 }
+
+/* 我的帳戶 */
+.wgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.witem { background: #0f1738; border-radius: 10px; padding: 6px 8px; min-width: 0; }
+.witem small { display: block; color: var(--muted); font-size: 11px; }
+.witem b { font-family: var(--num); font-size: 14px; white-space: nowrap; }
+.witem em { display: block; font-style: normal; font-size: 10px; color: var(--muted); }
+.wbar { height: 8px; background: #0b1230; border-radius: 99px; overflow: hidden; margin: 4px 0 2px; }
+.wbar i { display: block; height: 100%; }
+.wpos-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.wpos { background: #0f1738; border-radius: 10px; padding: 6px 8px; font-size: 12px; }
+.wpos-h { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+.wpos .tag { font-size: 11px; padding: 1px 6px; border-radius: 6px; font-family: var(--num); }
+.wpos .tag.long { background: var(--up); color: #111; }
+.wpos .tag.short { background: var(--down); color: #111; }
+.wpos-b { display: flex; flex-wrap: wrap; gap: 2px 10px; color: var(--muted); margin-top: 3px; font-family: var(--num); font-size: 11px; }
+.wempty { color: var(--muted); font-size: 12px; text-align: center; margin-top: 8px; }
+.pos-avail { font-size: 11px; color: var(--accent2); font-family: var(--num); }
+.side-col { overflow-y: auto; }
+#draw-chips .chip:disabled { opacity: .35; }
+@media (max-width: 560px) { .pos-avail { display: block; } }

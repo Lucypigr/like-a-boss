@@ -163,7 +163,9 @@
             <button data-draw="hline" class="chip" title="水平線：點一下">➖ 水平線</button>
             <button data-draw="trend" class="chip" title="趨勢線：點兩下">📐 趨勢線</button>
             <button data-draw="fib" class="chip" title="斐波那契：先點起點，再點終點">🌀 斐波那契</button>
-            <button data-draw="clear" class="chip" title="清除這檔的畫線">🗑</button>
+            <button data-draw="magnet" class="chip on" title="磁鐵：吸到 K 線開高低收">🧲</button>
+            <button data-draw="undo" class="chip" id="draw-undo" title="刪除上一條線">↶</button>
+            <button data-draw="clear" class="chip" id="draw-clear" title="清除這檔的畫線">🗑</button>
           </div>
           <button class="chip chip-help" id="btn-params">⚙️ 參數</button>
           <button class="chip chip-help" id="btn-ind-help">❓ 這是什麼</button>
@@ -180,6 +182,10 @@
       </div>
 
       <aside class="side-col">
+        <div class="card wallet-card">
+          <div class="card-head">💼 我的帳戶</div>
+          <div id="wallet"></div>
+        </div>
         <div class="card">
           <div class="card-head">🏁 即時排行 <small>點 AI 可在圖上看它的買賣點</small></div>
           <ol class="ranking" id="ranking"></ol>
@@ -195,6 +201,7 @@
     <div class="action-bar">
       <div class="pos-box">
         <div class="pos-label">目前部位 <b id="pos-text">空手</b></div>
+        <div class="pos-avail" id="pos-avail"></div>
         <div class="pos-meter"><div class="pos-zero"></div><i id="pos-fill"></i></div>
         <div class="pos-scale" id="pos-scale"><span>空</span><span>0</span><span>多</span></div>
         <div class="pos-pnl" id="pos-pnl"></div>

@@ -18,7 +18,7 @@ const store = {
   get(k, def) { try { const v = localStorage.getItem('kboss:' + k); return v == null ? def : JSON.parse(v); } catch { return def; } },
   set(k, v) { try { localStorage.setItem('kboss:' + k, JSON.stringify(v)); } catch {} },
 };
-const settings = Object.assign({ colors: 'tw', sound: true, speed: 500, helper: true, preset: 'auto', custom: PRESETS.binance }, store.get('settings', {}));
+const settings = Object.assign({ colors: 'tw', sound: true, speed: 500, helper: true, magnet: true, preset: 'auto', custom: PRESETS.binance }, store.get('settings', {}));
 const profile = Object.assign({ xp: 0, games: 0, wins: 0, best: null, ach: {}, history: [], markets: {}, tutorial: false, daily: {} }, store.get('profile', {}));
 const saveSettings = () => store.set('settings', settings);
 const saveProfile = () => store.set('profile', profile);
@@ -473,7 +473,10 @@ function rebuildChart() {
   chart.onCrosshair(renderLegend);
   $('#sub-chips .chip[data-sub=kd]').textContent = g.params.kdName;
   chart.onClick(onChartClick);
-  chart.setDrawings(g.drawings[g.sel]); g.drawLen = v.bars.length;
+  chart.onMove(onChartMove);
+  chart.setMagnet(!!g.tool && settings.magnet);
+  chart.setDrawings(g.drawings[g.sel]); g.drawLen = v.bars.length; renderDrawCount();
+  $('#draw-chips .chip[data-draw=magnet]').classList.toggle('on', settings.magnet);
   updateMarkers();
   renderOrders();
 }
@@ -482,27 +485,41 @@ function rebuildChart() {
 const DRAW_TIP = { hline: '點一下圖表放水平線', trend: '點第一個點', trend2: '再點第二個點', fib: '點起點（例如波段低點）', fib2: '再點終點（例如波段高點）' };
 function setTool(t) {
   const g = game; g.tool = t; g.drawP1 = null;
-  $$('#draw-chips .chip').forEach((c) => c.classList.toggle('on', c.dataset.draw === t));
+  $$('#draw-chips .chip[data-draw]').forEach((c) => c.classList.toggle('on', c.dataset.draw === t || (c.dataset.draw === 'magnet' && settings.magnet)));
   $('.chart-box').classList.toggle('drawing', !!t);
+  if (chart) { chart.setPreview(null); chart.setMagnet(!!t && settings.magnet); }
   let tip = $('#draw-tip');
   if (!t) { tip?.remove(); return; }
   if (!tip) { tip = document.createElement('div'); tip.id = 'draw-tip'; tip.className = 'draw-tip'; $('.chart-box').appendChild(tip); }
-  tip.textContent = DRAW_TIP[t];
+  tip.textContent = DRAW_TIP[t] + (settings.magnet ? '（🧲 會吸到 K 線開高低收）' : '');
 }
 function onChartClick(param) {
   const g = game; if (!g || !g.tool) return;
-  const pt = chart.pointFromClick(param); if (!pt) return;
+  const pt = chart.pointFromClick(param, settings.magnet); if (!pt) return;
   if (pt.wrongPane) { toast('請點在上方 K 線區域畫線', ''); return; }
   const list = g.drawings[g.sel];
-  if (g.tool === 'hline') { list.push({ type: 'hline', p1: pt }); setTool(null); }
-  else if (!g.drawP1) { g.drawP1 = pt; $('#draw-tip').textContent = DRAW_TIP[g.tool + '2']; sfx('click'); return; }
+  const snapTxt = pt.snap ? `（吸到${pt.snap} ${priceFmt(pt.price)}）` : '';
+  if (g.tool === 'hline') { list.push({ type: 'hline', p1: pt }); setTool(null); toast(`➖ 水平線 ${priceFmt(pt.price)}${snapTxt}`, ''); }
+  else if (!g.drawP1) { g.drawP1 = pt; $('#draw-tip').textContent = DRAW_TIP[g.tool + '2'] + snapTxt; sfx('click'); return; }
   else { list.push({ type: g.tool, p1: g.drawP1, p2: pt }); setTool(null); }
-  sfx('click'); chart.setDrawings(list);
+  sfx('click'); chart.setDrawings(list); renderDrawCount();
+}
+function onChartMove(param) {
+  const g = game; if (!g || !g.tool) return;
+  const pt = chart.pointFromClick(param, settings.magnet); if (!pt || pt.wrongPane) return;
+  if (g.tool === 'hline') chart.setPreview({ type: 'hline', p1: pt });
+  else if (g.drawP1) chart.setPreview({ type: g.tool, p1: g.drawP1, p2: pt });
+}
+function renderDrawCount() {
+  const n = game.drawings[game.sel].length;
+  $('#draw-undo').disabled = !n; $('#draw-clear').disabled = !n;
 }
 $('#draw-chips').addEventListener('click', (e) => {
   const c = e.target.closest('.chip'); if (!c || !game) return;
   const t = c.dataset.draw; sfx('click');
-  if (t === 'clear') { game.drawings[game.sel] = []; chart.setDrawings([]); setTool(null); toast('🗑 已清除這檔的畫線', ''); return; }
+  if (t === 'clear') { game.drawings[game.sel] = []; chart.setDrawings([]); setTool(null); renderDrawCount(); toast('🗑 已清除這檔的畫線', ''); return; }
+  if (t === 'undo') { game.drawings[game.sel].pop(); chart.setDrawings(game.drawings[game.sel]); renderDrawCount(); toast('↶ 已刪除上一條線', ''); return; }
+  if (t === 'magnet') { settings.magnet = !settings.magnet; saveSettings(); c.classList.toggle('on', settings.magnet); chart.setMagnet(!!game.tool && settings.magnet); toast(settings.magnet ? '🧲 磁鐵開啟：畫線會吸到 K 線的開高低收' : '磁鐵關閉：可以畫在任意位置', ''); return; }
   setTool(game.tool === t ? null : t);
 });
 
@@ -887,7 +904,8 @@ function renderAll() {
   fill.style.width = `${w}%`;
   fill.style.background = ex >= 0 ? 'var(--up)' : 'var(--down)';
   const gross = g.me.gross(p);
-  $('#pos-text').textContent = (g.n > 1 ? `${assetLabel(g, a)} ` : '') + (Math.abs(ex) < 0.005 ? '空手' : ex > 0 ? `做多 ${expLabel(ex)}` : `放空 ${expLabel(-ex)}`) + (g.n > 1 ? `（總 ${expLabel(gross)}）` : '');
+  const unitName = g.A[a].asset.market === 'crypto' ? g.A[a].asset.ticker.split('/')[0] : '股';
+  $('#pos-text').textContent = (g.n > 1 ? `${assetLabel(g, a)} ` : '') + (Math.abs(ex) < 0.005 ? '空手' : `${ex > 0 ? '做多' : '放空'} ${fmtQty(Math.abs(g.me.pos[a].units), g.fees[a].lot)} ${unitName}（${g.cur}${moneyF(Math.abs(g.me.pos[a].units * p[a]))}）`) + (g.n > 1 ? `・總曝險 ${expLabel(gross)}` : '');
   $('#pos-scale').innerHTML = `<span>空 ${g.lev}x</span><span>0</span><span>多 ${g.lev}x</span>`;
   const pnlEl = $('#pos-pnl'); const P = g.me.pos[a];
   if (P.units !== 0) {
@@ -901,9 +919,45 @@ function renderAll() {
   $('#last-price').textContent = priceFmt(p[a]);
 
   if (g.n > 1) renderAssetTabs();
+  renderWallet();
   renderRanking();
   renderHelper();
   renderLegend(g.view.bars.length - 1);
+}
+
+const moneyF = (v) => (Math.abs(v) < 10000 ? v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : money(v));
+const signed = (v) => `${v >= 0 ? '+' : '-'}${game.cur}${moneyF(Math.abs(v))}`;
+function renderWallet() {
+  const g = game; const p = prices(); const me = g.me;
+  const eq = me.equity(p); const notional = me.notional(p);
+  const used = g.margin ? notional / g.lev : notional;
+  const avail = g.margin ? Math.max(0, eq - used) : Math.max(0, me.cash);
+  const unreal = me.pos.reduce((s2, P, a) => s2 + P.units * (p[a] - P.cost), 0);
+  const realized = eq - me.startCash - unreal;
+  const usePct = eq > 0 ? Math.min(100, (used / eq) * 100) : 100;
+  const cls = (v) => (v >= 0 ? 'pos-t' : 'neg-t');
+  const rows = [
+    ['總資產', `${g.cur}${moneyF(eq)}`, `<span class="${cls(eq - me.startCash)}">${pct(eq / me.startCash - 1)}</span>`],
+    [g.margin ? '可用保證金' : '可用現金', `${g.cur}${moneyF(avail)}`, ''],
+    [g.margin ? '已用保證金' : '持倉市值', `${g.cur}${moneyF(used)}`, g.margin ? `部位 ${g.cur}${moneyF(notional)}` : ''],
+    ['未實現損益', `<span class="${cls(unreal)}">${signed(unreal)}</span>`, ''],
+    ['已實現損益', `<span class="${cls(realized)}">${signed(realized)}</span>`, `含手續費 ${g.cur}${moneyF(me.fees)}`],
+  ];
+  const posRows = me.pos.map((P, a) => {
+    if (!P.units) return '';
+    const asset = g.A[a].asset; const lot = g.fees[a].lot;
+    const unit = asset.market === 'crypto' ? asset.ticker.split('/')[0] : '股';
+    const pnl = P.units * (p[a] - P.cost); const base = Math.abs(P.units) * P.cost;
+    const roe = base ? pnl / (g.margin ? base / g.lev : base) : 0;
+    const liq = g.margin ? me.liqPrice(a, p, g.mmr) : null;
+    return `<div class="wpos"><div class="wpos-h"><b>${assetIcon(g, a)} ${esc(assetLabel(g, a))}</b><span class="tag ${P.units > 0 ? 'long' : 'short'}">${P.units > 0 ? '多' : '空'} ${fmtQty(Math.abs(P.units), lot)} ${unit}</span></div>
+      <div class="wpos-b"><span>成本 ${priceFmt(P.cost)}</span><span>現價 ${priceFmt(p[a])}</span><span>市值 ${g.cur}${moneyF(Math.abs(P.units * p[a]))}</span>
+      <span class="${cls(pnl)}">損益 ${signed(pnl)}（${pct(roe)}）</span>${liq ? `<span class="liq">強平 ${priceFmt(liq)}</span>` : ''}</div></div>`;
+  }).join('');
+  $('#wallet').innerHTML = `<div class="wgrid">${rows.map(([k, v, sub]) => `<div class="witem"><small>${k}</small><b>${v}</b>${sub ? `<em>${sub}</em>` : ''}</div>`).join('')}
+    <div class="witem"><small>資金使用率</small><div class="wbar"><i style="width:${usePct}%;background:${usePct > 80 ? 'var(--down)' : usePct > 50 ? 'var(--gold)' : 'var(--accent2)'}"></i></div><em>${usePct.toFixed(0)}%${g.margin ? `・槓桿上限 ${g.lev}x` : ''}</em></div></div>
+    ${posRows ? `<div class="wpos-list">${posRows}</div>` : '<div class="wempty">目前沒有持倉，全部是可用資金</div>'}`;
+  $('#pos-avail').textContent = `${g.margin ? '可用保證金' : '可用現金'} ${g.cur}${moneyF(avail)}・使用率 ${usePct.toFixed(0)}%`;
 }
 
 function standings() {
@@ -1077,6 +1131,7 @@ document.addEventListener('keydown', (e) => {
   if (!$('#screen-game').classList.contains('active') || !game || game.over || !$('#modal').hidden) return;
   if (e.target.matches('input, textarea')) return;
   const k = e.key.toLowerCase();
+  if (k === 'escape' && game.tool) { setTool(null); return; }
   if (k === ' ') { e.preventDefault(); togglePlay(); }
   else if (k === 'arrowright' || k === 'n') { e.preventDefault(); skipNext(); }
   else if (k === 'b') playerTrade('buy');

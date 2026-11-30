@@ -40,6 +40,7 @@ export class GameChart {
     const { up, down, intraday = false, minimal = false, offset = () => 0, blind = false, blindStart = 0, params } = opts;
     Object.assign(this, { el, up, down, intraday, minimal, offset, blind, blindStart, params });
     this.idxOf = new Map(); // 顯示時間 → index
+    this.ac = new AbortController(); // 移除圖表時一併移除事件監聽
     const label = (t) => {
       if (this.blind) {
         const i = this.idxOf.get(t); if (i == null) return '';
@@ -51,7 +52,7 @@ export class GameChart {
     };
     this.chart = L.createChart(el, {
       autoSize: true,
-      layout: { background: { type: 'solid', color: C.bg }, textColor: C.text, fontFamily: "'Noto Sans TC', sans-serif", attributionLogo: false, panes: { separatorColor: C.border, separatorHoverColor: 'rgba(124,92,255,.3)' } },
+      layout: { background: { type: 'solid', color: C.bg }, textColor: C.text, fontFamily: "'Noto Sans TC', sans-serif", attributionLogo: false, panes: { separatorColor: C.border, separatorHoverColor: 'rgba(124,92,255,.3)', enableResize: false } },
       grid: { vertLines: { color: C.grid }, horzLines: { color: C.grid } },
       rightPriceScale: { borderColor: C.border },
       timeScale: {
@@ -235,18 +236,19 @@ export class GameChart {
   setMagnet(on) { this.chart.applyOptions({ crosshair: { mode: on ? L.CrosshairMode.MagnetOHLC : L.CrosshairMode.Normal } }); }
   idxOfTime(t) { const b = this.bars; let lo = 0, hi = b.length - 1, ans = 0; while (lo <= hi) { const m = (lo + hi) >> 1; if (b[m].time <= t) { ans = m; lo = m + 1; } else hi = m - 1; } return ans; }
   _clear(arr) { for (const d of arr) { if (d.series) this.chart.removeSeries(d.series); if (d.line) this.s.candle.removePriceLine(d.line); } arr.length = 0; }
-  _draw(d, out, preview = false) {
+  _draw(d, out, preview = false, selected = false) {
     const noScale = { autoscaleInfoProvider: () => null };
     const alpha = preview ? 'aa' : '';
+    const W = selected ? 3 : 1; const hi = (c) => (selected ? '#ffffff' : c);
     if (d.type === 'hline') {
-      out.push({ line: this.s.candle.createPriceLine({ price: d.p1.price, color: (d.color || '#ffd43b') + alpha, lineWidth: 1, lineStyle: preview ? 2 : 0, axisLabelVisible: true, title: '' }) });
+      out.push({ line: this.s.candle.createPriceLine({ price: d.p1.price, color: hi(d.color || '#ffd43b') + alpha, lineWidth: W, lineStyle: preview ? 2 : 0, axisLabelVisible: true, title: selected ? '已選取' : '' }) });
     } else if (d.type === 'trend') {
       let i1 = this.idxOfTime(d.p1.t), i2 = this.idxOfTime(d.p2.t); let a = d.p1, b = d.p2;
       if (i2 < i1) { [i1, i2] = [i2, i1]; [a, b] = [b, a]; }
       if (i1 === i2) return;
       const slope = (b.price - a.price) / (i2 - i1);
       const last = this.bars.length - 1;
-      const ser = this.chart.addSeries(L.LineSeries, { priceFormat: PF, color: (d.color || '#4dabf7') + alpha, lineWidth: 2, lineStyle: preview ? 2 : 0, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false, pointMarkersVisible: true, pointMarkersRadius: 3, ...noScale }, 0);
+      const ser = this.chart.addSeries(L.LineSeries, { priceFormat: PF, color: hi(d.color || '#4dabf7') + alpha, lineWidth: selected ? 4 : 2, lineStyle: preview ? 2 : 0, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false, pointMarkersVisible: true, pointMarkersRadius: 3, ...noScale }, 0);
       const pts = [{ time: this.dtime(i1), value: a.price }];
       if (i2 < last) pts.push({ time: this.dtime(i2), value: b.price });
       pts.push({ time: this.dtime(Math.max(i2, last)), value: a.price + slope * (Math.max(i2, last) - i1) });
@@ -256,14 +258,37 @@ export class GameChart {
       const LV = [[0, '#868e96'], [0.236, '#ff6b6b'], [0.382, '#ffa94d'], [0.5, '#ffd43b'], [0.618, '#51cf66'], [0.786, '#4dabf7'], [1, '#868e96']];
       for (const [r, col] of LV) {
         const price = d.p2.price + (d.p1.price - d.p2.price) * r;
-        out.push({ line: this.s.candle.createPriceLine({ price, color: col + alpha, lineWidth: 1, lineStyle: r === 0 || r === 1 ? 0 : 2, axisLabelVisible: !preview || r === 0 || r === 1, title: `Fib ${r}` }) });
+        out.push({ line: this.s.candle.createPriceLine({ price, color: (selected ? '#ffffff' : col) + alpha, lineWidth: W, lineStyle: r === 0 || r === 1 ? 0 : 2, axisLabelVisible: !preview || r === 0 || r === 1, title: `Fib ${r}` }) });
       }
     }
   }
-  setDrawings(list) {
+  setDrawings(list, selected = -1) {
     this._clear(this.drawn);
     if (!this.bars.length) return;
-    for (const d of list) this._draw(d, this.drawn);
+    list.forEach((d, i) => this._draw(d, this.drawn, false, i === selected));
+  }
+  // 點擊位置附近的畫線（回傳索引，沒有則 -1）
+  hitDrawing(list, x, y) {
+    const ts = this.chart.timeScale(); const py = (v) => this.s.candle.priceToCoordinate(v);
+    let best = -1, bestD = 16;
+    list.forEach((d, idx) => {
+      let dist = Infinity;
+      if (d.type === 'hline') { const yy = py(d.p1.price); if (yy != null) dist = Math.abs(yy - y); }
+      else if (d.type === 'fib') {
+        for (const r of [0, 0.236, 0.382, 0.5, 0.618, 0.786, 1]) { const yy = py(d.p2.price + (d.p1.price - d.p2.price) * r); if (yy != null) dist = Math.min(dist, Math.abs(yy - y)); }
+      } else if (d.type === 'trend') {
+        let i1 = this.idxOfTime(d.p1.t), i2 = this.idxOfTime(d.p2.t); let a = d.p1, b = d.p2;
+        if (i2 < i1) { [i1, i2] = [i2, i1]; [a, b] = [b, a]; }
+        if (i1 === i2) return;
+        const end = Math.max(i2, this.bars.length - 1); const slope = (b.price - a.price) / (i2 - i1);
+        const x1 = ts.logicalToCoordinate(i1), y1 = py(a.price), x2 = ts.logicalToCoordinate(end), y2 = py(a.price + slope * (end - i1));
+        if ([x1, y1, x2, y2].some((v) => v == null)) return;
+        const dx = x2 - x1, dy = y2 - y1; const tt = Math.max(0, Math.min(1, ((x - x1) * dx + (y - y1) * dy) / (dx * dx + dy * dy || 1)));
+        dist = Math.hypot(x - (x1 + tt * dx), y - (y1 + tt * dy));
+      }
+      if (dist < bestD) { bestD = dist; best = idx; }
+    });
+    return best;
   }
   // 畫線預覽（跟著游標移動）
   setPreview(d) {
@@ -287,7 +312,7 @@ export class GameChart {
   // 自己處理點擊（圖表內建的 click 在連續快速點擊時會被當成雙擊吃掉）
   onClick(fn) {
     let down = null;
-    this.el.addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY }; });
+    this.el.addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY }; }, { signal: this.ac.signal });
     this.el.addEventListener('pointerup', (e) => {
       if (!down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 6) { down = null; return; }
       down = null;
@@ -295,17 +320,17 @@ export class GameChart {
       const h0 = this.chart.paneSize(0).height;
       if (x > this.chart.timeScale().width()) return; // 點在價格軸上
       fn({ point: { x, y }, paneIndex: y <= h0 ? 0 : 1 });
-    });
+    }, { signal: this.ac.signal });
   }
   onMove(fn) {
     let raf = 0, last = null;
     this.el.addEventListener('pointermove', (e) => {
       const r = this.el.getBoundingClientRect(); last = { x: e.clientX - r.left, y: e.clientY - r.top };
       if (raf) return;
-      raf = requestAnimationFrame(() => { raf = 0; const h0 = this.chart.paneSize(0).height; if (last.x <= this.chart.timeScale().width()) fn({ point: last, paneIndex: last.y <= h0 ? 0 : 1 }); });
-    });
+      raf = requestAnimationFrame(() => { raf = 0; if (this.removed) return; const h0 = this.chart.paneSize(0).height; if (last.x <= this.chart.timeScale().width()) fn({ point: last, paneIndex: last.y <= h0 ? 0 : 1 }); });
+    }, { signal: this.ac.signal });
   }
-  remove() { this.chart.remove(); }
+  remove() { this.removed = true; this.ac.abort(); this.chart.remove(); }
 }
 
 export const COLORS = C;

@@ -605,3 +605,33 @@ small { font-weight: 500; }
 .side-col { overflow-y: auto; }
 #draw-chips .chip:disabled { opacity: .35; }
 @media (max-width: 560px) { .pos-avail { display: block; } }
+
+/* 畫線清單與選取 */
+.draw-list { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; flex: none; }
+.draw-list .dl-title { font-size: 11px; color: var(--muted); }
+.dl { font-size: 12px; background: #0f1738; border: 1px solid var(--line); border-radius: 8px; padding: 2px 4px 2px 8px; display: inline-flex; align-items: center; gap: 4px; cursor: pointer; font-family: var(--num); }
+.dl.on { border-color: #fff; background: #2a3570; }
+.dl button { border: 0; background: transparent; color: var(--muted); padding: 0 4px; }
+.draw-sel { position: absolute; left: 50%; top: 8px; transform: translateX(-50%); z-index: 6; border: 0; border-radius: 99px; background: #ff6b6b; color: #fff; font-weight: 700; padding: 6px 14px; box-shadow: 0 4px 14px rgba(0,0,0,.4); }
+/* 持倉列 */
+.positions { display: flex; gap: 6px; flex-wrap: wrap; padding: 6px 14px 0; background: rgba(11, 16, 38, .95); align-items: center; }
+.pchip { display: inline-flex; align-items: center; gap: 6px; background: #0f1738; border: 1px solid var(--line); border-radius: 10px; padding: 3px 4px 3px 8px; font-size: 12px; font-family: var(--num); cursor: pointer; }
+.pchip.sel { border-color: var(--gold); }
+.pchip b { font-family: var(--font); }
+.pchip em { font-style: normal; padding: 0 6px; border-radius: 6px; color: #111; }
+.pchip em.long { background: var(--up); }
+.pchip em.short { background: var(--down); }
+.pchip button, .pclose-all, .wclose { border: 0; border-radius: 8px; background: #3a4680; color: #fff; font-weight: 700; padding: 3px 8px; font-size: 12px; cursor: pointer; }
+.pclose-all { background: #ff6b6b; }
+.wclose { margin-left: auto; }
+@media (max-width: 560px) { .positions { padding: 6px 10px 0; } .pchip { font-size: 11px; } }
+
+/* 持倉列、掛單列放在操作區最上方 */
+.action-bar { flex-wrap: wrap; }
+.ab-row { flex: 1 1 100%; order: -1; padding: 0 !important; background: none !important; }
+.ab-row[hidden] { display: none !important; }
+@media (max-width: 560px) {
+  .ab-row { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .pchip, .ord { flex: none; }
+  .pos-label, .pos-pnl { display: none !important; }
+}

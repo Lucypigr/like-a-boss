@@ -95,12 +95,14 @@ export class Account {
   }
 
   // 強制平倉檢查：worst 為這段時間對自己最不利的價格
-  checkLiquidation(worst, mmr, t) {
+  // forfeit：加密貨幣合約爆倉時，剩下的維持保證金會被交易所收走（強平清算費）
+  checkLiquidation(worst, mmr, t, forfeit = false) {
     const eq = this.equity(worst); const need = this.notional(worst) * mmr;
     if (this.notional(worst) === 0 || eq > need) return null;
     const closed = [];
     this.pos.forEach((P, a) => { if (P.units !== 0) closed.push(this.trade(a, -P.units, worst[a], worst, t, { force: true })); });
     this.liquidated++;
+    if (forfeit) { const fee = Math.min(Math.max(0, this.cash), need); this.cash -= fee; this.fees += fee; }
     if (this.cash < 0) this.cash = 0; // 虧損以保證金為限
     return closed;
   }

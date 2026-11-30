@@ -1,7 +1,7 @@
 import { loadManifest, loadCandles } from './data.js';
-import { computeAll, readSignals } from './indicators.js';
+import { computeAll, computeDisplay, readDisplaySignals, PRESETS, DEFAULT_PRESET_BY_MARKET, normalizeParams } from './indicators.js';
 import { Account, AI_TRADERS, rng, FEE } from './traders.js';
-import { GameChart, OVERLAY_LEGEND, priceFmt, COLORS } from './chart.js';
+import { GameChart, priceFmt, volFmt, COLORS } from './chart.js';
 import { LESSONS, lessonHTML } from './lessons.js';
 import { sfx, setSound } from './sound.js';
 
@@ -18,7 +18,7 @@ const store = {
   get(k, def) { try { const v = localStorage.getItem('kboss:' + k); return v == null ? def : JSON.parse(v); } catch { return def; } },
   set(k, v) { try { localStorage.setItem('kboss:' + k, JSON.stringify(v)); } catch {} },
 };
-const settings = Object.assign({ colors: 'tw', sound: true, speed: 500, helper: true }, store.get('settings', {}));
+const settings = Object.assign({ colors: 'tw', sound: true, speed: 500, helper: true, preset: 'auto', custom: PRESETS.binance }, store.get('settings', {}));
 const profile = Object.assign({ xp: 0, games: 0, wins: 0, best: null, ach: {}, history: [], markets: {}, tutorial: false, daily: {} }, store.get('profile', {}));
 const saveSettings = () => store.set('settings', settings);
 const saveProfile = () => store.set('profile', profile);
@@ -28,6 +28,13 @@ function applySettings() {
   setSound(settings.sound);
 }
 const cssVar = (n) => getComputedStyle(document.body).getPropertyValue(n).trim();
+
+// ---------------- 指標參數 ----------------
+function presetKey(market) { return settings.preset === 'auto' ? DEFAULT_PRESET_BY_MARKET[market] : settings.preset; }
+function currentParams(market) {
+  const k = presetKey(market);
+  return k === 'custom' ? normalizeParams({ ...settings.custom, label: '自訂' }) : normalizeParams(PRESETS[k]);
+}
 
 // ---------------- 等級 ----------------
 const TITLES = [[1, '🌱', '韭菜新手'], [3, '🐣', '小散戶'], [5, '⚡', '當沖客'], [8, '🏹', '波段獵人'], [12, '🎯', '操盤手'], [16, '💼', '基金經理'], [20, '🐺', '華爾街之狼'], [25, '👑', '股神']];
@@ -183,7 +190,10 @@ async function startGame(cfg) {
 
   const candles = data.candles;
   const ind = computeAll(candles);
-  const WARM = 100;
+  const disp = computeDisplay(candles, currentParams(cfg.asset.market));
+  // 開局前保留足夠歷史，讓圖上最左邊的指標也已完全收斂，數值與看盤軟體一致
+  let WARM = 160 + Math.max(disp.warm, 400);
+  WARM = Math.max(100, Math.min(WARM, candles.length - cfg.rounds - 1));
   const r = rng(cfg.seed);
   const maxStart = candles.length - cfg.rounds - 1;
   const rounds = maxStart < WARM ? Math.max(20, candles.length - WARM - 1) : cfg.rounds;
@@ -192,7 +202,7 @@ async function startGame(cfg) {
   const cash = isTW ? 1_000_000 : 100_000;
 
   game = {
-    cfg, candles, ind, start, end: start + rounds, i: start, rounds, source: data.source,
+    cfg, candles, ind, disp, start, end: start + rounds, i: start, rounds, source: data.source,
     cur: isTW ? 'NT$' : '$', cash, over: false,
     me: new Account('me', cash),
     ais: cfg.ais.map((id) => ({ def: AI_MAP[id], acc: new Account(id, cash), rand: rng(cfg.seed + id.length * 97) })),
@@ -204,19 +214,16 @@ async function startGame(cfg) {
   $('#hud-icon').textContent = cfg.blind ? '❓' : a.icon;
   $('#hud-name').textContent = cfg.blind ? '神秘標的 ???' : `${a.name} ${a.ticker}`;
   $('#hud-meta').textContent = `${MARKET_NAME[a.market]} · ${a.timeframes[cfg.tf].label} · ${cfg.blind ? '盲測模式' : data.source}${cfg.daily ? ' · 每日挑戰' : ''}`;
+  updateParamChip();
   $('#hud-total').textContent = rounds;
   $('#sell-label').textContent = cfg.allowShort ? '賣出/空' : '賣出';
   $('#feed').innerHTML = '';
   $$('#opt-step button').forEach((b) => b.classList.toggle('on', b.dataset.v === '0.5'));
 
   show('game');
-  if (chart) chart.remove();
-  chart = new GameChart($('#chart'), { up: cssVar('--up'), down: cssVar('--down'), intraday: cfg.tf !== '1d', blind: cfg.blind, baseIndex: start });
   const from = Math.max(0, start - 160);
-  chart.load(candles, ind, from, start);
-  $$('#overlay-chips .chip').forEach((c) => chart.setOverlay(c.dataset.ov, c.classList.contains('on')));
-  chart.setSub($('#sub-chips .chip.on').dataset.sub);
-  chart.onCrosshair(renderLegend);
+  game.from = from;
+  buildChart();
 
   sysMsg(`🔔 比賽開始！共 ${rounds} 根 K 線，起始資金 ${game.cur}${money(cash)}。前面 ${start - from} 根是歷史走勢，給你參考。`);
   game.ais.forEach((x) => feedMsg(x.def, x.def.intro.replace(/[「」]/g, ''), null));
@@ -226,6 +233,34 @@ async function startGame(cfg) {
   $('#btn-next').classList.add('pulse');
 
   if (!profile.tutorial) showTutorial();
+}
+
+function buildChart(keepRange) {
+  const g = game;
+  const range = keepRange && chart ? chart.getRange() : null;
+  if (chart) chart.remove();
+  chart = new GameChart($('#chart'), { up: cssVar('--up'), down: cssVar('--down'), intraday: g.cfg.tf !== '1d', blind: g.cfg.blind, baseIndex: g.start, disp: g.disp, ind: g.ind });
+  chart.load(g.candles, g.from, g.i);
+  $$('#overlay-chips .chip').forEach((c) => chart.setOverlay(c.dataset.ov, c.classList.contains('on')));
+  chart.setSub($('#sub-chips .chip.on').dataset.sub);
+  chart.onCrosshair(renderLegend);
+  $('#sub-chips .chip[data-sub=kd]').textContent = g.disp.p.kdName;
+  if (range) chart.setRange(range);
+}
+
+function updateParamChip() {
+  const k = presetKey(game ? game.cfg.asset.market : 'crypto');
+  $('#btn-params').textContent = `⚙️ 參數：${k === 'custom' ? '自訂' : PRESETS[k].label}`;
+}
+
+// 遊戲中更換指標參數：重算指標並重畫圖
+function applyParamsInGame() {
+  if (!game || game.over) return;
+  game.disp = computeDisplay(game.candles, currentParams(game.cfg.asset.market));
+  buildChart(true);
+  updateMarkers();
+  updateParamChip();
+  renderAll();
 }
 
 function price() { return game.candles[game.i].close; }
@@ -359,24 +394,30 @@ function renderHelper() {
   const body = $('#helper-body');
   if (!settings.helper) { body.innerHTML = '<span class="sig neutral">小幫手休息中（點右上「顯示」打開）</span>'; $('#btn-helper-toggle').textContent = '顯示'; return; }
   $('#btn-helper-toggle').textContent = '隱藏';
-  const sigs = readSignals(game.ind, game.candles, game.i);
+  const sigs = readDisplaySignals(game.disp, game.ind, game.candles, game.i);
   body.innerHTML = sigs.map((s) => `<span class="sig ${s.tone}">${esc(s.text)}</span>`).join('') || '<span class="sig neutral">目前沒有明顯訊號</span>';
 }
 $('#btn-helper-toggle').onclick = () => { settings.helper = !settings.helper; saveSettings(); renderHelper(); };
 
 function renderLegend(i) {
   if (!game) return;
-  const c = game.candles[i], ind = game.ind;
+  const c = game.candles[i], ind = game.ind, d = game.disp;
   const chg = i > 0 ? c.close / game.candles[i - 1].close - 1 : 0;
   const f = (v) => (v == null ? '-' : priceFmt(v));
-  let html = `<div class="ohlc">開 ${f(c.open)} 高 ${f(c.high)} 低 ${f(c.low)} 收 ${f(c.close)} <span class="${chg >= 0 ? 'pos-t' : 'neg-t'}">${pct(chg)}</span></div>`;
-  if (chart.overlays.ma) html += `<span style="color:${COLORS.ma5}">MA5 ${f(ind.ma5[i])}</span><span style="color:${COLORS.ma20}">MA20 ${f(ind.ma20[i])}</span><span style="color:${COLORS.ma60}">MA60 ${f(ind.ma60[i])}</span>`;
-  if (chart.overlays.boll) html += `<span style="color:${COLORS.boll}">BOLL ${f(ind.boll.upper[i])} / ${f(ind.boll.mid[i])} / ${f(ind.boll.lower[i])}</span>`;
-  if (chart.overlays.don) html += `<span style="color:${COLORS.don}">通道 ${f(ind.don20.upper[i])} / ${f(ind.don20.lower[i])}</span>`;
-  const n = (v, d = 1) => (v == null ? '-' : v.toFixed(d));
-  if (chart.sub === 'macd') html += `<span style="color:${COLORS.dif}">DIF ${f(ind.macd.dif[i])}</span><span style="color:${COLORS.dea}">DEA ${f(ind.macd.dea[i])}</span>`;
-  if (chart.sub === 'rsi') html += `<span style="color:${COLORS.rsi}">RSI(14) ${n(ind.rsi[i])}</span>`;
-  if (chart.sub === 'kd') html += `<span style="color:${COLORS.k}">K ${n(ind.kd.K[i])}</span><span style="color:${COLORS.d}">D ${n(ind.kd.D[i])}</span>`;
+  const n = (v, k = 2) => (v == null ? '-' : v.toFixed(k));
+  const volUnit = game.cfg.asset.market === 'tw' && !game.cfg.asset.id.startsWith('^') ? ' 張' : '';
+  let html = `<div class="ohlc">開 ${f(c.open)} 高 ${f(c.high)} 低 ${f(c.low)} 收 ${f(c.close)} <span class="${chg >= 0 ? 'pos-t' : 'neg-t'}">${pct(chg)}</span>　量 ${volFmt(c.volume)}${volUnit}</div>`;
+  if (chart.overlays.ma) html += d.ma.map((m) => `<span style="color:${m.color}">MA${m.n} ${f(m.v[i])}</span>`).join('');
+  if (chart.overlays.boll) html += `<span style="color:${COLORS.boll}">BOLL(${d.p.boll.n},${d.p.boll.k}) 上 ${f(d.boll.upper[i])} 中 ${f(d.boll.mid[i])} 下 ${f(d.boll.lower[i])}</span>`;
+  if (chart.overlays.don) html += `<span style="color:${COLORS.don}">通道(20) ${f(ind.don20.upper[i])} / ${f(ind.don20.lower[i])}</span>`;
+  const m = d.p.macd;
+  if (chart.sub === 'macd') { const [n1, n2, n3] = d.p.macdNames; html += `<span>MACD(${m.f},${m.s},${m.sig})</span><span style="color:${COLORS.dif}">${n1} ${f(d.macd.dif[i])}</span><span style="color:${COLORS.dea}">${n2} ${f(d.macd.dea[i])}</span><span>${n3} ${f(d.macd.hist[i])}</span>`; }
+  if (chart.sub === 'rsi') html += d.rsi.map((r) => `<span style="color:${r.color}">RSI${r.n} ${n(r.v[i])}</span>`).join('');
+  if (chart.sub === 'kd') {
+    const k = d.p.kd;
+    html += `<span>${d.p.kdName}(${k.n},${k.m1},${k.m2})</span><span style="color:${COLORS.k}">K ${n(d.kd.K[i])}</span><span style="color:${COLORS.d}">D ${n(d.kd.D[i])}</span>`;
+    if (k.j) html += `<span style="color:${COLORS.j}">J ${n(d.kd.J[i])}</span>`;
+  }
   $('#legend').innerHTML = html;
 }
 
@@ -422,6 +463,7 @@ $('#sub-chips').addEventListener('click', (e) => {
   const c = e.target.closest('.chip'); if (!c || !chart) return;
   $$('#sub-chips .chip').forEach((x) => x.classList.toggle('on', x === c)); chart.setSub(c.dataset.sub); renderLegend(game.i); sfx('click');
 });
+$('#btn-params').onclick = openParams;
 $('#btn-ind-help').onclick = () => {
   stopAuto();
   const ids = ['candle'];
@@ -434,9 +476,10 @@ $('#btn-pause').onclick = () => {
   stopAuto();
   modal(`<h2>⏸ 暫停</h2><p>${game.cfg.blind ? '神秘標的' : esc(game.cfg.asset.name)}・第 ${game.i - game.start} / ${game.rounds} 回合</p>
     <p>快捷鍵：<b>B</b> 買進、<b>S</b> 賣出、<b>C</b> 平倉、<b>空白鍵</b> 下一根、<b>A</b> 自動播放</p>
-    <div class="modal-actions"><button class="btn" id="pm-tut">📖 玩法說明</button><button class="btn" id="pm-quit">🏳️ 放棄回主選單</button><button class="btn btn-primary" id="pm-go">▶ 繼續</button></div>`);
+    <div class="modal-actions"><button class="btn" id="pm-params">⚙️ 指標參數</button><button class="btn" id="pm-tut">📖 玩法說明</button><button class="btn" id="pm-quit">🏳️ 放棄回主選單</button><button class="btn btn-primary" id="pm-go">▶ 繼續</button></div>`);
   $('#pm-go').onclick = closeModal;
   $('#pm-tut').onclick = showTutorial;
+  $('#pm-params').onclick = openParams;
   $('#pm-quit').onclick = () => { closeModal(); game = null; show('home'); };
 };
 
@@ -596,8 +639,8 @@ function renderRaceChart(g, rows) {
 }
 function renderReplay(g) {
   if (replayChart) replayChart.remove();
-  replayChart = new GameChart($('#replay-chart'), { up: cssVar('--up'), down: cssVar('--down'), intraday: g.cfg.tf !== '1d', minimal: true });
-  replayChart.load(g.candles, g.ind, Math.max(0, g.start - 40), g.end);
+  replayChart = new GameChart($('#replay-chart'), { up: cssVar('--up'), down: cssVar('--down'), intraday: g.cfg.tf !== '1d', minimal: true, disp: g.disp });
+  replayChart.load(g.candles, Math.max(0, g.start - 40), g.end);
   const up = cssVar('--up'), down = cssVar('--down');
   const m = g.me.trades.map((t) => ({ time: t.time, position: t.side === 'buy' ? 'belowBar' : 'aboveBar', shape: t.side === 'buy' ? 'arrowUp' : 'arrowDown', color: t.side === 'buy' ? up : down, text: t.side === 'buy' ? '我買' : '我賣' }));
   m.push({ time: g.candles[g.start].time, position: 'aboveBar', shape: 'square', color: '#ffc94d', text: '開賽' });
@@ -636,12 +679,61 @@ $('#btn-settings').onclick = () => {
     <div class="setting-row"><span>K 線顏色</span>${segs('st-colors', [['tw', '紅漲綠跌（台灣）'], ['us', '綠漲紅跌（歐美）']], settings.colors)}</div>
     <div class="setting-row"><span>音效</span>${segs('st-sound', [['1', '開'], ['0', '關']], settings.sound ? 1 : 0)}</div>
     <div class="setting-row"><span>自動播放速度</span>${segs('st-speed', [['900', '慢'], ['500', '中'], ['200', '快']], settings.speed)}</div>
+    <div class="setting-row"><span>技術指標參數</span><button class="btn" id="st-params">⚙️ 調整（目前：${settings.preset === 'auto' ? '依市場自動' : settings.preset === 'custom' ? '自訂' : PRESETS[settings.preset].label}）</button></div>
     <div class="setting-row"><span>重置進度</span><button class="btn" id="st-reset">🗑️ 清除所有紀錄</button></div>`);
   segBind($('#st-colors'), (v) => { settings.colors = v; saveSettings(); applySettings(); });
   segBind($('#st-sound'), (v) => { settings.sound = v === '1'; saveSettings(); applySettings(); });
   segBind($('#st-speed'), (v) => { settings.speed = +v; saveSettings(); });
+  $('#st-params').onclick = openParams;
   $('#st-reset').onclick = () => { if (confirm('確定要清除等級、成就與戰績嗎？')) { store.set('profile', {}); location.reload(); } };
 };
+
+function openParams() {
+  stopAuto();
+  const cur = settings.preset;
+  const c = normalizeParams(settings.custom);
+  const opt = (v, t, sub) => `<button data-v="${v}" class="${cur === v ? 'on' : ''}">${t}<small>${sub}</small></button>`;
+  const desc = (k) => { const p = PRESETS[k]; return `MA ${p.ma.join('/')}・BOLL(${p.boll.n},${p.boll.k})・MACD(${p.macd.f},${p.macd.s},${p.macd.sig})・RSI ${p.rsi.join('/')}・${p.kdName}(${p.kd.n},${p.kd.m1},${p.kd.m2})`; };
+  modal(`<h2>⚙️ 技術指標參數</h2>
+    <p>選擇和你平常看盤軟體一樣的參數，遊戲裡的指標就會跟實際盯盤時完全相同。</p>
+    <div class="seg seg-col" id="pp-preset">
+      ${opt('auto', '依市場自動', '加密貨幣＝幣安、台股＝台股券商、美股＝TradingView')}
+      ${opt('binance', '幣安 App', desc('binance'))}
+      ${opt('tw', '台股券商', desc('tw'))}
+      ${opt('tv', 'TradingView', desc('tv'))}
+      ${opt('custom', '自訂', '自己設定每個參數')}
+    </div>
+    <div id="pp-custom" ${cur === 'custom' ? '' : 'hidden'}>
+      <div class="param-grid">
+        <label>MA 週期（逗號分隔，最多 5 條）<input id="pc-ma" value="${c.ma.join(',')}"></label>
+        <label>RSI 週期（逗號分隔，最多 3 條）<input id="pc-rsi" value="${c.rsi.join(',')}"></label>
+        <label>BOLL 週期 / 倍數<span class="pair"><input id="pc-bn" value="${c.boll.n}"><input id="pc-bk" value="${c.boll.k}"></span></label>
+        <label>MACD 快 / 慢 / 訊號<span class="pair"><input id="pc-mf" value="${c.macd.f}"><input id="pc-ms" value="${c.macd.s}"><input id="pc-mg" value="${c.macd.sig}"></span></label>
+        <label>KD 週期 / K 平滑 / D 平滑<span class="pair"><input id="pc-kn" value="${c.kd.n}"><input id="pc-k1" value="${c.kd.m1}"><input id="pc-k2" value="${c.kd.m2}"></span></label>
+        <label>KD 算法<select id="pc-km"><option value="kdj" ${c.kd.mode === 'kdj' ? 'selected' : ''}>台式 KD／幣安 KDJ（遞迴平滑）</option><option value="stoch" ${c.kd.mode === 'stoch' ? 'selected' : ''}>TradingView Stoch（SMA 平滑）</option></select></label>
+        <label class="inline"><input type="checkbox" id="pc-kj" ${c.kd.j ? 'checked' : ''}> 顯示 J 線</label>
+      </div>
+    </div>
+    <p class="note">💡 指標都是用真實 K 線、依各軟體相同的公式計算；開局前會先跑足夠的歷史 K 線，讓數值和看盤軟體一致。</p>
+    <div class="modal-actions"><button class="btn btn-primary" id="pp-save">套用</button></div>`);
+  let pick = cur;
+  segBind($('#pp-preset'), (v) => { pick = v; $('#pp-custom').hidden = v !== 'custom'; });
+  $('#pp-save').onclick = () => {
+    settings.preset = pick;
+    if (pick === 'custom') {
+      const list = (id) => $(id).value.split(/[,，\s]+/).filter(Boolean).map(Number);
+      settings.custom = normalizeParams({
+        ma: list('#pc-ma'), rsi: list('#pc-rsi'),
+        boll: { n: $('#pc-bn').value, k: $('#pc-bk').value },
+        macd: { f: $('#pc-mf').value, s: $('#pc-ms').value, sig: $('#pc-mg').value },
+        kd: { mode: $('#pc-km').value, n: $('#pc-kn').value, m1: $('#pc-k1').value, m2: $('#pc-k2').value, j: $('#pc-kj').checked },
+      });
+    }
+    saveSettings();
+    closeModal();
+    if (game && !game.over && $('#screen-game').classList.contains('active')) { applyParamsInGame(); toast('✅ 已套用新的指標參數', ''); }
+  };
+}
 
 // ---------------- 啟動 ----------------
 (async function init() {

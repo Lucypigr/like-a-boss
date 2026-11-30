@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // 抓取真實市場 K 線資料並存成 data/*.json，供 GitHub Pages 靜態網站使用。
 // 用法：node scripts/fetch-data.mjs
-// 資料來源：Binance、OKX、Coinbase、Kraken（加密貨幣）、Yahoo Finance（美股、台股）
+// 資料來源：加密貨幣以幣安為主（幣安未上架的才用 OKX、Kraken）、Yahoo Finance（美股、台股）
 import { writeFile, readFile, mkdir } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -33,19 +33,36 @@ const BINANCE = [
   ['AXS', 'Axie Infinity', '🐲', '遊戲幣'], ['MANA', 'Decentraland', '🏙️', '遊戲幣'], ['GALA', 'Gala', '🎪', '遊戲幣'], ['APE', 'ApeCoin', '🦍', '遊戲幣'],
   ['CHZ', 'Chiliz', '⚽', '遊戲幣'], ['ENS', 'ENS 域名', '🔤', '其他'], ['THETA', 'Theta', '📺', '其他'], ['ZEC', '大零幣', '🛡️', '隱私幣'],
   ['DASH', '達世幣', '💨', '隱私幣'], ['ORDI', 'ORDI 銘文', '🔶', '其他'], ['ZRO', 'LayerZero', '0️⃣', '其他'], ['ID', 'SPACE ID', '🆔', '其他'],
+  // 原本取自其他交易所、幣安也有上架的幣，統一改用幣安資料
+  ['XRP', '瑞波幣', '✕', '主流幣'],
+  ['ETC', '以太經典', '🟢', '公鏈'],
+  ['OP', 'Optimism', '🔴', 'Layer2'],
+  ['ATOM', 'Cosmos', '⚛️', '公鏈'],
+  ['HBAR', 'Hedera', 'ℏ', '公鏈'],
+  ['SAND', 'The Sandbox', '🏖️', '遊戲幣'],
+  ['POL', 'Polygon', '🟪', 'Layer2'],
+  ['HYPE', 'Hyperliquid', '💚', 'DeFi'],
+  ['LTC', '萊特幣', 'Ł', '主流幣'],
+  ['AVAX', 'Avalanche', '🏔️', '公鏈'],
+  ['UNI', 'Uniswap', '🦄', 'DeFi'],
+  ['AAVE', 'Aave', '👻', 'DeFi'],
+  ['BCH', '比特幣現金', '💵', '主流幣'],
+  ['FIL', 'Filecoin', '📁', '儲存'],
+  ['XTZ', 'Tezos', 'ꜩ', '公鏈'],
+  ['ADA', '艾達幣', '₳', '公鏈'],
+  ['DOT', '波卡', '●', '公鏈'],
+  ['XLM', '恆星幣', '✨', '支付'],
 ];
 const OKX = [
-  ['OKB', 'OKB', '⭕', '平台幣'], ['XRP', '瑞波幣', '✕', '主流幣'], ['ETC', '以太經典', '🟢', '公鏈'], ['OP', 'Optimism', '🔴', 'Layer2'],
-  ['ATOM', 'Cosmos', '⚛️', '公鏈'], ['HBAR', 'Hedera', 'ℏ', '公鏈'], ['SAND', 'The Sandbox', '🏖️', '遊戲幣'], ['POL', 'Polygon', '🟪', 'Layer2'],
-  ['CRO', 'Cronos', '🦁', '平台幣'], ['HYPE', 'Hyperliquid', '💚', 'DeFi'],
+  ['OKB', 'OKB', '⭕', '平台幣'],
+  ['CRO', 'Cronos', '🦁', '平台幣'],
 ];
 const COINBASE = [
-  ['LTC', '萊特幣', 'Ł', '主流幣'], ['AVAX', 'Avalanche', '🏔️', '公鏈'], ['UNI', 'Uniswap', '🦄', 'DeFi'], ['AAVE', 'Aave', '👻', 'DeFi'],
-  ['BCH', '比特幣現金', '💵', '主流幣'], ['FIL', 'Filecoin', '📁', '儲存'], ['XTZ', 'Tezos', 'ꜩ', '公鏈'],
 ];
 const KRAKEN = [
-  ['ADA', '艾達幣', '₳', '公鏈'], ['DOT', '波卡', '●', '公鏈'], ['XLM', '恆星幣', '✨', '支付'], ['XMR', '門羅幣', '🕶️', '隱私幣'],
-  ['KAS', 'Kaspa', '🐾', '公鏈'], ['TON', 'Toncoin', '💎', '公鏈'],
+  ['XMR', '門羅幣', '🕶️', '隱私幣'],
+  ['KAS', 'Kaspa', '🐾', '公鏈'],
+  ['TON', 'Toncoin', '💎', '公鏈'],
 ];
 const US = [
   ['AAPL', '蘋果', '🍎', '科技巨頭'], ['MSFT', '微軟', '🪟', '科技巨頭'], ['NVDA', '輝達', '🟩', '科技巨頭'], ['GOOGL', 'Alphabet', '🔍', '科技巨頭'],
@@ -152,8 +169,17 @@ const num = (x) => Number(x);
 const fetchers = {
   async binance(symbol, tf) {
     const interval = tf === '4h' ? '4h' : '1d';
-    const rows = await getJSON(`https://data-api.binance.vision/api/v3/klines?symbol=${symbol}&interval=${interval}&limit=1000`);
-    return rows.map((k) => [Math.floor(k[0] / 1000), num(k[1]), num(k[2]), num(k[3]), num(k[4]), num(k[5])]);
+    let out = [];
+    let end = '';
+    for (let page = 0; page < 2; page++) {
+      const rows = await getJSON(`https://data-api.binance.vision/api/v3/klines?symbol=${symbol}&interval=${interval}&limit=1000${end ? `&endTime=${end}` : ''}`);
+      if (!rows.length) break;
+      out = rows.concat(out);
+      end = rows[0][0] - 1;
+      if (rows.length < 1000) break;
+      await sleep(100);
+    }
+    return out.map((k) => [Math.floor(k[0] / 1000), num(k[1]), num(k[2]), num(k[3]), num(k[4]), num(k[5])]);
   },
   async okx(symbol, tf) {
     const bar = tf === '4h' ? '4H' : '1Dutc';
@@ -205,7 +231,7 @@ const fetchers = {
     return rows;
   },
   async yahoo(symbol) {
-    const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?range=5y&interval=1d`;
+    const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?range=10y&interval=1d`;
     const j = await getJSON(url);
     const r = j.chart.result[0];
     const q = r.indicators.quote[0];

@@ -212,3 +212,166 @@ export function readSignals(ind, candles, i) {
 
   return out;
 }
+
+// ================= 看盤軟體同款參數 =================
+// 各家預設：幣安 App 原生圖表、台灣券商看盤軟體、TradingView
+export const PRESETS = {
+  binance: {
+    label: '幣安', ma: [7, 25, 99], boll: { n: 20, k: 2 }, macd: { f: 12, s: 26, sig: 9 },
+    rsi: [6, 12, 24], kd: { mode: 'kdj', n: 9, m1: 3, m2: 3, j: true }, kdName: 'KDJ', macdNames: ['DIF', 'DEA', 'MACD'],
+  },
+  tw: {
+    label: '台股券商', ma: [5, 10, 20, 60], boll: { n: 20, k: 2 }, macd: { f: 12, s: 26, sig: 9 },
+    rsi: [5, 10], kd: { mode: 'kdj', n: 9, m1: 3, m2: 3, j: false }, kdName: 'KD', macdNames: ['DIF', 'MACD', 'OSC'],
+  },
+  tv: {
+    label: 'TradingView', ma: [20, 50, 200], boll: { n: 20, k: 2 }, macd: { f: 12, s: 26, sig: 9 },
+    rsi: [14], kd: { mode: 'stoch', n: 14, m1: 1, m2: 3, j: false }, kdName: 'Stoch', macdNames: ['MACD', 'Signal', 'Histogram'],
+  },
+};
+export const DEFAULT_PRESET_BY_MARKET = { crypto: 'binance', tw: 'tw', us: 'tv' };
+
+// 台式 KD / 幣安 KDJ：K = (m1-1)/m1 × 前K + 1/m1 × RSV，D 同理，起始值 50，J = 3K − 2D
+export function kdj(candles, n = 9, m1 = 3, m2 = 3) {
+  const K = new Array(candles.length).fill(null), D = K.slice(), J = K.slice();
+  let k = 50, d = 50;
+  for (let i = n - 1; i < candles.length; i++) {
+    let hh = -Infinity, ll = Infinity;
+    for (let j = i - n + 1; j <= i; j++) { hh = Math.max(hh, candles[j].high); ll = Math.min(ll, candles[j].low); }
+    const rsv = hh === ll ? 50 : ((candles[i].close - ll) / (hh - ll)) * 100;
+    k = ((m1 - 1) * k + rsv) / m1;
+    d = ((m2 - 1) * d + k) / m2;
+    K[i] = k; D[i] = d; J[i] = 3 * k - 2 * d;
+  }
+  return { K, D, J };
+}
+
+// TradingView Stoch：%K = SMA(原始隨機值, smoothK)，%D = SMA(%K, smoothD)
+export function stochTV(candles, n = 14, smoothK = 1, smoothD = 3) {
+  const raw = new Array(candles.length).fill(null);
+  for (let i = n - 1; i < candles.length; i++) {
+    let hh = -Infinity, ll = Infinity;
+    for (let j = i - n + 1; j <= i; j++) { hh = Math.max(hh, candles[j].high); ll = Math.min(ll, candles[j].low); }
+    raw[i] = hh === ll ? 0 : ((candles[i].close - ll) / (hh - ll)) * 100;
+  }
+  const smaN = (arr, m) => {
+    const out = new Array(arr.length).fill(null);
+    for (let i = 0; i < arr.length; i++) {
+      if (i < m - 1) continue;
+      let s = 0, ok = true;
+      for (let j = i - m + 1; j <= i; j++) { if (arr[j] == null) { ok = false; break; } s += arr[j]; }
+      if (ok) out[i] = s / m;
+    }
+    return out;
+  };
+  const K = smaN(raw, smoothK), D = smaN(K, smoothD);
+  return { K, D, J: new Array(candles.length).fill(null) };
+}
+
+export const MA_COLORS = ['#ffd43b', '#ff6bcb', '#4dabf7', '#51cf66', '#ff922b'];
+export const RSI_COLORS = ['#e056fd', '#ffd43b', '#4dabf7'];
+
+export function normalizeParams(p) {
+  const ints = (arr, lo, hi) => [...new Set((arr || []).map((x) => Math.round(+x)).filter((x) => x >= lo && x <= hi))].slice(0, 5);
+  const ma = ints(p.ma, 2, 400); const rsiN = ints(p.rsi, 2, 100).slice(0, 3);
+  const num = (v, d, lo, hi) => { v = +v; return Number.isFinite(v) && v >= lo && v <= hi ? v : d; };
+  return {
+    label: p.label || '自訂',
+    ma: ma.length ? ma : [5, 20, 60],
+    rsi: rsiN.length ? rsiN : [14],
+    boll: { n: Math.round(num(p.boll?.n, 20, 2, 200)), k: num(p.boll?.k, 2, 0.5, 5) },
+    macd: { f: Math.round(num(p.macd?.f, 12, 2, 100)), s: Math.round(num(p.macd?.s, 26, 3, 200)), sig: Math.round(num(p.macd?.sig, 9, 2, 100)) },
+    kd: { mode: p.kd?.mode === 'stoch' ? 'stoch' : 'kdj', n: Math.round(num(p.kd?.n, 9, 2, 100)), m1: Math.round(num(p.kd?.m1, 3, 1, 50)), m2: Math.round(num(p.kd?.m2, 3, 1, 50)), j: !!p.kd?.j },
+    kdName: p.kdName || (p.kd?.mode === 'stoch' ? 'Stoch' : p.kd?.j ? 'KDJ' : 'KD'),
+    macdNames: p.macdNames || ['DIF', 'DEA', 'MACD'],
+  };
+}
+
+// 畫在圖上、給玩家看的指標（參數與看盤軟體一致）
+export function computeDisplay(candles, params) {
+  const p = normalizeParams(params);
+  const closes = candles.map((c) => c.close);
+  const k = p.kd.mode === 'stoch' ? stochTV(candles, p.kd.n, p.kd.m1, p.kd.m2) : kdj(candles, p.kd.n, p.kd.m1, p.kd.m2);
+  return {
+    p,
+    ma: p.ma.map((n, i) => ({ n, color: MA_COLORS[i % MA_COLORS.length], v: sma(closes, n) })),
+    boll: bollinger(closes, p.boll.n, p.boll.k),
+    macd: macd(closes, p.macd.f, p.macd.s, p.macd.sig),
+    rsi: p.rsi.map((n, i) => ({ n, color: RSI_COLORS[i % RSI_COLORS.length], v: rsi(closes, n) })),
+    kd: k,
+    warm: Math.max(...p.ma, p.boll.n, p.macd.s + p.macd.sig, ...p.rsi, p.kd.n),
+  };
+}
+
+// 小幫手：依照玩家目前看到的指標參數解讀
+export function readDisplaySignals(disp, ind, candles, i) {
+  const out = [];
+  const c = candles[i].close;
+  const p = (v) => v != null;
+  const crossUp = (a, b) => p(a[i]) && p(b[i]) && p(a[i - 1]) && p(b[i - 1]) && a[i - 1] <= b[i - 1] && a[i] > b[i];
+  const crossDn = (a, b) => p(a[i]) && p(b[i]) && p(a[i - 1]) && p(b[i - 1]) && a[i - 1] >= b[i - 1] && a[i] < b[i];
+  const f0 = (v) => v.toFixed(0);
+
+  // 均線：最短 vs 次短 交叉；全部排列
+  const ma = disp.ma;
+  if (ma.length >= 2) {
+    const [s, m] = ma;
+    if (crossUp(s.v, m.v)) out.push({ tone: 'bull', text: `MA${s.n} 向上穿越 MA${m.n}：黃金交叉！短線轉強` });
+    else if (crossDn(s.v, m.v)) out.push({ tone: 'bear', text: `MA${s.n} 向下跌破 MA${m.n}：死亡交叉，短線轉弱` });
+    else if (ma.every((x) => p(x.v[i]))) {
+      const vals = ma.map((x) => x.v[i]);
+      const names = ma.map((x) => `MA${x.n}`);
+      if (vals.every((v, j) => j === 0 || vals[j - 1] > v)) out.push({ tone: 'bull', text: `均線多頭排列（${names.join(' > ')}），趨勢向上` });
+      else if (vals.every((v, j) => j === 0 || vals[j - 1] < v)) out.push({ tone: 'bear', text: `均線空頭排列（${names.join(' < ')}），趨勢向下` });
+      else out.push({ tone: 'neutral', text: '均線糾結，方向不明，盤整機率高' });
+    }
+  }
+
+  // RSI（取第一條）
+  const r0 = disp.rsi[0]; const r = r0 && r0.v[i];
+  if (p(r)) {
+    const hi = r0.n <= 9 ? 80 : 70, lo = r0.n <= 9 ? 20 : 30;
+    if (r >= hi) out.push({ tone: 'bear', text: `RSI${r0.n} = ${f0(r)}：超買區（>${hi}），小心拉回` });
+    else if (r <= lo) out.push({ tone: 'bull', text: `RSI${r0.n} = ${f0(r)}：超賣區（<${lo}），可能反彈` });
+    else out.push({ tone: r >= 50 ? 'bull-weak' : 'bear-weak', text: `RSI${r0.n} = ${f0(r)}：${r >= 50 ? '多方略占優勢' : '空方略占優勢'}` });
+  }
+
+  // MACD
+  const m = disp.macd;
+  if (crossUp(m.dif, m.dea)) out.push({ tone: 'bull', text: 'MACD 快線（DIF）上穿慢線（DEA），黃金交叉' });
+  else if (crossDn(m.dif, m.dea)) out.push({ tone: 'bear', text: 'MACD 快線（DIF）下穿慢線（DEA），死亡交叉' });
+  else if (p(m.hist[i]) && p(m.hist[i - 1])) {
+    const h = m.hist[i], h0 = m.hist[i - 1];
+    if (h > 0) out.push({ tone: h > h0 ? 'bull' : 'bull-weak', text: h > h0 ? 'MACD 柱狀體正值放大，多頭動能增強' : 'MACD 正值柱縮小，多頭動能減弱' });
+    else out.push({ tone: h < h0 ? 'bear' : 'bear-weak', text: h < h0 ? 'MACD 柱狀體負值放大，空頭動能增強' : 'MACD 負值柱縮小，空頭動能減弱' });
+  }
+
+  // KD
+  const { K, D } = disp.kd; const kn = disp.p.kdName;
+  if (crossUp(K, D)) out.push({ tone: 'bull', text: `${kn} 黃金交叉（K=${f0(K[i])}）${K[i] < 30 ? '，且在低檔，訊號更強' : ''}` });
+  else if (crossDn(K, D)) out.push({ tone: 'bear', text: `${kn} 死亡交叉（K=${f0(K[i])}）${K[i] > 70 ? '，且在高檔，訊號更強' : ''}` });
+  else if (p(K[i])) {
+    if (K[i] > 80) out.push({ tone: 'bear-weak', text: `K 值 ${f0(K[i])} 在 80 以上，高檔鈍化或過熱` });
+    else if (K[i] < 20) out.push({ tone: 'bull-weak', text: `K 值 ${f0(K[i])} 在 20 以下，低檔超賣` });
+  }
+
+  // 布林
+  const b = disp.boll;
+  if (p(b.upper[i])) {
+    if (c > b.upper[i]) out.push({ tone: 'bull-weak', text: '收盤突破布林上軌：強勢，但也可能過熱' });
+    else if (c < b.lower[i]) out.push({ tone: 'bear-weak', text: '收盤跌破布林下軌：弱勢，但也可能超跌' });
+    const width = (b.upper[i] - b.lower[i]) / b.mid[i];
+    const w0 = p(b.upper[i - 20]) ? (b.upper[i - 20] - b.lower[i - 20]) / b.mid[i - 20] : null;
+    if (w0 && width < w0 * 0.6) out.push({ tone: 'neutral', text: '布林通道收窄（壓縮），可能即將出現大行情' });
+  }
+
+  // 成交量、通道突破（固定參數）
+  if (p(ind.volMa20[i]) && candles[i].volume > ind.volMa20[i] * 2) {
+    const up = candles[i].close >= candles[i].open;
+    out.push({ tone: up ? 'bull' : 'bear', text: `爆量（20 日均量 ${(candles[i].volume / ind.volMa20[i]).toFixed(1)} 倍）${up ? '收紅，買盤積極' : '收黑，賣壓沉重'}` });
+  }
+  const dn = ind.don20;
+  if (p(dn.upper[i - 1]) && c > dn.upper[i - 1]) out.push({ tone: 'bull', text: '創 20 根 K 線新高：突破訊號' });
+  else if (p(dn.lower[i - 1]) && c < dn.lower[i - 1]) out.push({ tone: 'bear', text: '創 20 根 K 線新低：破底訊號' });
+  return out;
+}

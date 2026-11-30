@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-30T14:42:07.226Z",
+ "updated": "2026-11-30T15:38:17.885Z",
  "assets": [
   {
    "id": "BTCUSDT",
@@ -17,15 +17,15 @@
     "1d": {
      "file": "BTCUSDT_1d.json",
      "label": "日K",
-     "count": 1000,
-     "from": 1709683200,
+     "count": 2000,
+     "from": 1623283200,
      "to": 1795996800
     },
     "4h": {
      "file": "BTCUSDT_4h.json",
      "label": "4小時K",
-     "count": 1000,
-     "from": 1781654400,
+     "count": 2000,
+     "from": 1767254400,
      "to": 1796040000
     }
    }
@@ -46,15 +46,15 @@
     "1d": {
      "file": "ETHUSDT_1d.json",
      "label": "日K",
-     "count": 1000,
-     "from": 1709683200,
+     "count": 2000,
+     "from": 1623283200,
      "to": 1795996800
     },
     "4h": {
      "file": "ETHUSDT_4h.json",
      "label": "4小時K",
-     "count": 1000,
-     "from": 1781654400,
+     "count": 2000,
+     "from": 1767254400,
      "to": 1796040000
     }
    }
@@ -75,15 +75,15 @@
     "1d": {
      "file": "BNBUSDT_1d.json",
      "label": "日K",
-     "count": 1000,
-     "from": 1709683200,
+     "count": 2000,
+     "from": 1623283200,
      "to": 1795996800
     },
     "4h": {
      "file": "BNBUSDT_4h.json",
      "label": "4小時K",
-     "count": 1000,
-     "from": 1781654400,
+     "count": 2000,
+     "from": 1767254400,
      "to": 1796040000
     }
    }
@@ -104,15 +104,15 @@
     "1d": {
      "file": "SOLUSDT_1d.json",
      "label": "日K",
-     "count": 1000,
-     "from": 1709683200,
+     "count": 2000,
+     "from": 1623283200,
      "to": 1795996800
     },
     "4h": {
      "file": "SOLUSDT_4h.json",
      "label": "4小時K",
-     "count": 1000,
-     "from": 1781654400,
+     "count": 2000,
+     "from": 1767254400,
      "to": 1796040000
     }
    }
@@ -133,15 +133,15 @@
     "1d": {
      "file": "TRXUSDT_1d.json",
      "label": "日K",
-     "count": 1000,
-     "from": 1709683200,
+     "count": 2000,
+     "from": 1623283200,
      "to": 1795996800
     },
     "4h": {
      "file": "TRXUSDT_4h.json",
      "label": "4小時K",
-     "count": 1000,
-     "from": 1781654400,
+     "count": 2000,
+     "from": 1767254400,
      "to": 1796040000
     }
    }
@@ -162,15 +162,15 @@
     "1d": {
      "file": "SUIUSDT_1d.json",
      "label": "日K",
-     "count": 1000,
-     "from": 1709683200,
+     "count": 1308,
+     "from": 1683072000,
      "to": 1795996800
     },
     "4h": {
      "file": "SUIUSDT_4h.json",
      "label": "4小時K",
-     "count": 1000,
-     "from": 1781654400,
+     "count": 2000,
+     "from": 1767254400,
      "to": 1796040000
     }
    }
@@ -191,15 +191,15 @@
     "1d": {
      "file": "APTUSDT_1d.json",
      "label": "日K",
-     "count": 1000,
-     "from": 1709683200,
+     "count": 1504,
+     "from": 1666137600,
      "to": 1795996800
     },
     "4h": {
      "file": "APTUSDT_4h.json",
      "label": "4小時K",
-     "count": 1000,
-     "from": 1781654400,
+     "count": 2000,
+     "from": 1767254400,
      "to": 1796040000
     }
    }
@@ -220,15 +220,15 @@
     "1d": {
      "file": "NEARUSDT_1d.json",
      "label": "日K",
-     "count": 1000,
-     "from": 1709683200,
+     "count": 2000,
+     "from": 1623283200,
      "to": 1795996800
     },
     "4h": {
      "file": "NEARUSDT_4h.json",
      "label": "4小時K",
-     "count": 1000,
-     "from": 1781654400,
+     "count": 2000,
+     "from": 1767254400,
      "to": 1796040000
     }
    }
@@ -249,15 +249,15 @@
     "1d": {
      "file": "SEIUSDT_1d.json",
      "label": "日K",
-     "count": 1000,
-     "from": 1709683200,
+     "count": 1204,
+     "from": 1692057600,
      "to": 1795996800
     },
     "4h": {
      "file": "SEIUSDT_4h.json",
      "label": "4小時K",
-     "count": 1000,
-     "from": 1781654400,
+     "count": 2000,
+     "from": 1767254400,
      "to": 1796040000
     }
    }
@@ -278,15 +278,15 @@
     "1d": {
      "file": "ICPUSDT_1d.json",
      "label": "日K",
-     "count": 1000,
-     "from": 1709683200,
+     "count": 2000,
+     "from": 1623283200,
      "to": 1795996800
     },
     "4h": {
      "file": "ICPUSDT_4h.json",
      "label": "4小時K",
-     "count": 1000,
-     "from": 1781654400,
+     "count": 2000,
+     "from": 1767254400,
      "to": 1796040000
     }
    }
@@ -307,15 +307,15 @@
     "1d": {
      "file": "ALGOUSDT_1d.json",
      "label": "日K",
-     "count": 1000,
-     "from": 1709683200,
+     "count": 2000,
+     "from": 1623283200,
      "to": 1795996800
     },
     "4h": {
      "file": "ALGOUSDT_4h.json",
      "label": "4小時K",
-     "count": 1000,
-     "from": 1781654400,
+     "count": 2000,
+     "from": 1767254400,
      "to": 1796040000
     }
    }
@@ -336,15 +336,15 @@
     "1d": {
      "file": "VETUSDT_1d.json",
      "label": "日K",
-     "count": 1000,
-     "from": 1709683200,
+     "count": 2000,
+     "from": 1623283200,
      "to": 1795996800
     },
     "4h": {
      "file": "VETUSDT_4h.json",
      "label": "4小時K",
-     "count": 1000,
-     "from": 1781654400,
+     "count": 2000,
+     "from": 1767254400,
      "to": 1796040000
     }
    }
@@ -365,15 +365,15 @@
     "1d": {
      "file": "EGLDUSDT_1d.json",
      "label": "日K",
-     "count": 1000,
-     "from": 1709683200,
+     "count": 2000,
+     "from": 1623283200,
      "to": 1795996800
     },
     "4h": {
      "file": "EGLDUSDT_4h.json",
      "label": "4小時K",
-     "count": 1000,
-     "from": 1781654400,
+     "count": 2000,
+     "from": 1767254400,
      "to": 1796040000
     }
    }
@@ -401,8 +401,8 @@
     "4h": {
      "file": "SUSDT_4h.json",
      "label": "4小時K",
-     "count": 1000,
-     "from": 1781654400,
+     "count": 2000,
+     "from": 1767254400,
      "to": 1796040000
     }
    }
@@ -423,15 +423,15 @@
     "1d": {
      "file": "TIAUSDT_1d.json",
      "label": "日K",
-     "count": 1000,
-     "from": 1709683200,
+     "count": 1127,
+     "from": 1698710400,
      "to": 1795996800
     },
     "4h": {
      "file": "TIAUSDT_4h.json",
      "label": "4小時K",
-     "count": 1000,
-     "from": 1781654400,
+     "count": 2000,
+     "from": 1767254400,
      "to": 1796040000
     }
    }
@@ -452,15 +452,15 @@
     "1d": {
      "file": "KAVAUSDT_1d.json",
      "label": "日K",
-     "count": 1000,
-     "from": 1709683200,
+     "count": 2000,
+     "from": 1623283200,
      "to": 1795996800
     },
     "4h": {
      "file": "KAVAUSDT_4h.json",
      "label": "4小時K",
-     "count": 1000,
-     "from": 1781654400,
+     "count": 2000,
+     "from": 1767254400,
      "to": 1796040000
     }
    }
@@ -481,15 +481,15 @@
     "1d": {
      "file": "NEOUSDT_1d.json",
      "label": "日K",
-     "count": 1000,
-     "from": 1709683200,
+     "count": 2000,
+     "from": 1623283200,
      "to": 1795996800
     },
     "4h": {
      "file": "NEOUSDT_4h.json",
      "label": "4小時K",
-     "count": 1000,
-     "from": 1781654400,
+     "count": 2000,
+     "from": 1767254400,
      "to": 1796040000
     }
    }
@@ -510,15 +510,15 @@
     "1d": {
      "file": "QTUMUSDT_1d.json",
      "label": "日K",
-     "count": 1000,
-     "from": 1709683200,
+     "count": 2000,
+     "from": 1623283200,
      "to": 1795996800
     },
     "4h": {
      "file": "QTUMUSDT_4h.json",
      "label": "4小時K",
-     "count": 1000,
-     "from": 1781654400,
+     "count": 2000,
+     "from": 1767254400,
      "to": 1796040000
     }
    }
@@ -539,15 +539,15 @@
     "1d": {
      "file": "IOTAUSDT_1d.json",
      "label": "日K",
-     "count": 1000,
-     "from": 1709683200,
+     "count": 2000,
+     "from": 1623283200,
      "to": 1795996800
     },
     "4h": {
      "file": "IOTAUSDT_4h.json",
      "label": "4小時K",
-     "count": 1000,
-     "from": 1781654400,
+     "count": 2000,
+     "from": 1767254400,
      "to": 1796040000
     }
    }
@@ -568,15 +568,15 @@
     "1d": {
      "file": "ZILUSDT_1d.json",
      "label": "日K",
-     "count": 1000,
-     "from": 1709683200,
+     "count": 2000,
+     "from": 1623283200,
      "to": 1795996800
     },
     "4h": {
      "file": "ZILUSDT_4h.json",
      "label": "4小時K",
-     "count": 1000,
-     "from": 1781654400,
+     "count": 2000,
+     "from": 1767254400,
      "to": 1796040000
     }
    }
@@ -597,15 +597,15 @@
     "1d": {
      "file": "ONEUSDT_1d.json",
      "label": "日K",
-     "count": 1000,
-     "from": 1709683200,
+     "count": 2000,
+     "from": 1623283200,
      "to": 1795996800
     },
     "4h": {
      "file": "ONEUSDT_4h.json",
      "label": "4小時K",
-     "count": 1000,
-     "from": 1781654400,
+     "count": 2000,
+     "from": 1767254400,
      "to": 1796040000
     }
    }
@@ -626,15 +626,15 @@
     "1d": {
      "file": "ROSEUSDT_1d.json",
      "label": "日K",
-     "count": 1000,
-     "from": 1709683200,
+     "count": 2000,
+     "from": 1623283200,
      "to": 1795996800
     },
     "4h": {
      "file": "ROSEUSDT_4h.json",
      "label": "4小時K",
-     "count": 1000,
-     "from": 1781654400,
+     "count": 2000,
+     "from": 1767254400,
      "to": 1796040000
     }
    }
@@ -655,15 +655,15 @@
     "1d": {
      "file": "CFXUSDT_1d.json",
      "label": "日K",
-     "count": 1000,
-     "from": 1709683200,
+     "count": 2000,
+     "from": 1623283200,
      "to": 1795996800
     },
     "4h": {
      "file": "CFXUSDT_4h.json",
      "label": "4小時K",
-     "count": 1000,
-     "from": 1781654400,
+     "count": 2000,
+     "from": 1767254400,
      "to": 1796040000
     }
    }
@@ -684,15 +684,15 @@
     "1d": {
      "file": "KSMUSDT_1d.json",
      "label": "日K",
-     "count": 1000,
-     "from": 1709683200,
+     "count": 2000,
+     "from": 1623283200,
      "to": 1795996800
     },
     "4h": {
      "file": "KSMUSDT_4h.json",
      "label": "4小時K",
-     "count": 1000,
-     "from": 1781654400,
+     "count": 2000,
+     "from": 1767254400,
      "to": 1796040000
     }
    }
@@ -713,15 +713,15 @@
     "1d": {
      "file": "ARBUSDT_1d.json",
      "label": "日K",
-     "count": 1000,
-     "from": 1709683200,
+     "count": 1349,
+     "from": 1679529600,
      "to": 1795996800
     },
     "4h": {
      "file": "ARBUSDT_4h.json",
      "label": "4小時K",
-     "count": 1000,
-     "from": 1781654400,
+     "count": 2000,
+     "from": 1767254400,
      "to": 1796040000
     }
    }
@@ -742,15 +742,15 @@
     "1d": {
      "file": "STRKUSDT_1d.json",
      "label": "日K",
-     "count": 1000,
-     "from": 1709683200,
+     "count": 1015,
+     "from": 1708387200,
      "to": 1795996800
     },
     "4h": {
      "file": "STRKUSDT_4h.json",
      "label": "4小時K",
-     "count": 1000,
-     "from": 1781654400,
+     "count": 2000,
+     "from": 1767254400,
      "to": 1796040000
     }
    }
@@ -771,15 +771,15 @@
     "1d": {
      "file": "IMXUSDT_1d.json",
      "label": "日K",
-     "count": 1000,
-     "from": 1709683200,
+     "count": 1786,
+     "from": 1641772800,
      "to": 1795996800
     },
     "4h": {
      "file": "IMXUSDT_4h.json",
      "label": "4小時K",
-     "count": 1000,
-     "from": 1781654400,
+     "count": 2000,
+     "from": 1767254400,
      "to": 1796040000
     }
    }
@@ -807,8 +807,8 @@
     "4h": {
      "file": "ZKUSDT_4h.json",
      "label": "4小時K",
-     "count": 1000,
-     "from": 1781654400,
+     "count": 2000,
+     "from": 1767254400,
      "to": 1796040000
     }
    }
@@ -829,15 +829,15 @@
     "1d": {
      "file": "STXUSDT_1d.json",
      "label": "日K",
-     "count": 1000,
-     "from": 1709683200,
+     "count": 2000,
+     "from": 1623283200,
      "to": 1795996800
     },
     "4h": {
      "file": "STXUSDT_4h.json",
      "label": "4小時K",
-     "count": 1000,
-     "from": 1781654400,
+     "count": 2000,
+     "from": 1767254400,
      "to": 1796040000
     }
    }
@@ -858,15 +858,15 @@
     "1d": {
      "file": "DOGEUSDT_1d.json",
      "label": "日K",
-     "count": 1000,
-     "from": 1709683200,
+     "count": 2000,
+     "from": 1623283200,
      "to": 1795996800
     },
     "4h": {
      "file": "DOGEUSDT_4h.json",
      "label": "4小時K",
-     "count": 1000,
-     "from": 1781654400,
+     "count": 2000,
+     "from": 1767254400,
      "to": 1796040000
     }
    }
@@ -887,15 +887,15 @@
     "1d": {
      "file": "SHIBUSDT_1d.json",
      "label": "日K",
-     "count": 1000,
-     "from": 1709683200,
+     "count": 2000,
+     "from": 1623283200,
      "to": 1795996800
     },
     "4h": {
      "file": "SHIBUSDT_4h.json",
      "label": "4小時K",
-     "count": 1000,
-     "from": 1781654400,
+     "count": 2000,
+     "from": 1767254400,
      "to": 1796040000
     }
    }
@@ -916,15 +916,15 @@
     "1d": {
      "file": "PEPEUSDT_1d.json",
      "label": "日K",
-     "count": 1000,
-     "from": 1709683200,
+     "count": 1306,
+     "from": 1683244800,
      "to": 1795996800
     },
     "4h": {
      "file": "PEPEUSDT_4h.json",
      "label": "4小時K",
-     "count": 1000,
-     "from": 1781654400,
+     "count": 2000,
+     "from": 1767254400,
      "to": 1796040000
     }
    }
@@ -945,15 +945,15 @@
     "1d": {
      "file": "WIFUSDT_1d.json",
      "label": "日K",
-     "count": 1000,
-     "from": 1709683200,
+     "count": 1001,
+     "from": 1709596800,
      "to": 1795996800
     },
     "4h": {
      "file": "WIFUSDT_4h.json",
      "label": "4小時K",
-     "count": 1000,
-     "from": 1781654400,
+     "count": 2000,
+     "from": 1767254400,
      "to": 1796040000
     }
    }
@@ -974,15 +974,15 @@
     "1d": {
      "file": "BONKUSDT_1d.json",
      "label": "日K",
-     "count": 1000,
-     "from": 1709683200,
+     "count": 1082,
+     "from": 1702598400,
      "to": 1795996800
     },
     "4h": {
      "file": "BONKUSDT_4h.json",
      "label": "4小時K",
-     "count": 1000,
-     "from": 1781654400,
+     "count": 2000,
+     "from": 1767254400,
      "to": 1796040000
     }
    }
@@ -1003,15 +1003,15 @@
     "1d": {
      "file": "FLOKIUSDT_1d.json",
      "label": "日K",
-     "count": 1000,
-     "from": 1709683200,
+     "count": 1306,
+     "from": 1683244800,
      "to": 1795996800
     },
     "4h": {
      "file": "FLOKIUSDT_4h.json",
      "label": "4小時K",
-     "count": 1000,
-     "from": 1781654400,
+     "count": 2000,
+     "from": 1767254400,
      "to": 1796040000
     }
    }
@@ -1039,8 +1039,8 @@
     "4h": {
      "file": "BOMEUSDT_4h.json",
      "label": "4小時K",
-     "count": 1000,
-     "from": 1781654400,
+     "count": 2000,
+     "from": 1767254400,
      "to": 1796040000
     }
    }
@@ -1061,15 +1061,15 @@
     "1d": {
      "file": "PEOPLEUSDT_1d.json",
      "label": "日K",
-     "count": 1000,
-     "from": 1709683200,
+     "count": 1804,
+     "from": 1640217600,
      "to": 1795996800
     },
     "4h": {
      "file": "PEOPLEUSDT_4h.json",
      "label": "4小時K",
-     "count": 1000,
-     "from": 1781654400,
+     "count": 2000,
+     "from": 1767254400,
      "to": 1796040000
     }
    }
@@ -1097,8 +1097,8 @@
     "4h": {
      "file": "TRUMPUSDT_4h.json",
      "label": "4小時K",
-     "count": 1000,
-     "from": 1781654400,
+     "count": 2000,
+     "from": 1767254400,
      "to": 1796040000
     }
    }
@@ -1126,8 +1126,8 @@
     "4h": {
      "file": "PENGUUSDT_4h.json",
      "label": "4小時K",
-     "count": 1000,
-     "from": 1781654400,
+     "count": 2000,
+     "from": 1767254400,
      "to": 1796040000
     }
    }
@@ -1155,8 +1155,8 @@
     "4h": {
      "file": "NOTUSDT_4h.json",
      "label": "4小時K",
-     "count": 1000,
-     "from": 1781654400,
+     "count": 2000,
+     "from": 1767254400,
      "to": 1796040000
     }
    }
@@ -1177,15 +1177,15 @@
     "1d": {
      "file": "LUNCUSDT_1d.json",
      "label": "日K",
-     "count": 1000,
-     "from": 1709683200,
+     "count": 1544,
+     "from": 1662681600,
      "to": 1795996800
     },
     "4h": {
      "file": "LUNCUSDT_4h.json",
      "label": "4小時K",
-     "count": 1000,
-     "from": 1781654400,
+     "count": 2000,
+     "from": 1767254400,
      "to": 1796040000
     }
    }
@@ -1206,15 +1206,15 @@
     "1d": {
      "file": "LINKUSDT_1d.json",
      "label": "日K",
-     "count": 1000,
-     "from": 1709683200,
+     "count": 2000,
+     "from": 1623283200,
      "to": 1795996800
     },
     "4h": {
      "file": "LINKUSDT_4h.json",
      "label": "4小時K",
-     "count": 1000,
-     "from": 1781654400,
+     "count": 2000,
+     "from": 1767254400,
      "to": 1796040000
     }
    }
@@ -1235,15 +1235,15 @@
     "1d": {
      "file": "INJUSDT_1d.json",
      "label": "日K",
-     "count": 1000,
-     "from": 1709683200,
+     "count": 2000,
+     "from": 1623283200,
      "to": 1795996800
     },
     "4h": {
      "file": "INJUSDT_4h.json",
      "label": "4小時K",
-     "count": 1000,
-     "from": 1781654400,
+     "count": 2000,
+     "from": 1767254400,
      "to": 1796040000
     }
    }
@@ -1264,15 +1264,15 @@
     "1d": {
      "file": "PENDLEUSDT_1d.json",
      "label": "日K",
-     "count": 1000,
-     "from": 1709683200,
+     "count": 1247,
+     "from": 1688342400,
      "to": 1795996800
     },
     "4h": {
      "file": "PENDLEUSDT_4h.json",
      "label": "4小時K",
-     "count": 1000,
-     "from": 1781654400,
+     "count": 2000,
+     "from": 1767254400,
      "to": 1796040000
     }
    }
@@ -1293,15 +1293,15 @@
     "1d": {
      "file": "LDOUSDT_1d.json",
      "label": "日K",
-     "count": 1000,
-     "from": 1709683200,
+     "count": 1667,
+     "from": 1652054400,
      "to": 1795996800
     },
     "4h": {
      "file": "LDOUSDT_4h.json",
      "label": "4小時K",
-     "count": 1000,
-     "from": 1781654400,
+     "count": 2000,
+     "from": 1767254400,
      "to": 1796040000
     }
    }
@@ -1322,15 +1322,15 @@
     "1d": {
      "file": "CRVUSDT_1d.json",
      "label": "日K",
-     "count": 1000,
-     "from": 1709683200,
+     "count": 2000,
+     "from": 1623283200,
      "to": 1795996800
     },
     "4h": {
      "file": "CRVUSDT_4h.json",
      "label": "4小時K",
-     "count": 1000,
-     "from": 1781654400,
+     "count": 2000,
+     "from": 1767254400,
      "to": 1796040000
     }
    }
@@ -1351,15 +1351,15 @@
     "1d": {
      "file": "RUNEUSDT_1d.json",
      "label": "日K",
-     "count": 1000,
-     "from": 1709683200,
+     "count": 2000,
+     "from": 1623283200,
      "to": 1795996800
     },
     "4h": {
      "file": "RUNEUSDT_4h.json",
      "label": "4小時K",
-     "count": 1000,
-     "from": 1781654400,
+     "count": 2000,
+     "from": 1767254400,
      "to": 1796040000
     }
    }
@@ -1380,15 +1380,15 @@
     "1d": {
      "file": "JUPUSDT_1d.json",
      "label": "日K",
-     "count": 1000,
-     "from": 1709683200,
+     "count": 1035,
+     "from": 1706659200,
      "to": 1795996800
     },
     "4h": {
      "file": "JUPUSDT_4h.json",
      "label": "4小時K",
-     "count": 1000,
-     "from": 1781654400,
+     "count": 2000,
+     "from": 1767254400,
      "to": 1796040000
     }
    }
@@ -1416,8 +1416,8 @@
     "4h": {
      "file": "ENAUSDT_4h.json",
      "label": "4小時K",
-     "count": 1000,
-     "from": 1781654400,
+     "count": 2000,
+     "from": 1767254400,
      "to": 1796040000
     }
    }
@@ -1445,8 +1445,8 @@
     "4h": {
      "file": "ONDOUSDT_4h.json",
      "label": "4小時K",
-     "count": 1000,
-     "from": 1781654400,
+     "count": 2000,
+     "from": 1767254400,
      "to": 1796040000
     }
    }
@@ -1467,15 +1467,15 @@
     "1d": {
      "file": "DYDXUSDT_1d.json",
      "label": "日K",
-     "count": 1000,
-     "from": 1709683200,
+     "count": 1909,
+     "from": 1631145600,
      "to": 1795996800
     },
     "4h": {
      "file": "DYDXUSDT_4h.json",
      "label": "4小時K",
-     "count": 1000,
-     "from": 1781654400,
+     "count": 2000,
+     "from": 1767254400,
      "to": 1796040000
     }
    }
@@ -1496,15 +1496,15 @@
     "1d": {
      "file": "CAKEUSDT_1d.json",
      "label": "日K",
-     "count": 1000,
-     "from": 1709683200,
+     "count": 2000,
+     "from": 1623283200,
      "to": 1795996800
     },
     "4h": {
      "file": "CAKEUSDT_4h.json",
      "label": "4小時K",
-     "count": 1000,
-     "from": 1781654400,
+     "count": 2000,
+     "from": 1767254400,
      "to": 1796040000
     }
    }
@@ -1525,15 +1525,15 @@
     "1d": {
      "file": "SNXUSDT_1d.json",
      "label": "日K",
-     "count": 1000,
-     "from": 1709683200,
+     "count": 2000,
+     "from": 1623283200,
      "to": 1795996800
     },
     "4h": {
      "file": "SNXUSDT_4h.json",
      "label": "4小時K",
-     "count": 1000,
-     "from": 1781654400,
+     "count": 2000,
+     "from": 1767254400,
      "to": 1796040000
     }
    }
@@ -1554,15 +1554,15 @@
     "1d": {
      "file": "COMPUSDT_1d.json",
      "label": "日K",
-     "count": 1000,
-     "from": 1709683200,
+     "count": 2000,
+     "from": 1623283200,
      "to": 1795996800
     },
     "4h": {
      "file": "COMPUSDT_4h.json",
      "label": "4小時K",
-     "count": 1000,
-     "from": 1781654400,
+     "count": 2000,
+     "from": 1767254400,
      "to": 1796040000
     }
    }
@@ -1583,15 +1583,15 @@
     "1d": {
      "file": "1INCHUSDT_1d.json",
      "label": "日K",
-     "count": 1000,
-     "from": 1709683200,
+     "count": 2000,
+     "from": 1623283200,
      "to": 1795996800
     },
     "4h": {
      "file": "1INCHUSDT_4h.json",
      "label": "4小時K",
-     "count": 1000,
-     "from": 1781654400,
+     "count": 2000,
+     "from": 1767254400,
      "to": 1796040000
     }
    }
@@ -1612,15 +1612,15 @@
     "1d": {
      "file": "SUSHIUSDT_1d.json",
      "label": "日K",
-     "count": 1000,
-     "from": 1709683200,
+     "count": 2000,
+     "from": 1623283200,
      "to": 1795996800
     },
     "4h": {
      "file": "SUSHIUSDT_4h.json",
      "label": "4小時K",
-     "count": 1000,
-     "from": 1781654400,
+     "count": 2000,
+     "from": 1767254400,
      "to": 1796040000
     }
    }
@@ -1641,15 +1641,15 @@
     "1d": {
      "file": "YFIUSDT_1d.json",
      "label": "日K",
-     "count": 1000,
-     "from": 1709683200,
+     "count": 2000,
+     "from": 1623283200,
      "to": 1795996800
     },
     "4h": {
      "file": "YFIUSDT_4h.json",
      "label": "4小時K",
-     "count": 1000,
-     "from": 1781654400,
+     "count": 2000,
+     "from": 1767254400,
      "to": 1796040000
     }
    }
@@ -1670,15 +1670,15 @@
     "1d": {
      "file": "JTOUSDT_1d.json",
      "label": "日K",
-     "count": 1000,
-     "from": 1709683200,
+     "count": 1090,
+     "from": 1701907200,
      "to": 1795996800
     },
     "4h": {
      "file": "JTOUSDT_4h.json",
      "label": "4小時K",
-     "count": 1000,
-     "from": 1781654400,
+     "count": 2000,
+     "from": 1767254400,
      "to": 1796040000
     }
    }
@@ -1699,15 +1699,15 @@
     "1d": {
      "file": "PYTHUSDT_1d.json",
      "label": "日K",
-     "count": 1000,
-     "from": 1709683200,
+     "count": 1033,
+     "from": 1706832000,
      "to": 1795996800
     },
     "4h": {
      "file": "PYTHUSDT_4h.json",
      "label": "4小時K",
-     "count": 1000,
-     "from": 1781654400,
+     "count": 2000,
+     "from": 1767254400,
      "to": 1796040000
     }
    }
@@ -1728,15 +1728,15 @@
     "1d": {
      "file": "GRTUSDT_1d.json",
      "label": "日K",
-     "count": 1000,
-     "from": 1709683200,
+     "count": 2000,
+     "from": 1623283200,
      "to": 1795996800
     },
     "4h": {
      "file": "GRTUSDT_4h.json",
      "label": "4小時K",
-     "count": 1000,
-     "from": 1781654400,
+     "count": 2000,
+     "from": 1767254400,
      "to": 1796040000
     }
    }
@@ -1757,15 +1757,15 @@
     "1d": {
      "file": "FETUSDT_1d.json",
      "label": "日K",
-     "count": 1000,
-     "from": 1709683200,
+     "count": 2000,
+     "from": 1623283200,
      "to": 1795996800
     },
     "4h": {
      "file": "FETUSDT_4h.json",
      "label": "4小時K",
-     "count": 1000,
-     "from": 1781654400,
+     "count": 2000,
+     "from": 1767254400,
      "to": 1796040000
     }
    }
@@ -1793,8 +1793,8 @@
     "4h": {
      "file": "RENDERUSDT_4h.json",
      "label": "4小時K",
-     "count": 1000,
-     "from": 1781654400,
+     "count": 2000,
+     "from": 1767254400,
      "to": 1796040000
     }
    }
@@ -1822,8 +1822,8 @@
     "4h": {
      "file": "TAOUSDT_4h.json",
      "label": "4小時K",
-     "count": 1000,
-     "from": 1781654400,
+     "count": 2000,
+     "from": 1767254400,
      "to": 1796040000
     }
    }
@@ -1844,15 +1844,15 @@
     "1d": {
      "file": "WLDUSDT_1d.json",
      "label": "日K",
-     "count": 1000,
-     "from": 1709683200,
+     "count": 1226,
+     "from": 1690156800,
      "to": 1795996800
     },
     "4h": {
      "file": "WLDUSDT_4h.json",
      "label": "4小時K",
-     "count": 1000,
-     "from": 1781654400,
+     "count": 2000,
+     "from": 1767254400,
      "to": 1796040000
     }
    }
@@ -1880,8 +1880,8 @@
     "4h": {
      "file": "VIRTUALUSDT_4h.json",
      "label": "4小時K",
-     "count": 1000,
-     "from": 1781654400,
+     "count": 2000,
+     "from": 1767254400,
      "to": 1796040000
     }
    }
@@ -1902,15 +1902,15 @@
     "1d": {
      "file": "JASMYUSDT_1d.json",
      "label": "日K",
-     "count": 1000,
-     "from": 1709683200,
+     "count": 1835,
+     "from": 1637539200,
      "to": 1795996800
     },
     "4h": {
      "file": "JASMYUSDT_4h.json",
      "label": "4小時K",
-     "count": 1000,
-     "from": 1781654400,
+     "count": 2000,
+     "from": 1767254400,
      "to": 1796040000
     }
    }
@@ -1931,15 +1931,15 @@
     "1d": {
      "file": "AXSUSDT_1d.json",
      "label": "日K",
-     "count": 1000,
-     "from": 1709683200,
+     "count": 2000,
+     "from": 1623283200,
      "to": 1795996800
     },
     "4h": {
      "file": "AXSUSDT_4h.json",
      "label": "4小時K",
-     "count": 1000,
-     "from": 1781654400,
+     "count": 2000,
+     "from": 1767254400,
      "to": 1796040000
     }
    }
@@ -1960,15 +1960,15 @@
     "1d": {
      "file": "MANAUSDT_1d.json",
      "label": "日K",
-     "count": 1000,
-     "from": 1709683200,
+     "count": 2000,
+     "from": 1623283200,
      "to": 1795996800
     },
     "4h": {
      "file": "MANAUSDT_4h.json",
      "label": "4小時K",
-     "count": 1000,
-     "from": 1781654400,
+     "count": 2000,
+     "from": 1767254400,
      "to": 1796040000
     }
    }
@@ -1989,15 +1989,15 @@
     "1d": {
      "file": "GALAUSDT_1d.json",
      "label": "日K",
-     "count": 1000,
-     "from": 1709683200,
+     "count": 1905,
+     "from": 1631491200,
      "to": 1795996800
     },
     "4h": {
      "file": "GALAUSDT_4h.json",
      "label": "4小時K",
-     "count": 1000,
-     "from": 1781654400,
+     "count": 2000,
+     "from": 1767254400,
      "to": 1796040000
     }
    }
@@ -2018,15 +2018,15 @@
     "1d": {
      "file": "APEUSDT_1d.json",
      "label": "日K",
-     "count": 1000,
-     "from": 1709683200,
+     "count": 1720,
+     "from": 1647475200,
      "to": 1795996800
     },
     "4h": {
      "file": "APEUSDT_4h.json",
      "label": "4小時K",
-     "count": 1000,
-     "from": 1781654400,
+     "count": 2000,
+     "from": 1767254400,
      "to": 1796040000
     }
    }
@@ -2047,15 +2047,15 @@
     "1d": {
      "file": "CHZUSDT_1d.json",
      "label": "日K",
-     "count": 1000,
-     "from": 1709683200,
+     "count": 2000,
+     "from": 1623283200,
      "to": 1795996800
     },
     "4h": {
      "file": "CHZUSDT_4h.json",
      "label": "4小時K",
-     "count": 1000,
-     "from": 1781654400,
+     "count": 2000,
+     "from": 1767254400,
      "to": 1796040000
     }
    }
@@ -2076,15 +2076,15 @@
     "1d": {
      "file": "ENSUSDT_1d.json",
      "label": "日K",
-     "count": 1000,
-     "from": 1709683200,
+     "count": 1847,
+     "from": 1636502400,
      "to": 1795996800
     },
     "4h": {
      "file": "ENSUSDT_4h.json",
      "label": "4小時K",
-     "count": 1000,
-     "from": 1781654400,
+     "count": 2000,
+     "from": 1767254400,
      "to": 1796040000
     }
    }
@@ -2105,15 +2105,15 @@
     "1d": {
      "file": "THETAUSDT_1d.json",
      "label": "日K",
-     "count": 1000,
-     "from": 1709683200,
+     "count": 2000,
+     "from": 1623283200,
      "to": 1795996800
     },
     "4h": {
      "file": "THETAUSDT_4h.json",
      "label": "4小時K",
-     "count": 1000,
-     "from": 1781654400,
+     "count": 2000,
+     "from": 1767254400,
      "to": 1796040000
     }
    }
@@ -2134,15 +2134,15 @@
     "1d": {
      "file": "ZECUSDT_1d.json",
      "label": "日K",
-     "count": 1000,
-     "from": 1709683200,
+     "count": 2000,
+     "from": 1623283200,
      "to": 1795996800
     },
     "4h": {
      "file": "ZECUSDT_4h.json",
      "label": "4小時K",
-     "count": 1000,
-     "from": 1781654400,
+     "count": 2000,
+     "from": 1767254400,
      "to": 1796040000
     }
    }
@@ -2163,15 +2163,15 @@
     "1d": {
      "file": "DASHUSDT_1d.json",
      "label": "日K",
-     "count": 1000,
-     "from": 1709683200,
+     "count": 2000,
+     "from": 1623283200,
      "to": 1795996800
     },
     "4h": {
      "file": "DASHUSDT_4h.json",
      "label": "4小時K",
-     "count": 1000,
-     "from": 1781654400,
+     "count": 2000,
+     "from": 1767254400,
      "to": 1796040000
     }
    }
@@ -2192,15 +2192,15 @@
     "1d": {
      "file": "ORDIUSDT_1d.json",
      "label": "日K",
-     "count": 1000,
-     "from": 1709683200,
+     "count": 1120,
+     "from": 1699315200,
      "to": 1795996800
     },
     "4h": {
      "file": "ORDIUSDT_4h.json",
      "label": "4小時K",
-     "count": 1000,
-     "from": 1781654400,
+     "count": 2000,
+     "from": 1767254400,
      "to": 1796040000
     }
    }
@@ -2228,8 +2228,8 @@
     "4h": {
      "file": "ZROUSDT_4h.json",
      "label": "4小時K",
-     "count": 1000,
-     "from": 1781654400,
+     "count": 2000,
+     "from": 1767254400,
      "to": 1796040000
     }
    }
@@ -2250,15 +2250,530 @@
     "1d": {
      "file": "IDUSDT_1d.json",
      "label": "日K",
-     "count": 1000,
-     "from": 1709683200,
+     "count": 1350,
+     "from": 1679443200,
      "to": 1795996800
     },
     "4h": {
      "file": "IDUSDT_4h.json",
      "label": "4小時K",
-     "count": 1000,
-     "from": 1781654400,
+     "count": 2000,
+     "from": 1767254400,
+     "to": 1796040000
+    }
+   }
+  },
+  {
+   "id": "XRPUSDT",
+   "name": "瑞波幣",
+   "ticker": "XRP/USDT",
+   "market": "crypto",
+   "exchange": "Binance",
+   "icon": "✕",
+   "cat": "主流幣",
+   "src": {
+    "type": "binance",
+    "symbol": "XRPUSDT"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "XRPUSDT_1d.json",
+     "label": "日K",
+     "count": 2000,
+     "from": 1623283200,
+     "to": 1795996800
+    },
+    "4h": {
+     "file": "XRPUSDT_4h.json",
+     "label": "4小時K",
+     "count": 2000,
+     "from": 1767254400,
+     "to": 1796040000
+    }
+   }
+  },
+  {
+   "id": "ETCUSDT",
+   "name": "以太經典",
+   "ticker": "ETC/USDT",
+   "market": "crypto",
+   "exchange": "Binance",
+   "icon": "🟢",
+   "cat": "公鏈",
+   "src": {
+    "type": "binance",
+    "symbol": "ETCUSDT"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "ETCUSDT_1d.json",
+     "label": "日K",
+     "count": 2000,
+     "from": 1623283200,
+     "to": 1795996800
+    },
+    "4h": {
+     "file": "ETCUSDT_4h.json",
+     "label": "4小時K",
+     "count": 2000,
+     "from": 1767254400,
+     "to": 1796040000
+    }
+   }
+  },
+  {
+   "id": "OPUSDT",
+   "name": "Optimism",
+   "ticker": "OP/USDT",
+   "market": "crypto",
+   "exchange": "Binance",
+   "icon": "🔴",
+   "cat": "Layer2",
+   "src": {
+    "type": "binance",
+    "symbol": "OPUSDT"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "OPUSDT_1d.json",
+     "label": "日K",
+     "count": 1644,
+     "from": 1654041600,
+     "to": 1795996800
+    },
+    "4h": {
+     "file": "OPUSDT_4h.json",
+     "label": "4小時K",
+     "count": 2000,
+     "from": 1767254400,
+     "to": 1796040000
+    }
+   }
+  },
+  {
+   "id": "ATOMUSDT",
+   "name": "Cosmos",
+   "ticker": "ATOM/USDT",
+   "market": "crypto",
+   "exchange": "Binance",
+   "icon": "⚛️",
+   "cat": "公鏈",
+   "src": {
+    "type": "binance",
+    "symbol": "ATOMUSDT"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "ATOMUSDT_1d.json",
+     "label": "日K",
+     "count": 2000,
+     "from": 1623283200,
+     "to": 1795996800
+    },
+    "4h": {
+     "file": "ATOMUSDT_4h.json",
+     "label": "4小時K",
+     "count": 2000,
+     "from": 1767254400,
+     "to": 1796040000
+    }
+   }
+  },
+  {
+   "id": "HBARUSDT",
+   "name": "Hedera",
+   "ticker": "HBAR/USDT",
+   "market": "crypto",
+   "exchange": "Binance",
+   "icon": "ℏ",
+   "cat": "公鏈",
+   "src": {
+    "type": "binance",
+    "symbol": "HBARUSDT"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "HBARUSDT_1d.json",
+     "label": "日K",
+     "count": 2000,
+     "from": 1623283200,
+     "to": 1795996800
+    },
+    "4h": {
+     "file": "HBARUSDT_4h.json",
+     "label": "4小時K",
+     "count": 2000,
+     "from": 1767254400,
+     "to": 1796040000
+    }
+   }
+  },
+  {
+   "id": "SANDUSDT",
+   "name": "The Sandbox",
+   "ticker": "SAND/USDT",
+   "market": "crypto",
+   "exchange": "Binance",
+   "icon": "🏖️",
+   "cat": "遊戲幣",
+   "src": {
+    "type": "binance",
+    "symbol": "SANDUSDT"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "SANDUSDT_1d.json",
+     "label": "日K",
+     "count": 2000,
+     "from": 1623283200,
+     "to": 1795996800
+    },
+    "4h": {
+     "file": "SANDUSDT_4h.json",
+     "label": "4小時K",
+     "count": 2000,
+     "from": 1767254400,
+     "to": 1796040000
+    }
+   }
+  },
+  {
+   "id": "POLUSDT",
+   "name": "Polygon",
+   "ticker": "POL/USDT",
+   "market": "crypto",
+   "exchange": "Binance",
+   "icon": "🟪",
+   "cat": "Layer2",
+   "src": {
+    "type": "binance",
+    "symbol": "POLUSDT"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "POLUSDT_1d.json",
+     "label": "日K",
+     "count": 809,
+     "from": 1726185600,
+     "to": 1795996800
+    },
+    "4h": {
+     "file": "POLUSDT_4h.json",
+     "label": "4小時K",
+     "count": 2000,
+     "from": 1767254400,
+     "to": 1796040000
+    }
+   }
+  },
+  {
+   "id": "HYPEUSDT",
+   "name": "Hyperliquid",
+   "ticker": "HYPE/USDT",
+   "market": "crypto",
+   "exchange": "Binance",
+   "icon": "💚",
+   "cat": "DeFi",
+   "src": {
+    "type": "binance",
+    "symbol": "HYPEUSDT"
+   },
+   "timeframes": {
+    "4h": {
+     "file": "HYPEUSDT_4h.json",
+     "label": "4小時K",
+     "count": 404,
+     "from": 1790236800,
+     "to": 1796040000
+    }
+   }
+  },
+  {
+   "id": "LTCUSDT",
+   "name": "萊特幣",
+   "ticker": "LTC/USDT",
+   "market": "crypto",
+   "exchange": "Binance",
+   "icon": "Ł",
+   "cat": "主流幣",
+   "src": {
+    "type": "binance",
+    "symbol": "LTCUSDT"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "LTCUSDT_1d.json",
+     "label": "日K",
+     "count": 2000,
+     "from": 1623283200,
+     "to": 1795996800
+    },
+    "4h": {
+     "file": "LTCUSDT_4h.json",
+     "label": "4小時K",
+     "count": 2000,
+     "from": 1767254400,
+     "to": 1796040000
+    }
+   }
+  },
+  {
+   "id": "AVAXUSDT",
+   "name": "Avalanche",
+   "ticker": "AVAX/USDT",
+   "market": "crypto",
+   "exchange": "Binance",
+   "icon": "🏔️",
+   "cat": "公鏈",
+   "src": {
+    "type": "binance",
+    "symbol": "AVAXUSDT"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "AVAXUSDT_1d.json",
+     "label": "日K",
+     "count": 2000,
+     "from": 1623283200,
+     "to": 1795996800
+    },
+    "4h": {
+     "file": "AVAXUSDT_4h.json",
+     "label": "4小時K",
+     "count": 2000,
+     "from": 1767254400,
+     "to": 1796040000
+    }
+   }
+  },
+  {
+   "id": "UNIUSDT",
+   "name": "Uniswap",
+   "ticker": "UNI/USDT",
+   "market": "crypto",
+   "exchange": "Binance",
+   "icon": "🦄",
+   "cat": "DeFi",
+   "src": {
+    "type": "binance",
+    "symbol": "UNIUSDT"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "UNIUSDT_1d.json",
+     "label": "日K",
+     "count": 2000,
+     "from": 1623283200,
+     "to": 1795996800
+    },
+    "4h": {
+     "file": "UNIUSDT_4h.json",
+     "label": "4小時K",
+     "count": 2000,
+     "from": 1767254400,
+     "to": 1796040000
+    }
+   }
+  },
+  {
+   "id": "AAVEUSDT",
+   "name": "Aave",
+   "ticker": "AAVE/USDT",
+   "market": "crypto",
+   "exchange": "Binance",
+   "icon": "👻",
+   "cat": "DeFi",
+   "src": {
+    "type": "binance",
+    "symbol": "AAVEUSDT"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "AAVEUSDT_1d.json",
+     "label": "日K",
+     "count": 2000,
+     "from": 1623283200,
+     "to": 1795996800
+    },
+    "4h": {
+     "file": "AAVEUSDT_4h.json",
+     "label": "4小時K",
+     "count": 2000,
+     "from": 1767254400,
+     "to": 1796040000
+    }
+   }
+  },
+  {
+   "id": "BCHUSDT",
+   "name": "比特幣現金",
+   "ticker": "BCH/USDT",
+   "market": "crypto",
+   "exchange": "Binance",
+   "icon": "💵",
+   "cat": "主流幣",
+   "src": {
+    "type": "binance",
+    "symbol": "BCHUSDT"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "BCHUSDT_1d.json",
+     "label": "日K",
+     "count": 2000,
+     "from": 1623283200,
+     "to": 1795996800
+    },
+    "4h": {
+     "file": "BCHUSDT_4h.json",
+     "label": "4小時K",
+     "count": 2000,
+     "from": 1767254400,
+     "to": 1796040000
+    }
+   }
+  },
+  {
+   "id": "FILUSDT",
+   "name": "Filecoin",
+   "ticker": "FIL/USDT",
+   "market": "crypto",
+   "exchange": "Binance",
+   "icon": "📁",
+   "cat": "儲存",
+   "src": {
+    "type": "binance",
+    "symbol": "FILUSDT"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "FILUSDT_1d.json",
+     "label": "日K",
+     "count": 2000,
+     "from": 1623283200,
+     "to": 1795996800
+    },
+    "4h": {
+     "file": "FILUSDT_4h.json",
+     "label": "4小時K",
+     "count": 2000,
+     "from": 1767254400,
+     "to": 1796040000
+    }
+   }
+  },
+  {
+   "id": "XTZUSDT",
+   "name": "Tezos",
+   "ticker": "XTZ/USDT",
+   "market": "crypto",
+   "exchange": "Binance",
+   "icon": "ꜩ",
+   "cat": "公鏈",
+   "src": {
+    "type": "binance",
+    "symbol": "XTZUSDT"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "XTZUSDT_1d.json",
+     "label": "日K",
+     "count": 2000,
+     "from": 1623283200,
+     "to": 1795996800
+    },
+    "4h": {
+     "file": "XTZUSDT_4h.json",
+     "label": "4小時K",
+     "count": 2000,
+     "from": 1767254400,
+     "to": 1796040000
+    }
+   }
+  },
+  {
+   "id": "ADAUSDT",
+   "name": "艾達幣",
+   "ticker": "ADA/USDT",
+   "market": "crypto",
+   "exchange": "Binance",
+   "icon": "₳",
+   "cat": "公鏈",
+   "src": {
+    "type": "binance",
+    "symbol": "ADAUSDT"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "ADAUSDT_1d.json",
+     "label": "日K",
+     "count": 2000,
+     "from": 1623283200,
+     "to": 1795996800
+    },
+    "4h": {
+     "file": "ADAUSDT_4h.json",
+     "label": "4小時K",
+     "count": 2000,
+     "from": 1767254400,
+     "to": 1796040000
+    }
+   }
+  },
+  {
+   "id": "DOTUSDT",
+   "name": "波卡",
+   "ticker": "DOT/USDT",
+   "market": "crypto",
+   "exchange": "Binance",
+   "icon": "●",
+   "cat": "公鏈",
+   "src": {
+    "type": "binance",
+    "symbol": "DOTUSDT"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "DOTUSDT_1d.json",
+     "label": "日K",
+     "count": 2000,
+     "from": 1623283200,
+     "to": 1795996800
+    },
+    "4h": {
+     "file": "DOTUSDT_4h.json",
+     "label": "4小時K",
+     "count": 2000,
+     "from": 1767254400,
+     "to": 1796040000
+    }
+   }
+  },
+  {
+   "id": "XLMUSDT",
+   "name": "恆星幣",
+   "ticker": "XLM/USDT",
+   "market": "crypto",
+   "exchange": "Binance",
+   "icon": "✨",
+   "cat": "支付",
+   "src": {
+    "type": "binance",
+    "symbol": "XLMUSDT"
+   },
+   "timeframes": {
+    "1d": {
+     "file": "XLMUSDT_1d.json",
+     "label": "日K",
+     "count": 2000,
+     "from": 1623283200,
+     "to": 1795996800
+    },
+    "4h": {
+     "file": "XLMUSDT_4h.json",
+     "label": "4小時K",
+     "count": 2000,
+     "from": 1767254400,
      "to": 1796040000
     }
    }
@@ -2293,209 +2808,6 @@
    }
   },
   {
-   "id": "XRP-USDT",
-   "name": "瑞波幣",
-   "ticker": "XRP/USDT",
-   "market": "crypto",
-   "exchange": "OKX",
-   "icon": "✕",
-   "cat": "主流幣",
-   "src": {
-    "type": "okx",
-    "symbol": "XRP-USDT"
-   },
-   "timeframes": {
-    "1d": {
-     "file": "XRP-USDT_1d.json",
-     "label": "日K",
-     "count": 1000,
-     "from": 1709683200,
-     "to": 1795996800
-    },
-    "4h": {
-     "file": "XRP-USDT_4h.json",
-     "label": "4小時K",
-     "count": 1000,
-     "from": 1781654400,
-     "to": 1796040000
-    }
-   }
-  },
-  {
-   "id": "ETC-USDT",
-   "name": "以太經典",
-   "ticker": "ETC/USDT",
-   "market": "crypto",
-   "exchange": "OKX",
-   "icon": "🟢",
-   "cat": "公鏈",
-   "src": {
-    "type": "okx",
-    "symbol": "ETC-USDT"
-   },
-   "timeframes": {
-    "1d": {
-     "file": "ETC-USDT_1d.json",
-     "label": "日K",
-     "count": 1000,
-     "from": 1709683200,
-     "to": 1795996800
-    },
-    "4h": {
-     "file": "ETC-USDT_4h.json",
-     "label": "4小時K",
-     "count": 1000,
-     "from": 1781654400,
-     "to": 1796040000
-    }
-   }
-  },
-  {
-   "id": "OP-USDT",
-   "name": "Optimism",
-   "ticker": "OP/USDT",
-   "market": "crypto",
-   "exchange": "OKX",
-   "icon": "🔴",
-   "cat": "Layer2",
-   "src": {
-    "type": "okx",
-    "symbol": "OP-USDT"
-   },
-   "timeframes": {
-    "1d": {
-     "file": "OP-USDT_1d.json",
-     "label": "日K",
-     "count": 1000,
-     "from": 1709683200,
-     "to": 1795996800
-    },
-    "4h": {
-     "file": "OP-USDT_4h.json",
-     "label": "4小時K",
-     "count": 1000,
-     "from": 1781654400,
-     "to": 1796040000
-    }
-   }
-  },
-  {
-   "id": "ATOM-USDT",
-   "name": "Cosmos",
-   "ticker": "ATOM/USDT",
-   "market": "crypto",
-   "exchange": "OKX",
-   "icon": "⚛️",
-   "cat": "公鏈",
-   "src": {
-    "type": "okx",
-    "symbol": "ATOM-USDT"
-   },
-   "timeframes": {
-    "1d": {
-     "file": "ATOM-USDT_1d.json",
-     "label": "日K",
-     "count": 1000,
-     "from": 1709683200,
-     "to": 1795996800
-    },
-    "4h": {
-     "file": "ATOM-USDT_4h.json",
-     "label": "4小時K",
-     "count": 1000,
-     "from": 1781654400,
-     "to": 1796040000
-    }
-   }
-  },
-  {
-   "id": "HBAR-USDT",
-   "name": "Hedera",
-   "ticker": "HBAR/USDT",
-   "market": "crypto",
-   "exchange": "OKX",
-   "icon": "ℏ",
-   "cat": "公鏈",
-   "src": {
-    "type": "okx",
-    "symbol": "HBAR-USDT"
-   },
-   "timeframes": {
-    "1d": {
-     "file": "HBAR-USDT_1d.json",
-     "label": "日K",
-     "count": 1000,
-     "from": 1709683200,
-     "to": 1795996800
-    },
-    "4h": {
-     "file": "HBAR-USDT_4h.json",
-     "label": "4小時K",
-     "count": 1000,
-     "from": 1781654400,
-     "to": 1796040000
-    }
-   }
-  },
-  {
-   "id": "SAND-USDT",
-   "name": "The Sandbox",
-   "ticker": "SAND/USDT",
-   "market": "crypto",
-   "exchange": "OKX",
-   "icon": "🏖️",
-   "cat": "遊戲幣",
-   "src": {
-    "type": "okx",
-    "symbol": "SAND-USDT"
-   },
-   "timeframes": {
-    "1d": {
-     "file": "SAND-USDT_1d.json",
-     "label": "日K",
-     "count": 1000,
-     "from": 1709683200,
-     "to": 1795996800
-    },
-    "4h": {
-     "file": "SAND-USDT_4h.json",
-     "label": "4小時K",
-     "count": 1000,
-     "from": 1781654400,
-     "to": 1796040000
-    }
-   }
-  },
-  {
-   "id": "POL-USDT",
-   "name": "Polygon",
-   "ticker": "POL/USDT",
-   "market": "crypto",
-   "exchange": "OKX",
-   "icon": "🟪",
-   "cat": "Layer2",
-   "src": {
-    "type": "okx",
-    "symbol": "POL-USDT"
-   },
-   "timeframes": {
-    "1d": {
-     "file": "POL-USDT_1d.json",
-     "label": "日K",
-     "count": 818,
-     "from": 1725408000,
-     "to": 1795996800
-    },
-    "4h": {
-     "file": "POL-USDT_4h.json",
-     "label": "4小時K",
-     "count": 1000,
-     "from": 1781654400,
-     "to": 1796040000
-    }
-   }
-  },
-  {
    "id": "CRO-USDT",
    "name": "Cronos",
    "ticker": "CRO/USDT",
@@ -2520,325 +2832,6 @@
      "label": "4小時K",
      "count": 1000,
      "from": 1781654400,
-     "to": 1796040000
-    }
-   }
-  },
-  {
-   "id": "HYPE-USDT",
-   "name": "Hyperliquid",
-   "ticker": "HYPE/USDT",
-   "market": "crypto",
-   "exchange": "OKX",
-   "icon": "💚",
-   "cat": "DeFi",
-   "src": {
-    "type": "okx",
-    "symbol": "HYPE-USDT"
-   },
-   "timeframes": {
-    "1d": {
-     "file": "HYPE-USDT_1d.json",
-     "label": "日K",
-     "count": 392,
-     "from": 1762214400,
-     "to": 1795996800
-    },
-    "4h": {
-     "file": "HYPE-USDT_4h.json",
-     "label": "4小時K",
-     "count": 1000,
-     "from": 1781654400,
-     "to": 1796040000
-    }
-   }
-  },
-  {
-   "id": "LTC-USD",
-   "name": "萊特幣",
-   "ticker": "LTC/USD",
-   "market": "crypto",
-   "exchange": "Coinbase",
-   "icon": "Ł",
-   "cat": "主流幣",
-   "src": {
-    "type": "coinbase",
-    "symbol": "LTC-USD"
-   },
-   "timeframes": {
-    "1d": {
-     "file": "LTC-USD_1d.json",
-     "label": "日K",
-     "count": 1200,
-     "from": 1692403200,
-     "to": 1795996800
-    },
-    "4h": {
-     "file": "LTC-USD_4h.json",
-     "label": "6小時K",
-     "count": 1200,
-     "from": 1770141600,
-     "to": 1796040000
-    }
-   }
-  },
-  {
-   "id": "AVAX-USD",
-   "name": "Avalanche",
-   "ticker": "AVAX/USD",
-   "market": "crypto",
-   "exchange": "Coinbase",
-   "icon": "🏔️",
-   "cat": "公鏈",
-   "src": {
-    "type": "coinbase",
-    "symbol": "AVAX-USD"
-   },
-   "timeframes": {
-    "1d": {
-     "file": "AVAX-USD_1d.json",
-     "label": "日K",
-     "count": 1200,
-     "from": 1692403200,
-     "to": 1795996800
-    },
-    "4h": {
-     "file": "AVAX-USD_4h.json",
-     "label": "6小時K",
-     "count": 1200,
-     "from": 1770141600,
-     "to": 1796040000
-    }
-   }
-  },
-  {
-   "id": "UNI-USD",
-   "name": "Uniswap",
-   "ticker": "UNI/USD",
-   "market": "crypto",
-   "exchange": "Coinbase",
-   "icon": "🦄",
-   "cat": "DeFi",
-   "src": {
-    "type": "coinbase",
-    "symbol": "UNI-USD"
-   },
-   "timeframes": {
-    "1d": {
-     "file": "UNI-USD_1d.json",
-     "label": "日K",
-     "count": 1200,
-     "from": 1692403200,
-     "to": 1795996800
-    },
-    "4h": {
-     "file": "UNI-USD_4h.json",
-     "label": "6小時K",
-     "count": 1200,
-     "from": 1770141600,
-     "to": 1796040000
-    }
-   }
-  },
-  {
-   "id": "AAVE-USD",
-   "name": "Aave",
-   "ticker": "AAVE/USD",
-   "market": "crypto",
-   "exchange": "Coinbase",
-   "icon": "👻",
-   "cat": "DeFi",
-   "src": {
-    "type": "coinbase",
-    "symbol": "AAVE-USD"
-   },
-   "timeframes": {
-    "1d": {
-     "file": "AAVE-USD_1d.json",
-     "label": "日K",
-     "count": 1200,
-     "from": 1692403200,
-     "to": 1795996800
-    },
-    "4h": {
-     "file": "AAVE-USD_4h.json",
-     "label": "6小時K",
-     "count": 1200,
-     "from": 1770141600,
-     "to": 1796040000
-    }
-   }
-  },
-  {
-   "id": "BCH-USD",
-   "name": "比特幣現金",
-   "ticker": "BCH/USD",
-   "market": "crypto",
-   "exchange": "Coinbase",
-   "icon": "💵",
-   "cat": "主流幣",
-   "src": {
-    "type": "coinbase",
-    "symbol": "BCH-USD"
-   },
-   "timeframes": {
-    "1d": {
-     "file": "BCH-USD_1d.json",
-     "label": "日K",
-     "count": 1200,
-     "from": 1692403200,
-     "to": 1795996800
-    },
-    "4h": {
-     "file": "BCH-USD_4h.json",
-     "label": "6小時K",
-     "count": 1200,
-     "from": 1770141600,
-     "to": 1796040000
-    }
-   }
-  },
-  {
-   "id": "FIL-USD",
-   "name": "Filecoin",
-   "ticker": "FIL/USD",
-   "market": "crypto",
-   "exchange": "Coinbase",
-   "icon": "📁",
-   "cat": "儲存",
-   "src": {
-    "type": "coinbase",
-    "symbol": "FIL-USD"
-   },
-   "timeframes": {
-    "1d": {
-     "file": "FIL-USD_1d.json",
-     "label": "日K",
-     "count": 1200,
-     "from": 1692403200,
-     "to": 1795996800
-    },
-    "4h": {
-     "file": "FIL-USD_4h.json",
-     "label": "6小時K",
-     "count": 1200,
-     "from": 1770141600,
-     "to": 1796040000
-    }
-   }
-  },
-  {
-   "id": "XTZ-USD",
-   "name": "Tezos",
-   "ticker": "XTZ/USD",
-   "market": "crypto",
-   "exchange": "Coinbase",
-   "icon": "ꜩ",
-   "cat": "公鏈",
-   "src": {
-    "type": "coinbase",
-    "symbol": "XTZ-USD"
-   },
-   "timeframes": {
-    "1d": {
-     "file": "XTZ-USD_1d.json",
-     "label": "日K",
-     "count": 1200,
-     "from": 1692403200,
-     "to": 1795996800
-    },
-    "4h": {
-     "file": "XTZ-USD_4h.json",
-     "label": "6小時K",
-     "count": 1200,
-     "from": 1770141600,
-     "to": 1796040000
-    }
-   }
-  },
-  {
-   "id": "ADAUSD",
-   "name": "艾達幣",
-   "ticker": "ADA/USD",
-   "market": "crypto",
-   "exchange": "Kraken",
-   "icon": "₳",
-   "cat": "公鏈",
-   "src": {
-    "type": "kraken",
-    "symbol": "ADAUSD"
-   },
-   "timeframes": {
-    "1d": {
-     "file": "ADAUSD_1d.json",
-     "label": "日K",
-     "count": 721,
-     "from": 1733788800,
-     "to": 1795996800
-    },
-    "4h": {
-     "file": "ADAUSD_4h.json",
-     "label": "4小時K",
-     "count": 721,
-     "from": 1785672000,
-     "to": 1796040000
-    }
-   }
-  },
-  {
-   "id": "DOTUSD",
-   "name": "波卡",
-   "ticker": "DOT/USD",
-   "market": "crypto",
-   "exchange": "Kraken",
-   "icon": "●",
-   "cat": "公鏈",
-   "src": {
-    "type": "kraken",
-    "symbol": "DOTUSD"
-   },
-   "timeframes": {
-    "1d": {
-     "file": "DOTUSD_1d.json",
-     "label": "日K",
-     "count": 721,
-     "from": 1733788800,
-     "to": 1795996800
-    },
-    "4h": {
-     "file": "DOTUSD_4h.json",
-     "label": "4小時K",
-     "count": 721,
-     "from": 1785672000,
-     "to": 1796040000
-    }
-   }
-  },
-  {
-   "id": "XLMUSD",
-   "name": "恆星幣",
-   "ticker": "XLM/USD",
-   "market": "crypto",
-   "exchange": "Kraken",
-   "icon": "✨",
-   "cat": "支付",
-   "src": {
-    "type": "kraken",
-    "symbol": "XLMUSD"
-   },
-   "timeframes": {
-    "1d": {
-     "file": "XLMUSD_1d.json",
-     "label": "日K",
-     "count": 721,
-     "from": 1733788800,
-     "to": 1795996800
-    },
-    "4h": {
-     "file": "XLMUSD_4h.json",
-     "label": "4小時K",
-     "count": 721,
-     "from": 1785672000,
      "to": 1796040000
     }
    }
@@ -2946,8 +2939,8 @@
     "1d": {
      "file": "AAPL_1d.json",
      "label": "日K",
-     "count": 1255,
-     "from": 1638282600,
+     "count": 2513,
+     "from": 1480516200,
      "to": 1796049000
     }
    }
@@ -2968,8 +2961,8 @@
     "1d": {
      "file": "MSFT_1d.json",
      "label": "日K",
-     "count": 1255,
-     "from": 1638282600,
+     "count": 2513,
+     "from": 1480516200,
      "to": 1796049000
     }
    }
@@ -2990,8 +2983,8 @@
     "1d": {
      "file": "NVDA_1d.json",
      "label": "日K",
-     "count": 1255,
-     "from": 1638282600,
+     "count": 2513,
+     "from": 1480516200,
      "to": 1796049000
     }
    }
@@ -3012,8 +3005,8 @@
     "1d": {
      "file": "GOOGL_1d.json",
      "label": "日K",
-     "count": 1255,
-     "from": 1638282600,
+     "count": 2513,
+     "from": 1480516200,
      "to": 1796049000
     }
    }
@@ -3034,8 +3027,8 @@
     "1d": {
      "file": "AMZN_1d.json",
      "label": "日K",
-     "count": 1255,
-     "from": 1638282600,
+     "count": 2513,
+     "from": 1480516200,
      "to": 1796049000
     }
    }
@@ -3056,8 +3049,8 @@
     "1d": {
      "file": "META_1d.json",
      "label": "日K",
-     "count": 1255,
-     "from": 1638282600,
+     "count": 2513,
+     "from": 1480516200,
      "to": 1796049000
     }
    }
@@ -3078,8 +3071,8 @@
     "1d": {
      "file": "TSLA_1d.json",
      "label": "日K",
-     "count": 1255,
-     "from": 1638282600,
+     "count": 2513,
+     "from": 1480516200,
      "to": 1796049000
     }
    }
@@ -3100,8 +3093,8 @@
     "1d": {
      "file": "AVGO_1d.json",
      "label": "日K",
-     "count": 1255,
-     "from": 1638282600,
+     "count": 2513,
+     "from": 1480516200,
      "to": 1796049000
     }
    }
@@ -3122,8 +3115,8 @@
     "1d": {
      "file": "AMD_1d.json",
      "label": "日K",
-     "count": 1255,
-     "from": 1638282600,
+     "count": 2513,
+     "from": 1480516200,
      "to": 1796049000
     }
    }
@@ -3144,8 +3137,8 @@
     "1d": {
      "file": "TSM_1d.json",
      "label": "日K",
-     "count": 1255,
-     "from": 1638282600,
+     "count": 2513,
+     "from": 1480516200,
      "to": 1796049000
     }
    }
@@ -3166,8 +3159,8 @@
     "1d": {
      "file": "ASML_1d.json",
      "label": "日K",
-     "count": 1255,
-     "from": 1638282600,
+     "count": 2513,
+     "from": 1480516200,
      "to": 1796049000
     }
    }
@@ -3188,8 +3181,8 @@
     "1d": {
      "file": "INTC_1d.json",
      "label": "日K",
-     "count": 1255,
-     "from": 1638282600,
+     "count": 2513,
+     "from": 1480516200,
      "to": 1796049000
     }
    }
@@ -3210,8 +3203,8 @@
     "1d": {
      "file": "QCOM_1d.json",
      "label": "日K",
-     "count": 1255,
-     "from": 1638282600,
+     "count": 2513,
+     "from": 1480516200,
      "to": 1796049000
     }
    }
@@ -3232,8 +3225,8 @@
     "1d": {
      "file": "MU_1d.json",
      "label": "日K",
-     "count": 1255,
-     "from": 1638282600,
+     "count": 2513,
+     "from": 1480516200,
      "to": 1796049000
     }
    }
@@ -3276,8 +3269,8 @@
     "1d": {
      "file": "SMCI_1d.json",
      "label": "日K",
-     "count": 1255,
-     "from": 1638282600,
+     "count": 2513,
+     "from": 1480516200,
      "to": 1796049000
     }
    }
@@ -3298,8 +3291,8 @@
     "1d": {
      "file": "NFLX_1d.json",
      "label": "日K",
-     "count": 1255,
-     "from": 1638282600,
+     "count": 2513,
+     "from": 1480516200,
      "to": 1796049000
     }
    }
@@ -3320,8 +3313,8 @@
     "1d": {
      "file": "ORCL_1d.json",
      "label": "日K",
-     "count": 1255,
-     "from": 1638282600,
+     "count": 2513,
+     "from": 1480516200,
      "to": 1796049000
     }
    }
@@ -3342,8 +3335,8 @@
     "1d": {
      "file": "CRM_1d.json",
      "label": "日K",
-     "count": 1255,
-     "from": 1638282600,
+     "count": 2513,
+     "from": 1480516200,
      "to": 1796049000
     }
    }
@@ -3364,8 +3357,8 @@
     "1d": {
      "file": "ADBE_1d.json",
      "label": "日K",
-     "count": 1255,
-     "from": 1638282600,
+     "count": 2513,
+     "from": 1480516200,
      "to": 1796049000
     }
    }
@@ -3386,8 +3379,8 @@
     "1d": {
      "file": "PLTR_1d.json",
      "label": "日K",
-     "count": 1255,
-     "from": 1638282600,
+     "count": 1549,
+     "from": 1601472600,
      "to": 1796049000
     }
    }
@@ -3408,8 +3401,8 @@
     "1d": {
      "file": "UBER_1d.json",
      "label": "日K",
-     "count": 1255,
-     "from": 1638282600,
+     "count": 1900,
+     "from": 1557495000,
      "to": 1796049000
     }
    }
@@ -3430,8 +3423,8 @@
     "1d": {
      "file": "SHOP_1d.json",
      "label": "日K",
-     "count": 1255,
-     "from": 1638282600,
+     "count": 2513,
+     "from": 1480516200,
      "to": 1796049000
     }
    }
@@ -3452,8 +3445,8 @@
     "1d": {
      "file": "COIN_1d.json",
      "label": "日K",
-     "count": 1255,
-     "from": 1638282600,
+     "count": 1415,
+     "from": 1618407000,
      "to": 1796049000
     }
    }
@@ -3474,8 +3467,8 @@
     "1d": {
      "file": "MSTR_1d.json",
      "label": "日K",
-     "count": 1255,
-     "from": 1638282600,
+     "count": 2513,
+     "from": 1480516200,
      "to": 1796049000
     }
    }
@@ -3496,8 +3489,8 @@
     "1d": {
      "file": "JPM_1d.json",
      "label": "日K",
-     "count": 1255,
-     "from": 1638282600,
+     "count": 2513,
+     "from": 1480516200,
      "to": 1796049000
     }
    }
@@ -3518,8 +3511,8 @@
     "1d": {
      "file": "BAC_1d.json",
      "label": "日K",
-     "count": 1255,
-     "from": 1638282600,
+     "count": 2513,
+     "from": 1480516200,
      "to": 1796049000
     }
    }
@@ -3540,8 +3533,8 @@
     "1d": {
      "file": "GS_1d.json",
      "label": "日K",
-     "count": 1255,
-     "from": 1638282600,
+     "count": 2513,
+     "from": 1480516200,
      "to": 1796049000
     }
    }
@@ -3562,8 +3555,8 @@
     "1d": {
      "file": "V_1d.json",
      "label": "日K",
-     "count": 1255,
-     "from": 1638282600,
+     "count": 2513,
+     "from": 1480516200,
      "to": 1796049000
     }
    }
@@ -3584,8 +3577,8 @@
     "1d": {
      "file": "MA_1d.json",
      "label": "日K",
-     "count": 1255,
-     "from": 1638282600,
+     "count": 2513,
+     "from": 1480516200,
      "to": 1796049000
     }
    }
@@ -3606,8 +3599,8 @@
     "1d": {
      "file": "BRK-B_1d.json",
      "label": "日K",
-     "count": 1255,
-     "from": 1638282600,
+     "count": 2513,
+     "from": 1480516200,
      "to": 1796049000
     }
    }
@@ -3628,8 +3621,8 @@
     "1d": {
      "file": "KO_1d.json",
      "label": "日K",
-     "count": 1255,
-     "from": 1638282600,
+     "count": 2513,
+     "from": 1480516200,
      "to": 1796049000
     }
    }
@@ -3650,8 +3643,8 @@
     "1d": {
      "file": "PEP_1d.json",
      "label": "日K",
-     "count": 1255,
-     "from": 1638282600,
+     "count": 2513,
+     "from": 1480516200,
      "to": 1796049000
     }
    }
@@ -3672,8 +3665,8 @@
     "1d": {
      "file": "MCD_1d.json",
      "label": "日K",
-     "count": 1255,
-     "from": 1638282600,
+     "count": 2513,
+     "from": 1480516200,
      "to": 1796049000
     }
    }
@@ -3694,8 +3687,8 @@
     "1d": {
      "file": "SBUX_1d.json",
      "label": "日K",
-     "count": 1255,
-     "from": 1638282600,
+     "count": 2513,
+     "from": 1480516200,
      "to": 1796049000
     }
    }
@@ -3716,8 +3709,8 @@
     "1d": {
      "file": "NKE_1d.json",
      "label": "日K",
-     "count": 1255,
-     "from": 1638282600,
+     "count": 2513,
+     "from": 1480516200,
      "to": 1796049000
     }
    }
@@ -3738,8 +3731,8 @@
     "1d": {
      "file": "DIS_1d.json",
      "label": "日K",
-     "count": 1255,
-     "from": 1638282600,
+     "count": 2513,
+     "from": 1480516200,
      "to": 1796049000
     }
    }
@@ -3760,8 +3753,8 @@
     "1d": {
      "file": "WMT_1d.json",
      "label": "日K",
-     "count": 1255,
-     "from": 1638282600,
+     "count": 2513,
+     "from": 1480516200,
      "to": 1796049000
     }
    }
@@ -3782,8 +3775,8 @@
     "1d": {
      "file": "COST_1d.json",
      "label": "日K",
-     "count": 1255,
-     "from": 1638282600,
+     "count": 2513,
+     "from": 1480516200,
      "to": 1796049000
     }
    }
@@ -3804,8 +3797,8 @@
     "1d": {
      "file": "LLY_1d.json",
      "label": "日K",
-     "count": 1255,
-     "from": 1638282600,
+     "count": 2513,
+     "from": 1480516200,
      "to": 1796049000
     }
    }
@@ -3826,8 +3819,8 @@
     "1d": {
      "file": "JNJ_1d.json",
      "label": "日K",
-     "count": 1255,
-     "from": 1638282600,
+     "count": 2513,
+     "from": 1480516200,
      "to": 1796049000
     }
    }
@@ -3848,8 +3841,8 @@
     "1d": {
      "file": "PFE_1d.json",
      "label": "日K",
-     "count": 1255,
-     "from": 1638282600,
+     "count": 2513,
+     "from": 1480516200,
      "to": 1796049000
     }
    }
@@ -3870,8 +3863,8 @@
     "1d": {
      "file": "XOM_1d.json",
      "label": "日K",
-     "count": 1255,
-     "from": 1638282600,
+     "count": 2513,
+     "from": 1480516200,
      "to": 1796049000
     }
    }
@@ -3892,8 +3885,8 @@
     "1d": {
      "file": "CVX_1d.json",
      "label": "日K",
-     "count": 1255,
-     "from": 1638282600,
+     "count": 2513,
+     "from": 1480516200,
      "to": 1796049000
     }
    }
@@ -3914,8 +3907,8 @@
     "1d": {
      "file": "BA_1d.json",
      "label": "日K",
-     "count": 1255,
-     "from": 1638282600,
+     "count": 2513,
+     "from": 1480516200,
      "to": 1796049000
     }
    }
@@ -3936,8 +3929,8 @@
     "1d": {
      "file": "SPY_1d.json",
      "label": "日K",
-     "count": 1255,
-     "from": 1638282600,
+     "count": 2513,
+     "from": 1480516200,
      "to": 1796049000
     }
    }
@@ -3958,8 +3951,8 @@
     "1d": {
      "file": "QQQ_1d.json",
      "label": "日K",
-     "count": 1255,
-     "from": 1638282600,
+     "count": 2513,
+     "from": 1480516200,
      "to": 1796049000
     }
    }
@@ -3980,8 +3973,8 @@
     "1d": {
      "file": "DIA_1d.json",
      "label": "日K",
-     "count": 1255,
-     "from": 1638282600,
+     "count": 2513,
+     "from": 1480516200,
      "to": 1796049000
     }
    }
@@ -4002,8 +3995,8 @@
     "1d": {
      "file": "IWM_1d.json",
      "label": "日K",
-     "count": 1255,
-     "from": 1638282600,
+     "count": 2513,
+     "from": 1480516200,
      "to": 1796049000
     }
    }
@@ -4024,8 +4017,8 @@
     "1d": {
      "file": "SOXX_1d.json",
      "label": "日K",
-     "count": 1255,
-     "from": 1638282600,
+     "count": 2513,
+     "from": 1480516200,
      "to": 1796049000
     }
    }
@@ -4046,8 +4039,8 @@
     "1d": {
      "file": "TQQQ_1d.json",
      "label": "日K",
-     "count": 1255,
-     "from": 1638282600,
+     "count": 2513,
+     "from": 1480516200,
      "to": 1796049000
     }
    }
@@ -4068,8 +4061,8 @@
     "1d": {
      "file": "ARKK_1d.json",
      "label": "日K",
-     "count": 1255,
-     "from": 1638282600,
+     "count": 2513,
+     "from": 1480516200,
      "to": 1796049000
     }
    }
@@ -4090,8 +4083,8 @@
     "1d": {
      "file": "GLD_1d.json",
      "label": "日K",
-     "count": 1255,
-     "from": 1638282600,
+     "count": 2513,
+     "from": 1480516200,
      "to": 1796049000
     }
    }
@@ -4112,8 +4105,8 @@
     "1d": {
      "file": "TLT_1d.json",
      "label": "日K",
-     "count": 1255,
-     "from": 1638282600,
+     "count": 2513,
+     "from": 1480516200,
      "to": 1796049000
     }
    }
@@ -4134,8 +4127,8 @@
     "1d": {
      "file": "_TWII_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -4156,8 +4149,8 @@
     "1d": {
      "file": "2330.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -4178,8 +4171,8 @@
     "1d": {
      "file": "2454.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -4200,8 +4193,8 @@
     "1d": {
      "file": "2303.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -4222,8 +4215,8 @@
     "1d": {
      "file": "3711.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -4244,8 +4237,8 @@
     "1d": {
      "file": "2379.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -4266,8 +4259,8 @@
     "1d": {
      "file": "3034.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -4288,8 +4281,8 @@
     "1d": {
      "file": "2408.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -4310,8 +4303,8 @@
     "1d": {
      "file": "3661.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -4332,8 +4325,8 @@
     "1d": {
      "file": "3443.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -4354,8 +4347,8 @@
     "1d": {
      "file": "5347.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -4376,8 +4369,8 @@
     "1d": {
      "file": "6488.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -4398,8 +4391,8 @@
     "1d": {
      "file": "2344.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -4420,8 +4413,8 @@
     "1d": {
      "file": "2337.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -4442,8 +4435,8 @@
     "1d": {
      "file": "6770.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 1449,
+     "from": 1607475600,
      "to": 1796000400
     }
    }
@@ -4464,8 +4457,8 @@
     "1d": {
      "file": "3529.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -4486,8 +4479,8 @@
     "1d": {
      "file": "5274.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -4508,8 +4501,8 @@
     "1d": {
      "file": "8299.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -4530,8 +4523,8 @@
     "1d": {
      "file": "2449.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -4552,8 +4545,8 @@
     "1d": {
      "file": "6239.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -4574,8 +4567,8 @@
     "1d": {
      "file": "3105.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -4596,8 +4589,8 @@
     "1d": {
      "file": "6415.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -4618,8 +4611,8 @@
     "1d": {
      "file": "4966.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -4640,8 +4633,8 @@
     "1d": {
      "file": "3035.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -4662,8 +4655,8 @@
     "1d": {
      "file": "6147.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -4684,8 +4677,8 @@
     "1d": {
      "file": "3374.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -4706,8 +4699,8 @@
     "1d": {
      "file": "6515.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 1708,
+     "from": 1574125200,
      "to": 1796000400
     }
    }
@@ -4728,8 +4721,8 @@
     "1d": {
      "file": "3131.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -4750,8 +4743,8 @@
     "1d": {
      "file": "3583.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -4772,8 +4765,8 @@
     "1d": {
      "file": "6223.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -4794,8 +4787,8 @@
     "1d": {
      "file": "5483.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -4816,8 +4809,8 @@
     "1d": {
      "file": "2441.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -4838,8 +4831,8 @@
     "1d": {
      "file": "3016.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -4860,8 +4853,8 @@
     "1d": {
      "file": "2317.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -4882,8 +4875,8 @@
     "1d": {
      "file": "2382.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -4904,8 +4897,8 @@
     "1d": {
      "file": "3231.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -4926,8 +4919,8 @@
     "1d": {
      "file": "6669.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2198,
+     "from": 1510534800,
      "to": 1796000400
     }
    }
@@ -4948,8 +4941,8 @@
     "1d": {
      "file": "2308.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -4970,8 +4963,8 @@
     "1d": {
      "file": "2357.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -4992,8 +4985,8 @@
     "1d": {
      "file": "2353.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -5014,8 +5007,8 @@
     "1d": {
      "file": "2376.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -5036,8 +5029,8 @@
     "1d": {
      "file": "2377.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -5058,8 +5051,8 @@
     "1d": {
      "file": "2356.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -5080,8 +5073,8 @@
     "1d": {
      "file": "2324.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -5102,8 +5095,8 @@
     "1d": {
      "file": "4938.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -5124,8 +5117,8 @@
     "1d": {
      "file": "2345.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -5146,8 +5139,8 @@
     "1d": {
      "file": "3017.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -5168,8 +5161,8 @@
     "1d": {
      "file": "3324.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -5190,8 +5183,8 @@
     "1d": {
      "file": "3653.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -5212,8 +5205,8 @@
     "1d": {
      "file": "2059.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -5234,8 +5227,8 @@
     "1d": {
      "file": "8210.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -5256,8 +5249,8 @@
     "1d": {
      "file": "3665.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -5278,8 +5271,8 @@
     "1d": {
      "file": "3533.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -5300,8 +5293,8 @@
     "1d": {
      "file": "2383.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -5322,8 +5315,8 @@
     "1d": {
      "file": "2368.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -5344,8 +5337,8 @@
     "1d": {
      "file": "3037.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -5366,8 +5359,8 @@
     "1d": {
      "file": "8046.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -5388,8 +5381,8 @@
     "1d": {
      "file": "3189.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -5410,8 +5403,8 @@
     "1d": {
      "file": "6274.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -5432,8 +5425,8 @@
     "1d": {
      "file": "3008.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -5454,8 +5447,8 @@
     "1d": {
      "file": "3406.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -5476,8 +5469,8 @@
     "1d": {
      "file": "2327.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -5498,8 +5491,8 @@
     "1d": {
      "file": "2492.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -5520,8 +5513,8 @@
     "1d": {
      "file": "2395.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -5542,8 +5535,8 @@
     "1d": {
      "file": "2301.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -5564,8 +5557,8 @@
     "1d": {
      "file": "2385.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -5586,8 +5579,8 @@
     "1d": {
      "file": "2360.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -5608,8 +5601,8 @@
     "1d": {
      "file": "2474.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -5630,8 +5623,8 @@
     "1d": {
      "file": "3481.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -5652,8 +5645,8 @@
     "1d": {
      "file": "2409.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -5674,8 +5667,8 @@
     "1d": {
      "file": "6176.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -5696,8 +5689,8 @@
     "1d": {
      "file": "8069.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -5718,8 +5711,8 @@
     "1d": {
      "file": "2498.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -5740,8 +5733,8 @@
     "1d": {
      "file": "3045.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -5762,8 +5755,8 @@
     "1d": {
      "file": "4904.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -5784,8 +5777,8 @@
     "1d": {
      "file": "2412.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -5806,8 +5799,8 @@
     "1d": {
      "file": "1519.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -5828,8 +5821,8 @@
     "1d": {
      "file": "1513.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -5850,8 +5843,8 @@
     "1d": {
      "file": "1503.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -5872,8 +5865,8 @@
     "1d": {
      "file": "1504.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -5894,8 +5887,8 @@
     "1d": {
      "file": "1605.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -5916,8 +5909,8 @@
     "1d": {
      "file": "1514.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -5938,8 +5931,8 @@
     "1d": {
      "file": "3708.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -5960,8 +5953,8 @@
     "1d": {
      "file": "2881.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -5982,8 +5975,8 @@
     "1d": {
      "file": "2882.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -6004,8 +5997,8 @@
     "1d": {
      "file": "2891.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -6026,8 +6019,8 @@
     "1d": {
      "file": "2886.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -6048,8 +6041,8 @@
     "1d": {
      "file": "2884.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -6070,8 +6063,8 @@
     "1d": {
      "file": "2892.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -6092,8 +6085,8 @@
     "1d": {
      "file": "5880.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -6114,8 +6107,8 @@
     "1d": {
      "file": "2885.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -6136,8 +6129,8 @@
     "1d": {
      "file": "2880.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -6158,8 +6151,8 @@
     "1d": {
      "file": "2883.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -6180,8 +6173,8 @@
     "1d": {
      "file": "2887.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -6202,8 +6195,8 @@
     "1d": {
      "file": "2890.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -6224,8 +6217,8 @@
     "1d": {
      "file": "5876.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -6246,8 +6239,8 @@
     "1d": {
      "file": "2801.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -6268,8 +6261,8 @@
     "1d": {
      "file": "2834.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -6290,8 +6283,8 @@
     "1d": {
      "file": "6005.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -6312,8 +6305,8 @@
     "1d": {
      "file": "2603.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -6334,8 +6327,8 @@
     "1d": {
      "file": "2609.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -6356,8 +6349,8 @@
     "1d": {
      "file": "2615.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -6378,8 +6371,8 @@
     "1d": {
      "file": "2618.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -6400,8 +6393,8 @@
     "1d": {
      "file": "2610.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -6422,8 +6415,8 @@
     "1d": {
      "file": "2606.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -6444,8 +6437,8 @@
     "1d": {
      "file": "2637.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -6466,8 +6459,8 @@
     "1d": {
      "file": "2605.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -6488,8 +6481,8 @@
     "1d": {
      "file": "2634.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -6554,8 +6547,8 @@
     "1d": {
      "file": "1301.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -6576,8 +6569,8 @@
     "1d": {
      "file": "1303.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -6598,8 +6591,8 @@
     "1d": {
      "file": "1326.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -6620,8 +6613,8 @@
     "1d": {
      "file": "6505.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -6642,8 +6635,8 @@
     "1d": {
      "file": "2002.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -6664,8 +6657,8 @@
     "1d": {
      "file": "2014.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -6686,8 +6679,8 @@
     "1d": {
      "file": "1101.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -6708,8 +6701,8 @@
     "1d": {
      "file": "1102.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -6730,8 +6723,8 @@
     "1d": {
      "file": "1216.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -6752,8 +6745,8 @@
     "1d": {
      "file": "2912.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -6774,8 +6767,8 @@
     "1d": {
      "file": "2207.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -6796,8 +6789,8 @@
     "1d": {
      "file": "2201.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -6818,8 +6811,8 @@
     "1d": {
      "file": "2105.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -6840,8 +6833,8 @@
     "1d": {
      "file": "9910.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -6862,8 +6855,8 @@
     "1d": {
      "file": "9904.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -6884,8 +6877,8 @@
     "1d": {
      "file": "9921.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -6906,8 +6899,8 @@
     "1d": {
      "file": "9914.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -6928,8 +6921,8 @@
     "1d": {
      "file": "1402.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -6950,8 +6943,8 @@
     "1d": {
      "file": "1476.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -6972,8 +6965,8 @@
     "1d": {
      "file": "1477.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -6994,8 +6987,8 @@
     "1d": {
      "file": "1590.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -7016,8 +7009,8 @@
     "1d": {
      "file": "2049.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -7038,8 +7031,8 @@
     "1d": {
      "file": "2915.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -7060,8 +7053,8 @@
     "1d": {
      "file": "2542.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -7082,8 +7075,8 @@
     "1d": {
      "file": "5522.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -7104,8 +7097,8 @@
     "1d": {
      "file": "8454.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -7126,8 +7119,8 @@
     "1d": {
      "file": "6446.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -7148,8 +7141,8 @@
     "1d": {
      "file": "1795.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -7170,8 +7163,8 @@
     "1d": {
      "file": "6472.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -7192,8 +7185,8 @@
     "1d": {
      "file": "4743.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -7214,8 +7207,8 @@
     "1d": {
      "file": "1707.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -7236,8 +7229,8 @@
     "1d": {
      "file": "4105.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -7258,8 +7251,8 @@
     "1d": {
      "file": "4174.TW_1d.json",
      "label": "日K",
-     "count": 1211,
-     "from": 1638234000,
+     "count": 2428,
+     "from": 1480467600,
      "to": 1795741200
     }
    }
@@ -7280,8 +7273,8 @@
     "1d": {
      "file": "6547.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -7302,8 +7295,8 @@
     "1d": {
      "file": "3293.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -7324,8 +7317,8 @@
     "1d": {
      "file": "5478.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -7346,8 +7339,8 @@
     "1d": {
      "file": "6180.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -7368,8 +7361,8 @@
     "1d": {
      "file": "3546.TW_1d.json",
      "label": "日K",
-     "count": 1212,
-     "from": 1638234000,
+     "count": 2429,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -7390,8 +7383,8 @@
     "1d": {
      "file": "0050.TW_1d.json",
      "label": "日K",
-     "count": 1213,
-     "from": 1638234000,
+     "count": 2430,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -7412,8 +7405,8 @@
     "1d": {
      "file": "006208.TW_1d.json",
      "label": "日K",
-     "count": 1213,
-     "from": 1638234000,
+     "count": 2432,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -7434,8 +7427,8 @@
     "1d": {
      "file": "0052.TW_1d.json",
      "label": "日K",
-     "count": 1213,
-     "from": 1638234000,
+     "count": 2432,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -7456,8 +7449,8 @@
     "1d": {
      "file": "0056.TW_1d.json",
      "label": "日K",
-     "count": 1213,
-     "from": 1638234000,
+     "count": 2432,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -7478,8 +7471,8 @@
     "1d": {
      "file": "00878.TW_1d.json",
      "label": "日K",
-     "count": 1213,
-     "from": 1638234000,
+     "count": 1555,
+     "from": 1594342800,
      "to": 1796000400
     }
    }
@@ -7566,8 +7559,8 @@
     "1d": {
      "file": "00713.TW_1d.json",
      "label": "日K",
-     "count": 1213,
-     "from": 1638234000,
+     "count": 2235,
+     "from": 1505782800,
      "to": 1796000400
     }
    }
@@ -7588,8 +7581,8 @@
     "1d": {
      "file": "00692.TW_1d.json",
      "label": "日K",
-     "count": 1213,
-     "from": 1638234000,
+     "count": 2332,
+     "from": 1493859600,
      "to": 1796000400
     }
    }
@@ -7610,8 +7603,8 @@
     "1d": {
      "file": "00881.TW_1d.json",
      "label": "日K",
-     "count": 1213,
-     "from": 1638234000,
+     "count": 1456,
+     "from": 1606784400,
      "to": 1796000400
     }
    }
@@ -7632,8 +7625,8 @@
     "1d": {
      "file": "00891.TW_1d.json",
      "label": "日K",
-     "count": 1213,
-     "from": 1638234000,
+     "count": 1347,
+     "from": 1621472400,
      "to": 1796000400
     }
    }
@@ -7654,8 +7647,8 @@
     "1d": {
      "file": "00892.TW_1d.json",
      "label": "日K",
-     "count": 1213,
-     "from": 1638234000,
+     "count": 1338,
+     "from": 1622595600,
      "to": 1796000400
     }
    }
@@ -7676,8 +7669,8 @@
     "1d": {
      "file": "00631L.TW_1d.json",
      "label": "日K",
-     "count": 1213,
-     "from": 1638234000,
+     "count": 2432,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -7698,8 +7691,8 @@
     "1d": {
      "file": "00632R.TW_1d.json",
      "label": "日K",
-     "count": 1213,
-     "from": 1638234000,
+     "count": 2432,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -7720,8 +7713,8 @@
     "1d": {
      "file": "00675L.TW_1d.json",
      "label": "日K",
-     "count": 1213,
-     "from": 1638234000,
+     "count": 2432,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -7742,8 +7735,8 @@
     "1d": {
      "file": "00757.TW_1d.json",
      "label": "日K",
-     "count": 1213,
-     "from": 1638234000,
+     "count": 1942,
+     "from": 1543280400,
      "to": 1796000400
     }
    }
@@ -7764,8 +7757,8 @@
     "1d": {
      "file": "00646.TW_1d.json",
      "label": "日K",
-     "count": 1213,
-     "from": 1638234000,
+     "count": 2430,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -7786,8 +7779,8 @@
     "1d": {
      "file": "00662.TW_1d.json",
      "label": "日K",
-     "count": 1213,
-     "from": 1638234000,
+     "count": 2430,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -7808,8 +7801,8 @@
     "1d": {
      "file": "00679B.TW_1d.json",
      "label": "日K",
-     "count": 1213,
-     "from": 1638234000,
+     "count": 2400,
+     "from": 1484096400,
      "to": 1796000400
     }
    }
@@ -7830,8 +7823,8 @@
     "1d": {
      "file": "00635U.TW_1d.json",
      "label": "日K",
-     "count": 1213,
-     "from": 1638234000,
+     "count": 2430,
+     "from": 1480467600,
      "to": 1796000400
     }
    }
@@ -7852,8 +7845,8 @@
     "1d": {
      "file": "00642U.TW_1d.json",
      "label": "日K",
-     "count": 1213,
-     "from": 1638234000,
+     "count": 2430,
+     "from": 1480467600,
      "to": 1796000400
     }
    }

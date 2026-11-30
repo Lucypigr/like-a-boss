@@ -10,9 +10,8 @@ export async function loadManifest() {
   return manifestCache;
 }
 
-const toCandle = (r) => ({ time: r[0], open: r[1], high: r[2], low: r[3], close: r[4], volume: r[5] });
-
 const live = {
+  // 幣安官方公開行情 API（與幣安 App 同一份資料）
   async binance(symbol, tf) {
     const res = await fetch(`https://data-api.binance.vision/api/v3/klines?symbol=${symbol}&interval=${tf === '4h' ? '4h' : '1d'}&limit=1000`);
     if (!res.ok) throw new Error(res.status);
@@ -53,5 +52,11 @@ export async function loadCandles(asset, tf) {
     } catch {}
   }
   if (rows.length < 150) throw new Error('資料不足');
-  return { candles: rows.map(toCandle), source };
+
+  // 小時線：把時間換成玩家所在時區顯示（和幣安 App 一樣，台灣看到的 4 小時 K 是 08:00、12:00…）
+  const shift = tf === '1d' ? 0 : -new Date().getTimezoneOffset() * 60;
+  // 台股：成交量由「股」換算成看盤軟體慣用的「張」（1 張 = 1000 股）
+  const volDiv = asset.market === 'tw' && !asset.id.startsWith('^') ? 1000 : 1;
+  const candles = rows.map((r) => ({ time: r[0] + shift, open: r[1], high: r[2], low: r[3], close: r[4], volume: r[5] / volDiv }));
+  return { candles, source };
 }

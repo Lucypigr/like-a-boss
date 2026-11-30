@@ -82,15 +82,13 @@
             </div>
           </div>
           <div class="opt opt-wide">
-            <label>🎚 槓桿 <small id="lev-note" class="lev-note"></small></label>
-            <div class="seg seg-wrap" id="opt-lev"></div>
+            <label>🏦 帳戶類型</label>
+            <div class="seg" id="opt-account"></div>
           </div>
-          <div class="opt">
-            <label>允許放空</label>
-            <div class="seg" id="opt-short">
-              <button data-v="1" class="on">可以</button>
-              <button data-v="0">只能做多</button>
-            </div>
+          <div class="opt opt-wide">
+            <label>💰 初始資金</label>
+            <div class="seg seg-wrap" id="opt-capital"></div>
+            <div class="cap-custom" id="cap-custom" hidden><span id="cap-cur">$</span><input id="cap-input" type="number" min="100" step="100" inputmode="numeric" aria-label="自訂初始資金"></div>
           </div>
         </div>
         <div class="page-foot"><button class="btn btn-lg btn-primary" id="btn-to-step2">下一步：選對手 →</button></div>
@@ -187,24 +185,32 @@
         <div class="pos-scale" id="pos-scale"><span>空</span><span>0</span><span>多</span></div>
         <div class="pos-pnl" id="pos-pnl"></div>
       </div>
-      <div class="order-box">
+      <div class="order-box collapsed" id="order-box">
         <div class="order-row">
           <div class="seg seg-sm" id="otype">
             <button data-v="market" class="on">市價</button>
             <button data-v="limit">限價</button>
+            <button data-v="stop">觸價</button>
           </div>
-          <div class="seg seg-sm" id="opt-step">
-            <button data-v="0.25">25%</button>
-            <button data-v="0.5" class="on">50%</button>
-            <button data-v="1">100%</button>
-          </div>
+          <button class="chip lev-chip" id="btn-lev">槓桿 1x</button>
+          <button class="chip order-toggle" id="btn-order-toggle">50% ▾</button>
+        </div>
+        <div class="order-row" id="price-row" hidden>
+          <span class="olabel" id="price-label">限價</span>
+          <button class="mini" data-d="-1">-1%</button><input id="order-price" inputmode="decimal" aria-label="價格"><button class="mini" data-d="1">+1%</button>
         </div>
         <div class="order-row">
+          <span class="olabel">數量</span>
+          <input id="order-qty" inputmode="decimal" aria-label="數量"><span class="qty-unit" id="qty-unit"></span>
           <span class="last">現價 <b id="last-price">-</b></span>
-          <div class="limit-box" id="limit-box" hidden>
-            <button data-d="-1">-1%</button><input id="limit-price" inputmode="decimal" aria-label="限價"><button data-d="1">+1%</button>
-          </div>
         </div>
+        <div class="order-row">
+          <input type="range" id="order-pct" min="0" max="100" step="1" value="50" aria-label="下單比例"><span class="pct-label" id="pct-label">50%</span>
+          <div class="pct-btns" id="pct-btns"><button data-v="0.25">25</button><button data-v="0.5">50</button><button data-v="0.75">75</button><button data-v="1">100</button></div>
+        </div>
+        <label class="reduce" id="reduce-wrap"><input type="checkbox" id="reduce-only"> 只減倉 <small>（只平掉現有部位，不會反手開倉；適合停損／停利）</small></label>
+        <div class="order-info" id="order-info"></div>
+        <div class="stop-hint" id="stop-hint" hidden>觸價單：買單在價格漲到觸發價時市價買進（空單停損／追突破），賣單在跌到觸發價時市價賣出（多單停損）。</div>
       </div>
       <div class="trade-btns">
         <button class="btn btn-buy" id="btn-buy"><span>買進</span><small>B</small></button>

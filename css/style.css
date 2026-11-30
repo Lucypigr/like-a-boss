@@ -534,3 +534,42 @@ small { font-weight: 500; }
   .speed-eta { display: none; }
 }
 @media (max-width: 560px) { .speed-seg button { min-width: 40px; } }
+
+/* ===== 交易所式下單面板 ===== */
+.order-box { width: 290px; }
+.order-row .olabel { font-size: 12px; color: var(--muted); white-space: nowrap; min-width: 34px; }
+.order-row input#order-price, .order-row input#order-qty { flex: 1; min-width: 0; background: #0b1230; border: 2px solid var(--line); border-radius: 8px; color: var(--text); padding: 4px 6px; font: inherit; font-family: var(--num); font-size: 14px; text-align: right; }
+.order-row input:focus { border-color: var(--accent); outline: none; }
+.order-row .mini { padding: 4px 6px; }
+.qty-unit { font-size: 12px; color: var(--muted); min-width: 24px; }
+#order-pct { flex: 1; accent-color: var(--accent); min-width: 60px; }
+.pct-label { font-family: var(--num); font-size: 12px; width: 36px; text-align: right; }
+.pct-btns { display: flex; gap: 3px; }
+.pct-btns button { border: 0; background: #0b1230; color: var(--muted); border-radius: 6px; padding: 3px 5px; font-size: 11px; }
+.order-info { font-size: 11px; color: var(--muted); line-height: 1.4; font-family: var(--num); }
+.stop-hint { font-size: 11px; color: #ff922b; line-height: 1.4; }
+.lev-chip { background: #0b1230; color: var(--gold); border: 1px solid var(--gold); white-space: nowrap; }
+.cap-custom { display: flex; align-items: center; gap: 6px; margin-top: 6px; }
+.cap-custom input { flex: 1; background: #0b1230; border: 2px solid var(--accent); border-radius: 10px; color: var(--text); padding: 8px 10px; font: inherit; font-family: var(--num); }
+#lev-seg button { flex: 1 1 18%; }
+@media (max-width: 980px) {
+  .order-box { width: auto; flex-direction: column; }
+  .order-row { flex: none; }
+}
+@media (max-width: 560px) {
+  .order-info br { display: none; }
+  .order-box .last { display: none; }
+  .pct-btns button { padding: 3px 4px; }
+}
+.reduce { font-size: 12px; color: var(--text); display: flex; align-items: center; gap: 4px; }
+.reduce small { color: var(--muted); font-size: 10px; }
+@media (max-width: 560px) { .reduce small { display: none; } }
+
+.order-toggle { display: none; background: #0b1230; color: var(--text); border: 1px solid var(--line); white-space: nowrap; }
+.order-info .sep { display: none; }
+@media (max-width: 560px) {
+  .order-toggle { display: inline-block; }
+  .order-box.collapsed > :not(:first-child) { display: none !important; }
+  .order-info br { display: none; }
+  .order-info .sep { display: inline; }
+}

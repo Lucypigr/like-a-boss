@@ -1,6 +1,6 @@
 import { loadManifest, getRows, toCandles, coverage, tfAvailable, tzOffsetFn, clearRangeCache, TF, TF_ORDER, DURATIONS, baseTf } from './data.js';
 import { computeAll, computeDisplay, readDisplaySignals, PRESETS, DEFAULT_PRESET_BY_MARKET, normalizeParams } from './indicators.js';
-import { Account, AI_TRADERS, rng, FEE } from './traders.js';
+import { Account, AI_TRADERS, AI_LEVELS, readChart, rng, FEE } from './traders.js';
 import { GameChart, priceFmt, volFmt, fmtLocal, COLORS } from './chart.js';
 import { LESSONS, lessonHTML } from './lessons.js';
 import { sfx, setSound } from './sound.js';
@@ -103,7 +103,7 @@ function renderHome() {
 }
 
 // ---------------- 設定頁 ----------------
-const setup = { market: 'crypto', cat: '全部', q: '', multi: false, asset: 'random', assets: [], dur: 'month', mode: 'open', short: true, ais: ['ma', 'rsi', 'macd', 'hold'] };
+const setup = { market: 'crypto', cat: '全部', q: '', multi: false, asset: 'random', assets: [], dur: 'month', mode: 'open', short: true, ais: ['ma', 'rsi', 'macd', 'quant', 'hold'], aiLevel: 'normal' };
 
 function segBind(el, cb) {
   el.addEventListener('click', (e) => {
@@ -173,7 +173,8 @@ function renderAIs() {
       <span class="check"></span>
       <div class="ai-top"><div class="ai-ava">${a.avatar}</div>
         <div><b>${a.name}</b><span class="lv">${a.level}</span><div class="ai-ind">📐 ${a.indicator}</div></div></div>
-      <div class="ai-style">策略：${a.style}</div>
+      <div class="ai-style">${a.style}</div>
+      <div class="ai-habit">${a.smart ? '🧠 跟你看一樣的 K 線與指標・' : '📏 '}⚠️ ${a.habit}</div>
       <p>${a.intro}</p>
     </button>`).join('');
 }
@@ -184,6 +185,7 @@ $('#ai-grid').addEventListener('click', (e) => {
   else { if (setup.ais.length >= 5) setup.ais.shift(); setup.ais.push(id); }
   sfx('click'); renderAIs();
 });
+segBind($('#opt-ailv'), (v) => (setup.aiLevel = v));
 $('#btn-random-ai').onclick = () => { const ids = AI_TRADERS.map((a) => a.id).sort(() => Math.random() - 0.5); setup.ais = ids.slice(0, 4); sfx('click'); renderAIs(); };
 $('#btn-to-step2').onclick = () => { sfx('click'); $('#setup-step1').hidden = true; $('#setup-step2').hidden = false; $('#step2').classList.add('on'); renderAIs(); window.scrollTo(0, 0); };
 $('#btn-back-step1').onclick = () => { sfx('click'); $('#setup-step1').hidden = false; $('#setup-step2').hidden = true; $('#step2').classList.remove('on'); };
@@ -194,14 +196,14 @@ $('#btn-start').onclick = () => {
   if (setup.multi) assets = setup.assets.length ? setup.assets.map((id) => manifest.assets.find((a) => a.id === id)) : shuffle(pool).slice(0, 3);
   else assets = [setup.asset === 'random' ? shuffle(pool)[0] : manifest.assets.find((a) => a.id === setup.asset)];
   if (!assets.length || assets.some((a) => !a)) { toast2('這個分類沒有符合的標的'); return; }
-  startGame({ assets, dur: setup.dur, blind: setup.mode === 'blind', allowShort: setup.short, ais: [...setup.ais], seed: Math.floor(Math.random() * 1e9) });
+  startGame({ assets, dur: setup.dur, blind: setup.mode === 'blind', allowShort: setup.short, ais: [...setup.ais], aiLevel: setup.aiLevel, seed: Math.floor(Math.random() * 1e9) });
 };
 $('#btn-daily').onclick = () => {
   sfx('click');
   const key = todayKey(); const r = rng(+key * 7 + 13);
   const list = manifest.assets.filter((a) => durOk(a, 'month'));
   const asset = list[Math.floor(r() * list.length)];
-  startGame({ assets: [asset], dur: 'month', blind: true, allowShort: true, ais: ['ma', 'rsi', 'macd', 'turtle', 'quant'], seed: +key, daily: key });
+  startGame({ assets: [asset], dur: 'month', blind: true, allowShort: true, ais: ['ma', 'rsi', 'macd', 'turtle', 'quant'], aiLevel: 'normal', seed: +key, daily: key });
 };
 
 // ---------------- 遊戲核心 ----------------
@@ -280,11 +282,18 @@ async function startGame(cfg) {
       cfg, A, n, kind, btf, bsec, ws, we, timeline, k: 0, market,
       cur: isTW ? 'NT$' : '$', cash, over: false,
       me: new Account('me', cash, n),
-      ais: cfg.ais.map((id) => ({ def: AI_MAP[id], acc: new Account(id, cash, n), rand: rng(cfg.seed + id.length * 97) })),
+      ais: cfg.ais.map((id) => ({ def: AI_MAP[id], acc: new Account(id, cash, n), rand: rng(cfg.seed + id.length * 97), last: Array(n).fill(-99), held: Array(n).fill(false), mistakes: {}, mistakeLog: [] })),
+      errMul: AI_LEVELS[cfg.aiLevel || 'normal'].mul,
       step: 0.5, focus: null, lastRank: null, sel: 0, tf: dur.view[kind],
       params: currentParams(market),
     };
     await ensureView(0, game.tf);
+    // AI 跟玩家一樣看圖：進場週期（＝每步的時間）＋ 較大的趨勢週期
+    game.aiTf = A.map((x, a) => {
+      const higher = TF_ORDER.filter((tf) => TF[tf].sec >= bsec * 4 && tfList(a).includes(tf));
+      return { entry: btf, trend: higher[0] || null };
+    });
+    for (let a = 0; a < n; a++) { loading(true, `AI 正在看 ${A[a].asset.name} 的圖…`); await ensureView(a, btf); if (game.aiTf[a].trend) await ensureView(a, game.aiTf[a].trend); }
   } catch (e) {
     loading(false); game = null;
     modal(`<h2>😵 沒辦法開始</h2><p>${esc(e.message)}</p><p>可以換一檔標的或換一個對戰時長試試。</p>`);
@@ -428,21 +437,49 @@ function markAll() {
   game.ais.forEach((x) => x.acc.mark(p));
 }
 
-// AI：每檔標的各自用自己的策略判斷，資金平均分配
+// AI：跟玩家看同樣的圖（同樣的參數、含未收盤 K 棒），各自用擅長的指標判斷，偶爾會判斷錯誤
+function aiCharts(a) {
+  const g = game; const out = {};
+  for (const role of ['entry', 'trend']) {
+    const tf = g.aiTf[a][role]; if (!tf) continue;
+    const bars = viewBars(a, tf).slice(-700); // 700 根已足夠讓指標收斂
+    out[role] = readChart({ bars, disp: computeDisplay(bars, g.params), ind: computeAll(bars) }, TF[tf].label + (TF[tf].sec >= 86400 ? 'K' : ''));
+  }
+  return out;
+}
 function aiTurn(first = false) {
   const g = game; const p = prices(); const t = g.timeline[g.k]; const w = 1 / g.n;
+  const charts = g.A.map((_, a) => (g.A[a].base[g.A[a].idx[g.k]].time === t || first ? aiCharts(a) : null));
   for (const x of g.ais) {
     for (let a = 0; a < g.n; a++) {
-      const X = g.A[a]; const i = X.idx[g.k];
-      if (X.base[i].time !== t && !first) continue; // 這檔這一步沒有新 K 棒
+      if (!charts[a]) continue; // 這檔這一步沒有新 K 棒
+      const P = x.acc.pos[a];
       const pos = x.acc.exposure(a, p) / w;
-      const d = x.def.decide({ i, c: X.base, ind: X.ind, pos: Math.abs(pos) < 1e-6 ? 0 : pos, first, rand: x.rand });
+      if (P.units === 0) x.held[a] = false;
+      const unreal = P.units > 0 ? p[a] / P.cost - 1 : P.units < 0 ? P.cost / p[a] - 1 : 0;
+      const ctx = {
+        entry: charts[a].entry, trend: charts[a].trend, pos: Math.abs(pos) < 1e-6 ? 0 : pos, unreal, first, rand: x.rand,
+        errMul: g.errMul, allowShort: g.cfg.allowShort, since: g.k - x.last[a], held: x.held[a], markHeld: () => { x.held[a] = true; },
+      };
+      const d = x.def.decide(ctx);
       if (!d) continue;
-      const tr = x.acc.setExposure(a, d.target * w, p, nowT());
-      if (tr) feedMsg(x.def, (g.n > 1 ? `【${assetLabel(g, a)}】` : '') + d.say, tr);
+      const tag = g.n > 1 ? `【${assetLabel(g, a)}】` : '';
+      if (d.noTrade) { feedMsg(x.def, tag + d.say, null); if (d.mistake) noteMistake(x, d.mistake, a); continue; }
+      let target = d.target;
+      if (!g.cfg.allowShort) target = Math.max(0, target);
+      const tr = x.acc.setExposure(a, target * w, p, nowT());
+      if (tr) {
+        x.last[a] = g.k;
+        if (d.mistake) { tr.mistake = d.mistake; noteMistake(x, d.mistake, a); }
+        feedMsg(x.def, tag + d.say, tr);
+      }
     }
   }
   if (g.focus) updateMarkers();
+}
+function noteMistake(x, type, a) {
+  x.mistakes[type] = (x.mistakes[type] || 0) + 1;
+  x.mistakeLog.push({ type, k: game.k, a });
 }
 
 function nextStep() {
@@ -538,7 +575,7 @@ function standings() {
 function renderRanking() {
   const rows = standings();
   const myRank = rows.findIndex((r) => r.id === 'me') + 1;
-  if (game.lastRank && myRank < game.lastRank && game.k > 0) { toast(`⬆️ 排名上升到第 ${myRank} 名！`, 'buy'); sfx('rankup'); }
+  if (game.lastRank && myRank < game.lastRank && game.k > 0 && myRank <= 3 && game.k - (game.rankToastK ?? -99) >= 6) { game.rankToastK = game.k; toast(`⬆️ 排名上升到第 ${myRank} 名！`, 'buy'); sfx('rankup'); }
   game.lastRank = myRank;
   $('#ranking').innerHTML = rows.map((r, i) => {
     const pos = game.n > 1 ? `持股 ${Math.round(r.gross * 100)}%` : Math.abs(r.ex) < 0.005 ? '空手' : r.ex > 0 ? `多 ${Math.round(r.ex * 100)}%` : `空 ${Math.round(-r.ex * 100)}%`;
@@ -772,6 +809,13 @@ function finishGame() {
 
   // 教練講評
   $('#coach').innerHTML = coachTips(g, rows, myRank, myStats, mkt).map((t) => `<li>${t}</li>`).join('');
+  const smart = g.ais.filter((x) => x.def.smart);
+  $('#ai-mistakes').innerHTML = smart.length ? smart.map((x) => {
+    const list = Object.entries(x.mistakes);
+    const st = x.acc.stats();
+    return `<li style="--c:${x.def.color}"><span class="ava">${x.def.avatar}</span><b>${x.def.name}</b>　報酬 <span class="${st.ret >= 0 ? 'pos-t' : 'neg-t'}">${pct(st.ret, 1)}</span>　${list.length ? `判斷失誤 ${list.reduce((s2, [, c]) => s2 + c, 0)} 次：${list.map(([k2, c]) => `${k2} ${c}`).join('、')}` : '這局沒有失誤 👍'}</li>`;
+  }).join('') : '<li>這局沒有會判斷的 AI 對手</li>';
+  $('#ai-mistakes-card').hidden = !smart.length;
 
   show('result');
   renderRaceChart(g, rows);

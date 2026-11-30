@@ -93,7 +93,15 @@
       </div>
 
       <div id="setup-step2" hidden>
-        <p class="hint-line">選 <b>1～5 位</b> AI 對手。每位 AI 只會用一種技術分析方法，觀察它們的操作就是最好的學習！</p>
+        <p class="hint-line">選 <b>1～5 位</b> AI 對手。AI 跟你看<b>一模一樣的 K 線和指標</b>（同時看大小兩個週期），只是每位擅長的指標不同，也會像真人一樣<b>判斷失誤</b>：看錯指標、追高、恐慌殺低、凹單……結算時會揭曉它們犯了哪些錯。</p>
+        <div class="opt ailv-opt">
+          <label>AI 程度</label>
+          <div class="seg" id="opt-ailv">
+            <button data-v="easy">新手 <small>常犯錯</small></button>
+            <button data-v="normal" class="on">一般 <small>偶爾犯錯</small></button>
+            <button data-v="hard">高手 <small>很少犯錯</small></button>
+          </div>
+        </div>
         <div class="ai-grid" id="ai-grid"></div>
         <div class="page-foot">
           <button class="btn btn-lg" id="btn-back-step1">← 上一步</button>
@@ -214,6 +222,10 @@
       <div class="card coach">
         <div class="card-head">🎓 教練講評</div>
         <ul id="coach"></ul>
+      </div>
+      <div class="card coach" id="ai-mistakes-card">
+        <div class="card-head">🕵️ AI 失誤揭曉 <small>AI 跟你看同樣的圖，這些是它們判斷錯的地方</small></div>
+        <ul id="ai-mistakes" class="ai-mistakes"></ul>
       </div>
       <div class="card">
         <div class="card-head" id="replay-title">🔁 復盤：完整走勢與我的買賣點</div>

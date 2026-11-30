@@ -455,3 +455,10 @@ small { font-weight: 500; }
   .tf-chips .chip { flex: 1; min-width: 0; }
 }
 .asset-grid { overflow-x: hidden; }
+
+/* AI 程度、失誤揭曉 */
+.ailv-opt { max-width: 420px; margin: 0 0 14px; }
+.ai-card .ai-habit { font-size: 12px; color: var(--gold); margin-top: 6px; }
+.ai-mistakes { list-style: none; padding: 0 !important; display: flex; flex-direction: column; gap: 6px; }
+.ai-mistakes li { background: #0f1738; border-left: 3px solid var(--c, var(--accent)); border-radius: 8px; padding: 6px 10px; line-height: 1.6; }
+.ai-mistakes .ava { margin-right: 6px; }

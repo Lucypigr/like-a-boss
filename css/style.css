@@ -573,3 +573,14 @@ small { font-weight: 500; }
   .order-info br { display: none; }
   .order-info .sep { display: inline; }
 }
+
+/* 畫線工具 */
+.draw-chips .chip.on { background: var(--gold); color: #3a2400; box-shadow: none; }
+.chart-box.drawing { cursor: crosshair; box-shadow: 0 0 0 2px var(--gold) inset; }
+.draw-tip { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); z-index: 5; background: rgba(255, 201, 77, .95); color: #3a2400; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 99px; pointer-events: none; }
+@media (max-width: 560px) { .chart-tools { gap: 5px; } .chips { overflow-x: auto; flex-wrap: nowrap; max-width: 100%; } .chip { flex: none; } }
+
+@media (min-width: 981px) {
+  .play-box { width: 300px; }
+  .speed-seg { width: 100%; }
+}

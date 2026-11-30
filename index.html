@@ -142,14 +142,28 @@
         <div class="chart-tools">
           <div class="chips tf-chips" id="tf-chips"></div>
           <div class="chips" id="overlay-chips">
-            <button data-ov="ma" class="chip on">均線 MA</button>
-            <button data-ov="boll" class="chip">布林 BOLL</button>
-            <button data-ov="don" class="chip">通道 DC</button>
+            <button data-ov="ma" class="chip on">MA</button>
+            <button data-ov="ema" class="chip">EMA</button>
+            <button data-ov="boll" class="chip">BOLL</button>
+            <button data-ov="vwap" class="chip">VWAP</button>
+            <button data-ov="sar" class="chip">SAR</button>
+            <button data-ov="don" class="chip">通道</button>
           </div>
           <div class="chips" id="sub-chips">
             <button data-sub="macd" class="chip on">MACD</button>
             <button data-sub="rsi" class="chip">RSI</button>
             <button data-sub="kd" class="chip">KD</button>
+            <button data-sub="obv" class="chip">OBV</button>
+            <button data-sub="atr" class="chip">ATR</button>
+            <button data-sub="cci" class="chip">CCI</button>
+            <button data-sub="wr" class="chip">W%R</button>
+            <button data-sub="dmi" class="chip">DMI</button>
+          </div>
+          <div class="chips draw-chips" id="draw-chips">
+            <button data-draw="hline" class="chip" title="水平線：點一下">➖ 水平線</button>
+            <button data-draw="trend" class="chip" title="趨勢線：點兩下">📐 趨勢線</button>
+            <button data-draw="fib" class="chip" title="斐波那契：先點起點，再點終點">🌀 斐波那契</button>
+            <button data-draw="clear" class="chip" title="清除這檔的畫線">🗑</button>
           </div>
           <button class="chip chip-help" id="btn-params">⚙️ 參數</button>
           <button class="chip chip-help" id="btn-ind-help">❓ 這是什麼</button>

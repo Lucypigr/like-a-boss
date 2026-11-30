@@ -326,7 +326,7 @@ async function startGame(cfg) {
     const fees = A.map((x) => feeModel(x.asset, { leverage: margin ? 2 : 1, allowShort: margin, dayTrade: cfg.dur === 'day' }));
     game = {
       cfg, A, n, kind, btf, bsec, ws, we, timeline, k: 0, market, T: ws, lev, maxLev, margin, fees, mmr: MMR[market],
-      speed: 5, playing: false, orders: [], orderType: 'market', oid: 1, sizePct: 0.5, sizeMode: 'pct',
+      speed: 5, playing: false, drawings: A.map(() => []), tool: null, orders: [], orderType: 'market', oid: 1, sizePct: 0.5, sizeMode: 'pct',
       cur: isTW ? 'NT$' : '$', cash, over: false,
       me: new Account('me', cash, n, fees),
       ais: cfg.ais.map((id) => ({ def: AI_MAP[id], acc: new Account(id, cash, n, fees), lev: margin ? Math.min(maxLev, AI_MAP[id].maxLev || 1) : 1, rand: rng(cfg.seed + id.length * 97), last: Array(n).fill(-99), held: Array(n).fill(false), mistakes: {}, mistakeLog: [] })),
@@ -449,10 +449,15 @@ function viewBars(a, tf, T = game.T) {
   }
   return bars;
 }
+function vwapDay(a, tf) {
+  if (TF[tf].sec >= 86400) return null;
+  const x = game.A[a]; const off = x.asset.market === 'crypto' ? () => 0 : x.off;
+  return (t) => Math.floor((t + off(t)) / 86400);
+}
 function computeView() {
   const g = game;
   const bars = viewBars(g.sel, g.tf);
-  g.view = { bars, disp: computeDisplay(bars, g.params), ind: computeAll(bars) };
+  g.view = { bars, disp: computeDisplay(bars, g.params, { dayOf: vwapDay(g.sel, g.tf) }), ind: computeAll(bars) };
   return g.view;
 }
 
@@ -467,9 +472,39 @@ function rebuildChart() {
   chart.setSub($('#sub-chips .chip.on').dataset.sub);
   chart.onCrosshair(renderLegend);
   $('#sub-chips .chip[data-sub=kd]').textContent = g.params.kdName;
+  chart.onClick(onChartClick);
+  chart.setDrawings(g.drawings[g.sel]); g.drawLen = v.bars.length;
   updateMarkers();
   renderOrders();
 }
+
+// ---------- 畫線 ----------
+const DRAW_TIP = { hline: '點一下圖表放水平線', trend: '點第一個點', trend2: '再點第二個點', fib: '點起點（例如波段低點）', fib2: '再點終點（例如波段高點）' };
+function setTool(t) {
+  const g = game; g.tool = t; g.drawP1 = null;
+  $$('#draw-chips .chip').forEach((c) => c.classList.toggle('on', c.dataset.draw === t));
+  $('.chart-box').classList.toggle('drawing', !!t);
+  let tip = $('#draw-tip');
+  if (!t) { tip?.remove(); return; }
+  if (!tip) { tip = document.createElement('div'); tip.id = 'draw-tip'; tip.className = 'draw-tip'; $('.chart-box').appendChild(tip); }
+  tip.textContent = DRAW_TIP[t];
+}
+function onChartClick(param) {
+  const g = game; if (!g || !g.tool) return;
+  const pt = chart.pointFromClick(param); if (!pt) return;
+  if (pt.wrongPane) { toast('請點在上方 K 線區域畫線', ''); return; }
+  const list = g.drawings[g.sel];
+  if (g.tool === 'hline') { list.push({ type: 'hline', p1: pt }); setTool(null); }
+  else if (!g.drawP1) { g.drawP1 = pt; $('#draw-tip').textContent = DRAW_TIP[g.tool + '2']; sfx('click'); return; }
+  else { list.push({ type: g.tool, p1: g.drawP1, p2: pt }); setTool(null); }
+  sfx('click'); chart.setDrawings(list);
+}
+$('#draw-chips').addEventListener('click', (e) => {
+  const c = e.target.closest('.chip'); if (!c || !game) return;
+  const t = c.dataset.draw; sfx('click');
+  if (t === 'clear') { game.drawings[game.sel] = []; chart.setDrawings([]); setTool(null); toast('🗑 已清除這檔的畫線', ''); return; }
+  setTool(game.tool === t ? null : t);
+});
 
 function renderTfChips() {
   const g = game; const list = tfList(g.sel);
@@ -672,6 +707,8 @@ function refresh() {
   const g = game; if (!chart) return;
   const v = computeView();
   chart.updateTail(v.bars, v.disp, v.ind);
+  if (v.bars.length !== g.drawLen && g.drawings[g.sel].some((d) => d.type === 'trend')) { chart.setDrawings(g.drawings[g.sel]); }
+  g.drawLen = v.bars.length;
   renderAll();
 }
 
@@ -932,10 +969,18 @@ function renderLegend(i) {
   const forming = i === bars.length - 1 && c.time + TF[game.tf].sec > game.T ? '<span class="live">● 未收盤</span>' : '';
   let html = `<div class="ohlc"><b>${TF[game.tf].long}</b> 開 ${f(c.open)} 高 ${f(c.high)} 低 ${f(c.low)} 收 ${f(c.close)} <span class="${chg >= 0 ? 'pos-t' : 'neg-t'}">${pct(chg)}</span>　量 ${volFmt(c.volume)}${volUnit} ${forming}</div>`;
   if (chart.overlays.ma) html += d.ma.map((m) => `<span style="color:${m.color}">MA${m.n} ${f(m.v[i])}</span>`).join('');
+  if (chart.overlays.ema) html += d.ema.map((m) => `<span style="color:${m.color}">EMA${m.n} ${f(m.v[i])}</span>`).join('');
+  if (chart.overlays.vwap) html += `<span style="color:${COLORS.vwap}">VWAP ${d.vwap[i] == null ? '（小時線以下才有）' : f(d.vwap[i])}</span>`;
+  if (chart.overlays.sar) html += `<span style="color:${COLORS.sar}">SAR ${f(d.sar[i])}</span>`;
   if (chart.overlays.boll) html += `<span style="color:${COLORS.boll}">BOLL(${d.p.boll.n},${d.p.boll.k}) 上 ${f(d.boll.upper[i])} 中 ${f(d.boll.mid[i])} 下 ${f(d.boll.lower[i])}</span>`;
   if (chart.overlays.don) html += `<span style="color:${COLORS.don}">通道(20) ${f(ind.don20.upper[i])} / ${f(ind.don20.lower[i])}</span>`;
   const m = d.p.macd;
   if (chart.sub === 'macd') { const [n1, n2, n3] = d.p.macdNames; html += `<span>MACD(${m.f},${m.s},${m.sig})</span><span style="color:${COLORS.dif}">${n1} ${f(d.macd.dif[i])}</span><span style="color:${COLORS.dea}">${n2} ${f(d.macd.dea[i])}</span><span>${n3} ${f(d.macd.hist[i])}</span>`; }
+  if (chart.sub === 'obv') html += `<span style="color:${COLORS.obv}">OBV ${d.obv[i] == null ? '-' : volFmt(d.obv[i])}</span><span style="color:${COLORS.obvMa}">MA20 ${d.obvMa[i] == null ? '-' : volFmt(d.obvMa[i])}</span>`;
+  if (chart.sub === 'atr') html += `<span style="color:${COLORS.atr}">ATR(14) ${f(d.atr[i])}</span>`;
+  if (chart.sub === 'cci') html += `<span style="color:${COLORS.cci}">CCI(20) ${n(d.cci[i])}</span>`;
+  if (chart.sub === 'wr') html += `<span style="color:${COLORS.wr}">%R(14) ${n(d.wr[i])}</span>`;
+  if (chart.sub === 'dmi') html += `<span>DMI(14)</span><span style="color:${COLORS.pdi}">+DI ${n(d.dmi.plus[i])}</span><span style="color:${COLORS.mdi}">-DI ${n(d.dmi.minus[i])}</span><span style="color:${COLORS.adx}">ADX ${n(d.dmi.adx[i])}</span>`;
   if (chart.sub === 'rsi') html += d.rsi.map((r) => `<span style="color:${r.color}">RSI${r.n} ${n(r.v[i])}</span>`).join('');
   if (chart.sub === 'kd') {
     const k = d.p.kd;
@@ -1013,7 +1058,8 @@ $('#btn-ind-help').onclick = () => {
   const ids = ['candle'];
   $$('#overlay-chips .chip.on').forEach((c) => ids.push(c.dataset.ov));
   ids.push($('#sub-chips .chip.on').dataset.sub);
-  modal(`<h2>📚 圖上的指標</h2>${ids.map((id) => lessonHTML(LESSONS.find((l) => l.id === id), AI_MAP)).join('<br>')}`);
+  if (game && game.drawings[game.sel].length) ids.push('fib');
+  modal(`<h2>📚 圖上的指標</h2>${ids.map((id) => LESSONS.find((l) => l.id === id)).filter(Boolean).map((l) => lessonHTML(l, AI_MAP)).join('<br>')}`);
 };
 
 $('#btn-pause').onclick = () => {
@@ -1258,7 +1304,7 @@ function openParams() {
   const cur = settings.preset;
   const c = normalizeParams(settings.custom);
   const opt = (v, t, sub) => `<button data-v="${v}" class="${cur === v ? 'on' : ''}">${t}<small>${sub}</small></button>`;
-  const desc = (k) => { const p = PRESETS[k]; return `MA ${p.ma.join('/')}・BOLL(${p.boll.n},${p.boll.k})・MACD(${p.macd.f},${p.macd.s},${p.macd.sig})・RSI ${p.rsi.join('/')}・${p.kdName}(${p.kd.n},${p.kd.m1},${p.kd.m2})`; };
+  const desc = (k) => { const p = PRESETS[k]; return `MA ${p.ma.join('/')}・EMA ${p.ema.join('/')}・BOLL(${p.boll.n},${p.boll.k})・MACD(${p.macd.f},${p.macd.s},${p.macd.sig})・RSI ${p.rsi.join('/')}・${p.kdName}(${p.kd.n},${p.kd.m1},${p.kd.m2})`; };
   modal(`<h2>⚙️ 技術指標參數</h2>
     <p>選擇和你平常看盤軟體一樣的參數，遊戲裡的指標就會跟實際盯盤時完全相同。</p>
     <div class="seg seg-col" id="pp-preset">
@@ -1271,6 +1317,7 @@ function openParams() {
     <div id="pp-custom" ${cur === 'custom' ? '' : 'hidden'}>
       <div class="param-grid">
         <label>MA 週期（逗號分隔，最多 5 條）<input id="pc-ma" value="${c.ma.join(',')}"></label>
+        <label>EMA 週期（逗號分隔，最多 4 條）<input id="pc-ema" value="${c.ema.join(',')}"></label>
         <label>RSI 週期（逗號分隔，最多 3 條）<input id="pc-rsi" value="${c.rsi.join(',')}"></label>
         <label>BOLL 週期 / 倍數<span class="pair"><input id="pc-bn" value="${c.boll.n}"><input id="pc-bk" value="${c.boll.k}"></span></label>
         <label>MACD 快 / 慢 / 訊號<span class="pair"><input id="pc-mf" value="${c.macd.f}"><input id="pc-ms" value="${c.macd.s}"><input id="pc-mg" value="${c.macd.sig}"></span></label>
@@ -1288,7 +1335,7 @@ function openParams() {
     if (pick === 'custom') {
       const list = (id) => $(id).value.split(/[,，\s]+/).filter(Boolean).map(Number);
       settings.custom = normalizeParams({
-        ma: list('#pc-ma'), rsi: list('#pc-rsi'),
+        ma: list('#pc-ma'), ema: list('#pc-ema'), rsi: list('#pc-rsi'),
         boll: { n: $('#pc-bn').value, k: $('#pc-bk').value },
         macd: { f: $('#pc-mf').value, s: $('#pc-ms').value, sig: $('#pc-mg').value },
         kd: { mode: $('#pc-km').value, n: $('#pc-kn').value, m1: $('#pc-k1').value, m2: $('#pc-k2').value, j: $('#pc-kj').checked },

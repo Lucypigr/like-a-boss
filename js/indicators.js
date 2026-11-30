@@ -218,15 +218,15 @@ export function readSignals(ind, candles, i) {
 export const PRESETS = {
   binance: {
     label: '幣安', ma: [7, 25, 99], boll: { n: 20, k: 2 }, macd: { f: 12, s: 26, sig: 9 },
-    rsi: [6, 12, 24], kd: { mode: 'kdj', n: 9, m1: 3, m2: 3, j: true }, kdName: 'KDJ', macdNames: ['DIF', 'DEA', 'MACD'],
+    ema: [7, 25, 99], rsi: [6, 12, 24], kd: { mode: 'kdj', n: 9, m1: 3, m2: 3, j: true }, kdName: 'KDJ', macdNames: ['DIF', 'DEA', 'MACD'],
   },
   tw: {
     label: '台股券商', ma: [5, 10, 20, 60], boll: { n: 20, k: 2 }, macd: { f: 12, s: 26, sig: 9 },
-    rsi: [5, 10], kd: { mode: 'kdj', n: 9, m1: 3, m2: 3, j: false }, kdName: 'KD', macdNames: ['DIF', 'MACD', 'OSC'],
+    ema: [12, 26], rsi: [5, 10], kd: { mode: 'kdj', n: 9, m1: 3, m2: 3, j: false }, kdName: 'KD', macdNames: ['DIF', 'MACD', 'OSC'],
   },
   tv: {
     label: 'TradingView', ma: [20, 50, 200], boll: { n: 20, k: 2 }, macd: { f: 12, s: 26, sig: 9 },
-    rsi: [14], kd: { mode: 'stoch', n: 14, m1: 1, m2: 3, j: false }, kdName: 'Stoch', macdNames: ['MACD', 'Signal', 'Histogram'],
+    ema: [9, 21], rsi: [14], kd: { mode: 'stoch', n: 14, m1: 1, m2: 3, j: false }, kdName: 'Stoch', macdNames: ['MACD', 'Signal', 'Histogram'],
   },
 };
 export const DEFAULT_PRESET_BY_MARKET = { crypto: 'binance', tw: 'tw', us: 'tv' };
@@ -273,11 +273,12 @@ export const RSI_COLORS = ['#e056fd', '#ffd43b', '#4dabf7'];
 
 export function normalizeParams(p) {
   const ints = (arr, lo, hi) => [...new Set((arr || []).map((x) => Math.round(+x)).filter((x) => x >= lo && x <= hi))].slice(0, 5);
-  const ma = ints(p.ma, 2, 400); const rsiN = ints(p.rsi, 2, 100).slice(0, 3);
+  const ma = ints(p.ma, 2, 400); const rsiN = ints(p.rsi, 2, 100).slice(0, 3); const emaN = ints(p.ema, 2, 400).slice(0, 4);
   const num = (v, d, lo, hi) => { v = +v; return Number.isFinite(v) && v >= lo && v <= hi ? v : d; };
   return {
     label: p.label || '自訂',
     ma: ma.length ? ma : [5, 20, 60],
+    ema: emaN.length ? emaN : [12, 26],
     rsi: rsiN.length ? rsiN : [14],
     boll: { n: Math.round(num(p.boll?.n, 20, 2, 200)), k: num(p.boll?.k, 2, 0.5, 5) },
     macd: { f: Math.round(num(p.macd?.f, 12, 2, 100)), s: Math.round(num(p.macd?.s, 26, 3, 200)), sig: Math.round(num(p.macd?.sig, 9, 2, 100)) },
@@ -288,18 +289,87 @@ export function normalizeParams(p) {
 }
 
 // 畫在圖上、給玩家看的指標（參數與看盤軟體一致）
-export function computeDisplay(candles, params) {
+// ---------- 更多指標（與 TradingView 預設算法相同） ----------
+export function obv(candles) {
+  const out = new Array(candles.length).fill(null); let v = 0;
+  candles.forEach((c, i) => { if (i > 0) v += c.close > candles[i - 1].close ? c.volume : c.close < candles[i - 1].close ? -c.volume : 0; out[i] = v; });
+  return out;
+}
+export function cci(candles, n = 20) {
+  const tp = candles.map((c) => (c.high + c.low + c.close) / 3); const m = sma(tp, n);
+  return tp.map((v, i) => { if (m[i] == null) return null; let md = 0; for (let j = i - n + 1; j <= i; j++) md += Math.abs(tp[j] - m[i]); md /= n; return md === 0 ? 0 : (v - m[i]) / (0.015 * md); });
+}
+export function williamsR(candles, n = 14) {
+  return candles.map((c, i) => { if (i < n - 1) return null; let hh = -Infinity, ll = Infinity; for (let j = i - n + 1; j <= i; j++) { hh = Math.max(hh, candles[j].high); ll = Math.min(ll, candles[j].low); } return hh === ll ? -50 : ((hh - c.close) / (hh - ll)) * -100; });
+}
+const rma = (vals, n) => { const out = new Array(vals.length).fill(null); let prev = null, cnt = 0, sum = 0; vals.forEach((v, i) => { if (v == null) return; if (prev == null) { sum += v; cnt++; if (cnt === n) { prev = sum / n; out[i] = prev; } } else { prev = (prev * (n - 1) + v) / n; out[i] = prev; } }); return out; };
+// DMI：+DI、-DI、ADX（Wilder 平滑）
+export function dmi(candles, n = 14) {
+  const L = candles.length; const pdm = new Array(L).fill(null), mdm = pdm.slice(), tr = pdm.slice();
+  for (let i = 1; i < L; i++) {
+    const c = candles[i], p = candles[i - 1]; const up = c.high - p.high, dn = p.low - c.low;
+    pdm[i] = up > dn && up > 0 ? up : 0; mdm[i] = dn > up && dn > 0 ? dn : 0;
+    tr[i] = Math.max(c.high - c.low, Math.abs(c.high - p.close), Math.abs(c.low - p.close));
+  }
+  const atrS = rma(tr, n), pS = rma(pdm, n), mS = rma(mdm, n);
+  const plus = atrS.map((a, i) => (a ? (100 * pS[i]) / a : null)), minus = atrS.map((a, i) => (a ? (100 * mS[i]) / a : null));
+  const dx = plus.map((v, i) => (v == null ? null : v + minus[i] === 0 ? 0 : (100 * Math.abs(v - minus[i])) / (v + minus[i])));
+  return { plus, minus, adx: rma(dx, n) };
+}
+// 拋物線 SAR（起始 0.02、每次加 0.02、最大 0.2）
+export function sar(candles, start = 0.02, inc = 0.02, max = 0.2) {
+  const L = candles.length; const out = new Array(L).fill(null); if (L < 3) return out;
+  let up = candles[1].close >= candles[0].close; let af = start;
+  let ep = up ? Math.max(candles[0].high, candles[1].high) : Math.min(candles[0].low, candles[1].low);
+  let s = up ? Math.min(candles[0].low, candles[1].low) : Math.max(candles[0].high, candles[1].high);
+  for (let i = 2; i < L; i++) {
+    const c = candles[i];
+    s = s + af * (ep - s);
+    if (up) {
+      s = Math.min(s, candles[i - 1].low, candles[i - 2].low);
+      if (c.low < s) { up = false; s = ep; ep = c.low; af = start; }
+      else if (c.high > ep) { ep = c.high; af = Math.min(max, af + inc); }
+    } else {
+      s = Math.max(s, candles[i - 1].high, candles[i - 2].high);
+      if (c.high > s) { up = true; s = ep; ep = c.high; af = start; }
+      else if (c.low < ep) { ep = c.low; af = Math.min(max, af + inc); }
+    }
+    out[i] = s;
+  }
+  return out;
+}
+// VWAP：每個交易日重新累計（dayOf 給出該 K 棒屬於哪一天）
+export function vwap(candles, dayOf) {
+  const out = new Array(candles.length).fill(null); if (!dayOf) return out;
+  let day = null, pv = 0, vol = 0;
+  candles.forEach((c, i) => { const d = dayOf(c.time); if (d !== day) { day = d; pv = 0; vol = 0; } const tp = (c.high + c.low + c.close) / 3; pv += tp * c.volume; vol += c.volume; out[i] = vol ? pv / vol : tp; });
+  return out;
+}
+
+export const EMA_COLORS = ['#38d9a9', '#f783ac', '#74c0fc', '#ffa94d'];
+// 畫在圖上、給玩家看的指標（參數與看盤軟體一致）
+// opts.dayOf：小時線以下才傳入，用來算 VWAP
+export function computeDisplay(candles, params, opts = {}) {
   const p = normalizeParams(params);
   const closes = candles.map((c) => c.close);
   const k = p.kd.mode === 'stoch' ? stochTV(candles, p.kd.n, p.kd.m1, p.kd.m2) : kdj(candles, p.kd.n, p.kd.m1, p.kd.m2);
+  const obvV = obv(candles);
   return {
     p,
     ma: p.ma.map((n, i) => ({ n, color: MA_COLORS[i % MA_COLORS.length], v: sma(closes, n) })),
+    ema: p.ema.map((n, i) => ({ n, color: EMA_COLORS[i % EMA_COLORS.length], v: ema(closes, n) })),
     boll: bollinger(closes, p.boll.n, p.boll.k),
     macd: macd(closes, p.macd.f, p.macd.s, p.macd.sig),
     rsi: p.rsi.map((n, i) => ({ n, color: RSI_COLORS[i % RSI_COLORS.length], v: rsi(closes, n) })),
     kd: k,
-    warm: Math.max(...p.ma, p.boll.n, p.macd.s + p.macd.sig, ...p.rsi, p.kd.n),
+    obv: obvV, obvMa: sma(obvV.map((v) => v ?? 0), 20),
+    atr: atr(candles, 14),
+    cci: cci(candles, 20),
+    wr: williamsR(candles, 14),
+    dmi: dmi(candles, 14),
+    sar: sar(candles),
+    vwap: vwap(candles, opts.dayOf),
+    warm: Math.max(...p.ma, ...p.ema, p.boll.n, p.macd.s + p.macd.sig, ...p.rsi, p.kd.n),
   };
 }
 

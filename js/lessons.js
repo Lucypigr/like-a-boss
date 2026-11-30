@@ -1,5 +1,5 @@
 // 指標教室內容 + 小型示意圖
-import { sma, bollinger, rsi, macd, kd, donchian } from './indicators.js';
+import { sma, ema, bollinger, rsi, macd, kd, donchian, obv, cci, williamsR, dmi, sar } from './indicators.js';
 import { rng } from './traders.js';
 
 function synth(seed = 7, n = 110) {
@@ -21,7 +21,7 @@ function svgMini(kind) {
   const closes = cs.map((c) => c.close);
   let lo = Math.min(...cs.map((c) => c.low)), hi = Math.max(...cs.map((c) => c.high));
   if (kind === 'boll') { const b = bollinger(closes); b.upper.forEach((v, i) => { if (v != null) { hi = Math.max(hi, v); lo = Math.min(lo, b.lower[i]); } }); }
-  const isOsc = ['rsi', 'macd', 'kd', 'vol'].includes(kind);
+  const isOsc = ['rsi', 'macd', 'kd', 'vol', 'obv', 'cci', 'wr', 'dmi', 'atr'].includes(kind);
   const priceH = isOsc ? 50 : H - 6;
   const x = (i) => 4 + (i * (W - 8)) / (cs.length - 1);
   const y = (v) => 3 + (hi - v) / (hi - lo) * priceH;
@@ -37,6 +37,9 @@ function svgMini(kind) {
     return `<path d="${d}" fill="none" stroke="${color}" stroke-width="${w}" ${dash ? `stroke-dasharray="${dash}"` : ''}/>`;
   };
   if (kind === 'ma') { s += path(sma(closes, 5), y, '#ffd43b') + path(sma(closes, 20), y, '#ff6bcb'); }
+  if (kind === 'ema') { s += path(sma(closes, 20), y, '#ff6bcb', 1, '3 2') + path(ema(closes, 20), y, '#38d9a9'); }
+  if (kind === 'sar') { sar(cs).forEach((v, i) => { if (v != null) s += `<circle cx="${x(i)}" cy="${y(v)}" r="1.2" fill="#e599f7"/>`; }); }
+  if (kind === 'fib') { const hi2 = Math.max(...closes), lo2 = Math.min(...closes); [0, 0.236, 0.382, 0.5, 0.618, 0.786, 1].forEach((r, j) => { const v = hi2 - (hi2 - lo2) * r; s += `<line x1="0" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="${['#868e96', '#ff6b6b', '#ffa94d', '#ffd43b', '#51cf66', '#4dabf7', '#868e96'][j]}" stroke-dasharray="${r === 0 || r === 1 ? '' : '3 2'}"/>`; }); }
   if (kind === 'boll') { const b = bollinger(closes); s += path(b.upper, y, '#a29bfe') + path(b.mid, y, '#ffa94d', 1, '3 2') + path(b.lower, y, '#a29bfe'); }
   if (kind === 'don') { const d = donchian(cs, 20); s += path(d.upper, y, '#20c997') + path(d.lower, y, '#20c997'); }
   if (isOsc) {
@@ -53,6 +56,13 @@ function svgMini(kind) {
       const mx = Math.max(...vals.map(Math.abs)) || 1; const yy = (v) => top + bh / 2 - (v / mx) * (bh / 2);
       m.hist.forEach((h, i) => { if (h == null) return; s += `<rect x="${x(i) - 1}" y="${Math.min(yy(0), yy(h))}" width="2" height="${Math.abs(yy(h) - yy(0))}" fill="${h >= 0 ? up : dn}" opacity=".7"/>`; });
       s += path(m.dif, yy, '#ffd43b') + path(m.dea, yy, '#4dabf7');
+    } else if (['obv', 'cci', 'wr', 'atr'].includes(kind)) {
+      const arr = kind === 'obv' ? obv(cs) : kind === 'cci' ? cci(cs) : kind === 'wr' ? williamsR(cs) : cs.map((c, i) => (i ? Math.max(c.high - c.low, Math.abs(c.high - cs[i - 1].close), Math.abs(c.low - cs[i - 1].close)) : null));
+      const vals = arr.filter((v) => v != null); const mx = Math.max(...vals), mn = Math.min(...vals);
+      s += path(arr, (v) => top + (mx - v) / ((mx - mn) || 1) * bh, ['#74c0fc', '#63e6be', '#f783ac', '#ff922b'][['obv', 'cci', 'wr', 'atr'].indexOf(kind)]);
+    } else if (kind === 'dmi') {
+      const d = dmi(cs); const yy = (v) => top + (60 - Math.min(60, v)) / 60 * bh;
+      s += path(d.plus, yy, '#51cf66') + path(d.minus, yy, '#ff6b6b') + path(d.adx, yy, '#ffd43b');
     } else if (kind === 'vol') {
       const mx = Math.max(...cs.map((c) => c.volume));
       cs.forEach((c, i) => { const h = (c.volume / mx) * bh; s += `<rect x="${x(i) - 1.3}" y="${top + bh - h}" width="2.6" height="${h}" fill="${c.close >= c.open ? up : dn}" opacity=".7"/>`; });
@@ -113,6 +123,61 @@ export const LESSONS = [
     body: `<p>上軌 = 最近 20 根 K 線的最高價；下軌 = 最近 20 根最低價。傳奇的「海龜交易員」就是用它做突破交易。</p>
     <ul><li>收盤突破 20 根新高 → 做多</li><li>跌破 10 根新低 → 多單出場</li><li>勝率不高，但抓到大趨勢時賺很多</li></ul>`,
     tip: '「截斷虧損，讓利潤奔跑」——趨勢交易者的核心心法。',
+  },
+
+  {
+    id: 'ema', title: '指數移動平均 EMA', en: 'Exponential Moving Average', fig: 'ema',
+    body: `<p>跟 MA 一樣是平均線，但<b>越近的價格權重越大</b>，所以轉彎比 MA 快（圖中綠線是 EMA20，虛線是 MA20）。</p>
+    <ul><li>短線交易者常用 EMA 判斷趨勢，例如 EMA9 / EMA21 交叉</li><li>MACD 就是用兩條 EMA 相減算出來的</li><li>幣安預設 EMA 7/25/99，可在「⚙️ 參數」調整</li></ul>`,
+    tip: 'EMA 反應快、假訊號也比較多；MA 比較穩但比較慢。兩條一起看可以互相確認。',
+  },
+  {
+    id: 'vwap', title: '成交量加權平均價 VWAP', en: 'Volume Weighted Average Price', fig: null,
+    body: `<p>從當天開盤開始，把每根 K 線的價格依成交量加權平均。代表<b>今天所有人的平均成本</b>，每天重新計算。</p>
+    <ul><li>價格在 VWAP 之上：今天買的人大多賺錢，偏多</li><li>價格在 VWAP 之下：偏空</li><li>機構常用 VWAP 當作進出場的參考價</li></ul>`,
+    tip: 'VWAP 是當沖指標，只在 1 小時以下的 K 線顯示。',
+  },
+  {
+    id: 'sar', title: '拋物線 SAR', en: 'Parabolic Stop and Reverse', fig: 'sar',
+    body: `<p>畫在 K 線上下的小點點，用來<b>追蹤停損</b>。點在 K 線下方＝多頭，點在上方＝空頭。</p>
+    <ul><li>價格跌破下方的點 → 多轉空（點跳到上方）</li><li>趨勢越久，點會越來越貼近價格，像逐步上移的停損</li><li>參數：起始 0.02、每次加 0.02、最大 0.2</li></ul>`,
+    tip: '趨勢盤很好用；盤整盤會一直翻來翻去。',
+  },
+  {
+    id: 'obv', title: '能量潮 OBV', en: 'On-Balance Volume', fig: 'obv',
+    body: `<p>收漲的那天把成交量加上去、收跌的那天減掉，累積成一條線。用來看<b>資金是流入還是流出</b>。</p>
+    <ul><li>價格創新高、OBV 也創新高 → 上漲有量支撐</li><li>價格創新高、OBV 沒跟上 → <b>量價背離</b>，小心反轉</li><li>黃線是 OBV 的 20 期均線</li></ul>`,
+    tip: 'OBV 的絕對數字沒意義，重點是方向與背離。',
+  },
+  {
+    id: 'atr', title: '平均真實區間 ATR', en: 'Average True Range', fig: 'atr',
+    body: `<p>最近 14 根 K 線平均每根「波動多大」。它不告訴你方向，只告訴你<b>現在市場有多激烈</b>。</p>
+    <ul><li>用來設停損：例如停損放在進場價 − 2×ATR</li><li>用來決定部位：波動越大，下單越小</li><li>ATR 突然放大，常代表行情要啟動或恐慌出現</li></ul>`,
+    tip: '開槓桿前先看 ATR：如果 ATR 佔價格 3%，開 30 倍槓桿一根 K 線就可能爆倉。',
+  },
+  {
+    id: 'cci', title: '順勢指標 CCI', en: 'Commodity Channel Index', fig: 'cci',
+    body: `<p>看價格偏離「平均價」多少個標準單位，大部分時間落在 −100 ～ +100 之間。</p>
+    <ul><li>突破 +100：進入強勢區，順勢偏多</li><li>跌破 −100：進入弱勢區，順勢偏空</li><li>從極端值回到 ±100 內：可能反轉</li></ul>`,
+    tip: 'CCI 沒有上下限，數值可以到 ±300 以上。',
+  },
+  {
+    id: 'wr', title: '威廉指標 %R', en: 'Williams %R', fig: 'wr',
+    body: `<p>收盤價在最近 14 根 K 線高低區間的位置，範圍 0 ～ −100（跟 KD 的 RSV 概念相同，只是倒過來）。</p>
+    <ul><li>高於 −20：超買區</li><li>低於 −80：超賣區</li><li>反應很快，適合短線</li></ul>`,
+    tip: '強勢行情可以一直停在 −20 以上，不要只因為超買就放空。',
+  },
+  {
+    id: 'dmi', title: '趨向指標 DMI／ADX', en: 'Directional Movement Index', fig: 'dmi',
+    body: `<p>由三條線組成：<b>+DI</b>（多方力道，綠）、<b>−DI</b>（空方力道，紅）、<b>ADX</b>（趨勢強度，黃）。</p>
+    <ul><li>+DI 上穿 −DI：偏多；−DI 上穿 +DI：偏空</li><li>ADX &gt; 25：有明顯趨勢，適合順勢策略</li><li>ADX &lt; 20：盤整，適合逆勢策略</li></ul>`,
+    tip: 'ADX 只看「有沒有趨勢」，不看方向；方向要看 +DI 與 −DI。',
+  },
+  {
+    id: 'fib', title: '斐波那契回撤', en: 'Fibonacci Retracement', fig: 'fib',
+    body: `<p>在一段漲勢（或跌勢）的起點和終點之間，畫出 23.6%、38.2%、50%、61.8%、78.6% 的回撤位置，常被當成<b>支撐與壓力</b>。</p>
+    <ul><li>用法：按「🌀 斐波那契」，先點波段起點、再點終點</li><li>上漲後回檔到 38.2%～61.8% 止跌，常被視為健康的回檔</li><li>跌破 78.6%，原本的趨勢可能結束</li></ul>`,
+    tip: '畫線工具還有「➖ 水平線」標支撐壓力、「📐 趨勢線」連接高點或低點；🗑 清除。畫的線會依標的保存，切換週期也不會消失。',
   },
   {
     id: 'risk', title: '部位與風險管理', en: 'Position Sizing', fig: null,

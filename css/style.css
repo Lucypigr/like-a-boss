@@ -407,3 +407,5 @@ small { font-weight: 500; }
 .search:focus { border-color: var(--accent); }
 .cat-chips { flex-wrap: wrap; margin: 10px 0; display: inline-flex; }
 .asset-grid { max-height: 420px; overflow-y: auto; padding: 2px; }
+.asset > div { min-width: 0; }
+.asset b, .asset small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

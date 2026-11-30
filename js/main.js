@@ -794,7 +794,7 @@ function coachTips(g, rows, myRank, st, mkt) {
   if (winner.id !== 'me') {
     const d = AI_MAP[winner.id];
     tips.push(`本局冠軍是 ${d.avatar} <b>${d.name}</b>，它的策略是「${d.style}」，使用 <b>${d.indicator}</b>。下次可以多留意這個指標！`);
-  } else tips.push('你打敗了所有 AI！試試更長的回合或盲測模式來挑戰自己。');
+  } else tips.push('你打敗了所有 AI！試試其他對戰時長、多標的組合或盲測模式來挑戰自己。');
   if (st.ret < hold - 0.02 && hold > 0) tips.push(`同期「買進持有」（平均分配）可以賺 ${pct(hold)}，比你多。上漲趨勢中，<b>抱得住</b>往往比頻繁進出更重要。`);
   if (hold < -0.05 && st.ret > hold) tips.push(`標的同期下跌 ${pct(hold)}，你成功躲過了大部分跌幅${st.ret > 0 ? '，還賺到錢，太強了' : ''}！`);
   if (st.trades > (g.timeline.length - 1) / 4) tips.push(`你交易了 ${st.trades} 次，手續費共 ${g.cur}${money(st.fees)}。<b>過度交易</b>是散戶最常見的問題，等明確訊號再出手。`);

@@ -53,6 +53,19 @@
           <button class="market-card" data-market="us"><span class="mc-icon">🗽</span><b>美股</b><small>NASDAQ · NYSE · ETF</small></button>
           <button class="market-card" data-market="tw"><span class="mc-icon">🏯</span><b>台股</b><small>上市 · 上櫃 · ETF</small></button>
         </div>
+        <div class="opts opts-top">
+          <div class="opt opt-wide">
+            <label>⏱ 對戰時長（遊戲裡的時間）</label>
+            <div class="seg seg-wrap" id="opt-dur"></div>
+          </div>
+          <div class="opt">
+            <label>🧺 標的模式</label>
+            <div class="seg" id="opt-multi">
+              <button data-v="0" class="on">單一標的 <small>專心操作一檔</small></button>
+              <button data-v="1">多標的組合 <small>2～5 檔自由配置</small></button>
+            </div>
+          </div>
+        </div>
         <div class="asset-head">
           <h3 class="sec-title">選擇標的 <small id="asset-count"></small></h3>
           <input type="search" id="asset-search" class="search" placeholder="🔍 搜尋名稱或代號，例如 台積電、NVDA、BTC" autocomplete="off" />
@@ -61,18 +74,6 @@
         <div class="asset-grid" id="asset-grid"></div>
 
         <div class="opts">
-          <div class="opt">
-            <label>K 線週期</label>
-            <div class="seg" id="opt-tf"></div>
-          </div>
-          <div class="opt">
-            <label>對戰回合（K 線根數）</label>
-            <div class="seg" id="opt-rounds">
-              <button data-v="40">40 <small>快速</small></button>
-              <button data-v="80" class="on">80 <small>標準</small></button>
-              <button data-v="150">150 <small>長期</small></button>
-            </div>
-          </div>
           <div class="opt">
             <label>模式</label>
             <div class="seg" id="opt-mode">
@@ -115,7 +116,7 @@
         </div>
       </div>
       <div class="hud-round">
-        <div class="round-text">回合 <b id="hud-round">0</b> / <span id="hud-total">0</span></div>
+        <div class="round-text">🕒 <b id="hud-round"></b>　<span id="hud-total"></span></div>
         <div class="bar"><i id="hud-bar"></i></div>
       </div>
       <div class="hud-equity">
@@ -127,7 +128,9 @@
 
     <div class="game-main">
       <div class="chart-col">
+        <div class="asset-tabs" id="asset-tabs" hidden></div>
         <div class="chart-tools">
+          <div class="chips tf-chips" id="tf-chips"></div>
           <div class="chips" id="overlay-chips">
             <button data-ov="ma" class="chip on">均線 MA</button>
             <button data-ov="boll" class="chip">布林 BOLL</button>
@@ -185,7 +188,7 @@
         <button class="btn btn-flat" id="btn-flat"><span>平倉</span><small>C</small></button>
       </div>
       <div class="play-btns">
-        <button class="btn btn-next" id="btn-next"><span>下一根 ▶</span><small>空白鍵</small></button>
+        <button class="btn btn-next" id="btn-next"><span>下一步 ▶</span><small>空白鍵</small></button>
         <button class="btn btn-auto" id="btn-auto" title="自動播放 (A)">⏩</button>
       </div>
     </div>
@@ -213,7 +216,8 @@
         <ul id="coach"></ul>
       </div>
       <div class="card">
-        <div class="card-head">🔁 復盤：完整走勢與我的買賣點</div>
+        <div class="card-head" id="replay-title">🔁 復盤：完整走勢與我的買賣點</div>
+        <div class="chips replay-tabs" id="replay-tabs" hidden></div>
         <div id="replay-chart" class="replay-chart"></div>
       </div>
       <div class="page-foot">

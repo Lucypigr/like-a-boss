@@ -1,7 +1,7 @@
-import { loadManifest, loadCandles } from './data.js';
+import { loadManifest, getRows, toCandles, coverage, tfAvailable, tzOffsetFn, clearRangeCache, TF, TF_ORDER, DURATIONS, baseTf } from './data.js';
 import { computeAll, computeDisplay, readDisplaySignals, PRESETS, DEFAULT_PRESET_BY_MARKET, normalizeParams } from './indicators.js';
 import { Account, AI_TRADERS, rng, FEE } from './traders.js';
-import { GameChart, priceFmt, volFmt, COLORS } from './chart.js';
+import { GameChart, priceFmt, volFmt, fmtLocal, COLORS } from './chart.js';
 import { LESSONS, lessonHTML } from './lessons.js';
 import { sfx, setSound } from './sound.js';
 
@@ -68,6 +68,7 @@ function show(id) {
   $$('.screen').forEach((s) => s.classList.toggle('active', s.id === 'screen-' + id));
   window.scrollTo(0, 0);
   if (id === 'home') renderHome();
+  if (id === 'setup') { $('#setup-step1').hidden = false; $('#setup-step2').hidden = true; $('#step2').classList.remove('on'); if (manifest) renderAssets(); }
   if (id === 'school') renderSchool();
   if (id === 'records') renderRecords();
   if (id !== 'game') stopAuto();
@@ -102,7 +103,7 @@ function renderHome() {
 }
 
 // ---------------- 設定頁 ----------------
-const setup = { market: 'crypto', cat: '全部', q: '', asset: null, tf: '1d', rounds: 80, mode: 'open', short: true, ais: ['ma', 'rsi', 'macd', 'hold'] };
+const setup = { market: 'crypto', cat: '全部', q: '', multi: false, asset: 'random', assets: [], dur: 'month', mode: 'open', short: true, ais: ['ma', 'rsi', 'macd', 'hold'] };
 
 function segBind(el, cb) {
   el.addEventListener('click', (e) => {
@@ -111,6 +112,7 @@ function segBind(el, cb) {
     sfx('click'); cb(b.dataset.v);
   });
 }
+const durOk = (a, dur) => !!coverage(a, baseTf(a, dur));
 function renderAssets() {
   $$('.market-card').forEach((c) => c.classList.toggle('on', c.dataset.market === setup.market));
   const all = manifest.assets.filter((a) => a.market === setup.market);
@@ -120,28 +122,50 @@ function renderAssets() {
   const q = setup.q.trim().toLowerCase();
   const list = all.filter((a) => (setup.cat === '全部' || a.cat === setup.cat) &&
     (!q || [a.name, a.ticker, a.id, a.exchange].some((x) => String(x).toLowerCase().includes(q))));
+  setup.assets = setup.assets.filter((id) => all.find((a) => a.id === id));
   if (setup.asset !== 'random' && !all.find((a) => a.id === setup.asset)) setup.asset = 'random';
-  $('#asset-count').textContent = `（共 ${all.length} 檔${list.length !== all.length ? `，顯示 ${list.length} 檔` : ''}）`;
-  $('#asset-grid').innerHTML = `<button class="asset random ${setup.asset === 'random' ? 'on' : ''}" data-id="random"><span class="ai">🎲</span><div><b>隨機抽一檔</b><small>${setup.cat === '全部' ? '考驗臨場判斷' : `從「${esc(setup.cat)}」抽`}</small></div></button>` +
-    list.map((a) => `<button class="asset ${setup.asset === a.id ? 'on' : ''}" data-id="${esc(a.id)}"><span class="ai">${a.icon}</span><div><b>${esc(a.name)}</b><small>${esc(a.ticker)} · ${esc(a.exchange)}</small></div></button>`).join('') +
+  const on = (id) => (setup.multi ? (id === 'random' ? setup.assets.length === 0 : setup.assets.includes(id)) : setup.asset === id);
+  $('#asset-count').textContent = setup.multi
+    ? `（已選 ${setup.assets.length} / 5 檔${setup.assets.length ? '' : '，不選就隨機 3 檔'}）`
+    : `（共 ${all.length} 檔${list.length !== all.length ? `，顯示 ${list.length} 檔` : ''}）`;
+  $('#asset-grid').innerHTML = `<button class="asset random ${on('random') ? 'on' : ''}" data-id="random"><span class="ai">🎲</span><div><b>${setup.multi ? '隨機 3 檔' : '隨機抽一檔'}</b><small>${setup.cat === '全部' ? '考驗臨場判斷' : `從「${esc(setup.cat)}」抽`}</small></div></button>` +
+    list.map((a) => {
+      const ok = durOk(a, setup.dur);
+      return `<button class="asset ${on(a.id) ? 'on' : ''} ${ok ? '' : 'na'}" data-id="${esc(a.id)}" ${ok ? '' : `title="這檔沒有${DURATIONS[setup.dur].label}所需的資料"`}><span class="ai">${a.icon}</span><div><b>${esc(a.name)}</b><small>${esc(a.ticker)} · ${esc(a.exchange)}</small></div>${setup.multi ? '<span class="tick"></span>' : ''}</button>`;
+    }).join('') +
     (list.length ? '' : '<div class="empty" style="grid-column:1/-1">找不到符合的標的</div>');
-  renderTf();
+  renderDur();
 }
 $('#cat-chips').addEventListener('click', (e) => { const c = e.target.closest('.chip'); if (!c) return; sfx('click'); setup.cat = c.dataset.cat; renderAssets(); });
 $('#asset-search').addEventListener('input', (e) => { setup.q = e.target.value; renderAssets(); });
-function renderTf() {
-  const list = manifest.assets.filter((a) => a.market === setup.market);
-  const a = list.find((x) => x.id === setup.asset);
-  const tfs = a ? Object.entries(a.timeframes) : setup.market === 'crypto' ? [['1d', { label: '日K' }], ['4h', { label: '4小時K' }]] : [['1d', { label: '日K' }]];
-  if (!tfs.find(([k]) => k === setup.tf)) setup.tf = '1d';
-  $('#opt-tf').innerHTML = tfs.map(([k, v]) => `<button data-v="${k}" class="${k === setup.tf ? 'on' : ''}">${v.label}</button>`).join('');
+function renderDur() {
+  const kind = setup.market === 'crypto' ? 'crypto' : 'stock';
+  $('#opt-dur').innerHTML = Object.entries(DURATIONS).map(([k, d]) => `<button data-v="${k}" class="${k === setup.dur ? 'on' : ''}">${d.label}<small>${d.sub}・每步 ${TF[d.base[kind]].step}</small></button>`).join('');
 }
-$('#market-tabs').addEventListener('click', (e) => { const c = e.target.closest('.market-card'); if (!c) return; sfx('click'); setup.market = c.dataset.market; setup.asset = 'random'; setup.cat = '全部'; setup.q = ''; $('#asset-search').value = ''; renderAssets(); });
-$('#asset-grid').addEventListener('click', (e) => { const b = e.target.closest('.asset'); if (!b) return; sfx('click'); setup.asset = b.dataset.id; renderAssets(); });
-segBind($('#opt-tf'), (v) => (setup.tf = v));
-segBind($('#opt-rounds'), (v) => (setup.rounds = +v));
+$('#market-tabs').addEventListener('click', (e) => { const c = e.target.closest('.market-card'); if (!c) return; sfx('click'); setup.market = c.dataset.market; setup.asset = 'random'; setup.assets = []; setup.cat = '全部'; setup.q = ''; $('#asset-search').value = ''; renderAssets(); });
+$('#asset-grid').addEventListener('click', (e) => {
+  const b = e.target.closest('.asset'); if (!b) return;
+  if (b.classList.contains('na')) { toast2(`這檔沒有「${DURATIONS[setup.dur].label}」需要的資料，換個時長試試`); sfx('error'); return; }
+  sfx('click');
+  const id = b.dataset.id;
+  if (!setup.multi) setup.asset = id;
+  else if (id === 'random') setup.assets = [];
+  else {
+    const i = setup.assets.indexOf(id);
+    if (i >= 0) setup.assets.splice(i, 1);
+    else { if (setup.assets.length >= 5) setup.assets.shift(); setup.assets.push(id); }
+  }
+  renderAssets();
+});
+segBind($('#opt-dur'), (v) => { setup.dur = v; renderAssets(); });
+segBind($('#opt-multi'), (v) => { setup.multi = v === '1'; renderAssets(); });
 segBind($('#opt-mode'), (v) => (setup.mode = v));
 segBind($('#opt-short'), (v) => (setup.short = v === '1'));
+// 設定頁用的小提示（不在遊戲畫面）
+function toast2(text) {
+  const t = document.createElement('div'); t.className = 'toast toast-fixed'; t.textContent = text;
+  document.body.appendChild(t); setTimeout(() => t.remove(), 2700);
+}
 
 function renderAIs() {
   $('#ai-grid').innerHTML = AI_TRADERS.map((a) => `
@@ -164,205 +188,360 @@ $('#btn-random-ai').onclick = () => { const ids = AI_TRADERS.map((a) => a.id).so
 $('#btn-to-step2').onclick = () => { sfx('click'); $('#setup-step1').hidden = true; $('#setup-step2').hidden = false; $('#step2').classList.add('on'); renderAIs(); window.scrollTo(0, 0); };
 $('#btn-back-step1').onclick = () => { sfx('click'); $('#setup-step1').hidden = false; $('#setup-step2').hidden = true; $('#step2').classList.remove('on'); };
 $('#btn-start').onclick = () => {
-  const list = manifest.assets.filter((a) => a.market === setup.market && a.timeframes[setup.tf] && (setup.cat === '全部' || a.cat === setup.cat));
-  const asset = setup.asset === 'random' ? list[Math.floor(Math.random() * list.length)] : list.find((a) => a.id === setup.asset) || list[0];
-  startGame({ asset, tf: setup.tf, rounds: setup.rounds, blind: setup.mode === 'blind', allowShort: setup.short, ais: [...setup.ais], seed: Math.floor(Math.random() * 1e9) });
+  const pool = manifest.assets.filter((a) => a.market === setup.market && durOk(a, setup.dur) && (setup.cat === '全部' || a.cat === setup.cat));
+  const shuffle = (arr) => arr.map((x) => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map((p) => p[1]);
+  let assets;
+  if (setup.multi) assets = setup.assets.length ? setup.assets.map((id) => manifest.assets.find((a) => a.id === id)) : shuffle(pool).slice(0, 3);
+  else assets = [setup.asset === 'random' ? shuffle(pool)[0] : manifest.assets.find((a) => a.id === setup.asset)];
+  if (!assets.length || assets.some((a) => !a)) { toast2('這個分類沒有符合的標的'); return; }
+  startGame({ assets, dur: setup.dur, blind: setup.mode === 'blind', allowShort: setup.short, ais: [...setup.ais], seed: Math.floor(Math.random() * 1e9) });
 };
 $('#btn-daily').onclick = () => {
   sfx('click');
   const key = todayKey(); const r = rng(+key * 7 + 13);
-  const list = manifest.assets.filter((a) => a.timeframes['1d']);
+  const list = manifest.assets.filter((a) => durOk(a, 'month'));
   const asset = list[Math.floor(r() * list.length)];
-  startGame({ asset, tf: '1d', rounds: 80, blind: true, allowShort: true, ais: ['ma', 'rsi', 'macd', 'turtle', 'quant'], seed: +key, daily: key });
+  startGame({ assets: [asset], dur: 'month', blind: true, allowShort: true, ais: ['ma', 'rsi', 'macd', 'turtle', 'quant'], seed: +key, daily: key });
 };
 
 // ---------------- 遊戲核心 ----------------
+// 遊戲時鐘以「真實時間」推進：每按一次下一步，時間往前走一根基準 K 棒（例如當沖 15 分鐘）。
+// 玩家可以隨時切換要看的 K 線週期；較大週期最後一根 K 棒會像實際盯盤一樣，隨時間即時變動。
 let game = null;
 let chart = null;
 let autoTimer = null;
 
+const lowerBound = (arr, t) => { let lo = 0, hi = arr.length; while (lo < hi) { const m = (lo + hi) >> 1; if (arr[m].time < t) lo = m + 1; else hi = m; } return lo; };
+const lastLE = (arr, t) => lowerBound(arr, t + 1) - 1;
+const assetLabel = (g, a) => (g.cfg.blind ? `標的 ${'ABCDE'[a]}` : g.A[a].asset.name);
+const assetIcon = (g, a) => (g.cfg.blind ? '❓' : g.A[a].asset.icon);
+
 async function startGame(cfg) {
-  loading(true, `載入 ${cfg.blind ? '神秘標的' : cfg.asset.name} 的 K 線…`);
-  let data;
-  try { data = await loadCandles(cfg.asset, cfg.tf); }
-  catch (e) { loading(false); modal(`<h2>😵 資料載入失敗</h2><p>${esc(e.message)}，請換一檔標的試試。</p>`); return; }
-  loading(false);
-
-  const candles = data.candles;
-  const ind = computeAll(candles);
-  const disp = computeDisplay(candles, currentParams(cfg.asset.market));
-  // 開局前保留足夠歷史，讓圖上最左邊的指標也已完全收斂，數值與看盤軟體一致
-  let WARM = 160 + Math.max(disp.warm, 400);
-  WARM = Math.max(100, Math.min(WARM, candles.length - cfg.rounds - 1));
+  const kind = cfg.assets[0].market === 'crypto' ? 'crypto' : 'stock';
+  const dur = DURATIONS[cfg.dur];
+  const btf = dur.base[kind]; const bsec = TF[btf].sec;
   const r = rng(cfg.seed);
-  const maxStart = candles.length - cfg.rounds - 1;
-  const rounds = maxStart < WARM ? Math.max(20, candles.length - WARM - 1) : cfg.rounds;
-  const start = maxStart < WARM ? WARM : WARM + Math.floor(r() * (maxStart - WARM + 1));
-  const isTW = cfg.asset.market === 'tw';
-  const cash = isTW ? 1_000_000 : 100_000;
+  loading(true, `載入 ${cfg.blind ? '神秘標的' : cfg.assets.map((a) => a.name).join('、')} 的 K 線…`);
+  try {
+    clearRangeCache();
+    // 1) 決定比賽時間窗
+    const covs = cfg.assets.map((a) => coverage(a, btf));
+    if (covs.some((c) => !c)) throw new Error(`有標的沒有「${dur.label}」需要的 ${TF[btf].long} 資料`);
+    // 開賽前要有多少歷史：日K 450 天；股票 1 小時 120 天、5 分 9 天；加密貨幣 620 根
+    const warmSec = btf === '1d' ? 450 * 86400 : kind === 'stock' ? (btf === '1h' ? 120 : 9) * 86400 : Math.max(8 * 86400, 620 * bsec);
+    const durSec = dur.days * 86400;
+    const earliest = Math.max(...covs.map((c) => c.from)) + warmSec;
+    const latest = Math.min(...covs.map((c) => c.to)) - durSec - bsec;
+    if (latest <= earliest) throw new Error(`歷史資料不夠長，沒辦法玩「${dur.label}」`);
+    let pick = earliest + Math.floor(r() * (latest - earliest));
+    let ws, we;
+    if (kind === 'crypto') {
+      const off = tzOffsetFn(cfg.assets[0]);
+      ws = cfg.dur === 'day' ? Math.floor((pick + off(pick)) / 86400) * 86400 - off(pick) : Math.floor(pick / 86400) * 86400;
+      we = ws + durSec;
+    }
+    // 2) 載入每檔標的的基準 K 線（含開賽前的歷史，給 AI 算指標用）
+    const A = [];
+    for (const asset of cfg.assets) {
+      const from = (ws ?? pick) - warmSec;
+      const to = (we ?? pick + durSec + 3 * 86400) + bsec;
+      const rows = await getRows(asset, btf, from, to);
+      A.push({ asset, base: toCandles(rows), off: tzOffsetFn(asset), views: {} });
+    }
+    if (kind === 'stock') {
+      // 股票：從選中的那天開盤開始；當沖只玩那一個交易日
+      const b0 = A[0].base; const off = A[0].off;
+      let i0 = lowerBound(b0, pick); if (i0 >= b0.length) throw new Error('找不到交易日');
+      const dayOf = (t) => Math.floor((t + off(t)) / 86400);
+      while (i0 > 0 && dayOf(b0[i0 - 1].time) === dayOf(b0[i0].time)) i0--; // 從那天開盤開始
+      ws = b0[i0].time;
+      if (cfg.dur === 'day') {
+        const day = dayOf(ws);
+        let j = i0; while (j + 1 < b0.length && dayOf(b0[j + 1].time) === day) j++;
+        we = b0[j].time + bsec;
+      } else we = ws + durSec;
+    }
+    // 3) 時間軸：所有標的的基準 K 棒時間（聯集）
+    const set = new Set();
+    for (const x of A) for (const c of x.base) if (c.time >= ws && c.time < we) set.add(c.time);
+    const timeline = [...set].sort((p, q) => p - q);
+    if (timeline.length < 4) throw new Error('這段時間的資料太少');
+    for (const x of A) {
+      x.ind = computeAll(x.base);
+      x.idx = timeline.map((t) => lastLE(x.base, t));
+      if (x.idx[0] < 30) throw new Error('開賽前的歷史資料不足');
+    }
 
-  game = {
-    cfg, candles, ind, disp, start, end: start + rounds, i: start, rounds, source: data.source,
-    cur: isTW ? 'NT$' : '$', cash, over: false,
-    me: new Account('me', cash),
-    ais: cfg.ais.map((id) => ({ def: AI_MAP[id], acc: new Account(id, cash), rand: rng(cfg.seed + id.length * 97) })),
-    step: 0.5, focus: null, lastRank: null,
-  };
+    const market = cfg.assets[0].market;
+    const isTW = market === 'tw';
+    const cash = isTW ? 1_000_000 : 100_000;
+    const n = A.length;
+    game = {
+      cfg, A, n, kind, btf, bsec, ws, we, timeline, k: 0, market,
+      cur: isTW ? 'NT$' : '$', cash, over: false,
+      me: new Account('me', cash, n),
+      ais: cfg.ais.map((id) => ({ def: AI_MAP[id], acc: new Account(id, cash, n), rand: rng(cfg.seed + id.length * 97) })),
+      step: 0.5, focus: null, lastRank: null, sel: 0, tf: dur.view[kind],
+      params: currentParams(market),
+    };
+    await ensureView(0, game.tf);
+  } catch (e) {
+    loading(false); game = null;
+    modal(`<h2>😵 沒辦法開始</h2><p>${esc(e.message)}</p><p>可以換一檔標的或換一個對戰時長試試。</p>`);
+    return;
+  }
+  loading(false);
+  const g = game;
 
   // HUD
-  const a = cfg.asset;
-  $('#hud-icon').textContent = cfg.blind ? '❓' : a.icon;
-  $('#hud-name').textContent = cfg.blind ? '神秘標的 ???' : `${a.name} ${a.ticker}`;
-  $('#hud-meta').textContent = `${MARKET_NAME[a.market]} · ${a.timeframes[cfg.tf].label} · ${cfg.blind ? '盲測模式' : data.source}${cfg.daily ? ' · 每日挑戰' : ''}`;
-  updateParamChip();
-  $('#hud-total').textContent = rounds;
-  $('#sell-label').textContent = cfg.allowShort ? '賣出/空' : '賣出';
+  const a0 = g.A[0].asset;
+  $('#hud-icon').textContent = g.cfg.blind ? '❓' : g.n > 1 ? '🧺' : a0.icon;
+  $('#hud-name').textContent = g.cfg.blind ? (g.n > 1 ? `神秘組合（${g.n} 檔）` : '神秘標的 ???') : g.n > 1 ? `組合：${g.A.map((x) => x.asset.name).join('、')}` : `${a0.name} ${a0.ticker}`;
+  $('#hud-meta').textContent = `${MARKET_NAME[g.market]} · ${DURATIONS[g.cfg.dur].label}（每步 ${TF[g.btf].step}）${g.cfg.blind ? ' · 盲測' : ''}${g.cfg.daily ? ' · 每日挑戰' : ''}`;
+  $('#sell-label').textContent = g.cfg.allowShort ? '賣出/空' : '賣出';
   $('#feed').innerHTML = '';
   $$('#opt-step button').forEach((b) => b.classList.toggle('on', b.dataset.v === '0.5'));
+  updateParamChip();
 
   show('game');
-  const from = Math.max(0, start - 160);
-  game.from = from;
-  buildChart();
+  renderAssetTabs();
+  renderTfChips();
+  rebuildChart();
 
-  sysMsg(`🔔 比賽開始！共 ${rounds} 根 K 線，起始資金 ${game.cur}${money(cash)}。前面 ${start - from} 根是歷史走勢，給你參考。`);
-  game.ais.forEach((x) => feedMsg(x.def, x.def.intro.replace(/[「」]/g, ''), null));
+  sysMsg(`🔔 比賽開始！${DURATIONS[g.cfg.dur].label}，共 ${g.timeline.length - 1} 步，每步 ${TF[g.btf].step}。起始資金 ${g.cur}${money(g.cash)}。上方可以切換 K 線週期，自己決定看短線還是長線。`);
+  g.ais.forEach((x) => feedMsg(x.def, x.def.intro.replace(/[「」]/g, ''), null));
   aiTurn(true);
   markAll();
   renderAll();
   $('#btn-next').classList.add('pulse');
-
   if (!profile.tutorial) showTutorial();
 }
 
-function buildChart(keepRange) {
+// 載入某檔標的某週期的 K 線（含足夠的歷史，讓指標與看盤軟體一致）
+async function ensureView(a, tf) {
+  const g = game; const x = g.A[a];
+  if (x.views[tf]) return x.views[tf];
+  const sec = TF[tf].sec;
+  const rows = await getRows(x.asset, tf, g.ws - Math.max(620 * sec, 8 * 86400), g.we + sec);
+  x.views[tf] = toCandles(rows);
+  return x.views[tf];
+}
+function tfList(a) {
   const g = game;
-  const range = keepRange && chart ? chart.getRange() : null;
+  return TF_ORDER.filter((tf) => tfAvailable(g.A[a].asset, tf, g.ws, g.we) || g.A[a].views[tf]);
+}
+
+const nowT = () => game.timeline[game.k] + game.bsec; // 目前時間（這一步的 K 棒剛收完）
+function prices() { const g = game; return g.A.map((x) => x.base[x.idx[g.k]].close); }
+
+// 依目前時間組出畫面上的 K 線：已收完的 K 棒 + 正在形成的最後一根
+function viewBars(a, tf) {
+  const g = game; const x = g.A[a]; const rows = x.views[tf]; const T = nowT(); const sec = TF[tf].sec;
+  let n = lowerBound(rows, T - sec + 1);
+  while (n > 0 && rows[n - 1].time + sec > T) n--;
+  const bars = rows.slice(0, n);
+  const nx = rows[n];
+  if (nx && nx.time < T) {
+    const b = x.base; let i = lowerBound(b, nx.time); const end = x.idx[g.k];
+    if (i <= end) {
+      const f = { time: nx.time, open: b[i].open, high: b[i].high, low: b[i].low, close: b[i].close, volume: 0 };
+      for (; i <= end; i++) { f.high = Math.max(f.high, b[i].high); f.low = Math.min(f.low, b[i].low); f.close = b[i].close; f.volume += b[i].volume; }
+      bars.push(f);
+    }
+  }
+  return bars;
+}
+function computeView() {
+  const g = game;
+  const bars = viewBars(g.sel, g.tf);
+  g.view = { bars, disp: computeDisplay(bars, g.params), ind: computeAll(bars) };
+  return g.view;
+}
+
+function rebuildChart() {
+  const g = game;
   if (chart) chart.remove();
-  chart = new GameChart($('#chart'), { up: cssVar('--up'), down: cssVar('--down'), intraday: g.cfg.tf !== '1d', blind: g.cfg.blind, baseIndex: g.start, disp: g.disp, ind: g.ind });
-  chart.load(g.candles, g.from, g.i);
+  const x = g.A[g.sel];
+  chart = new GameChart($('#chart'), { up: cssVar('--up'), down: cssVar('--down'), intraday: TF[g.tf].sec < 86400, offset: x.off, blind: g.cfg.blind, blindStart: g.ws, params: g.params });
+  const v = computeView();
+  chart.setAll(v.bars, v.disp, v.ind);
   $$('#overlay-chips .chip').forEach((c) => chart.setOverlay(c.dataset.ov, c.classList.contains('on')));
   chart.setSub($('#sub-chips .chip.on').dataset.sub);
   chart.onCrosshair(renderLegend);
-  $('#sub-chips .chip[data-sub=kd]').textContent = g.disp.p.kdName;
-  if (range) chart.setRange(range);
+  $('#sub-chips .chip[data-sub=kd]').textContent = g.params.kdName;
+  updateMarkers();
 }
 
+function renderTfChips() {
+  const g = game; const list = tfList(g.sel);
+  $('#tf-chips').innerHTML = list.map((tf) => `<button class="chip ${tf === g.tf ? 'on' : ''}" data-tf="${tf}">${TF[tf].label}</button>`).join('');
+}
+$('#tf-chips').addEventListener('click', async (e) => {
+  const c = e.target.closest('.chip'); if (!c || !game) return;
+  const tf = c.dataset.tf; if (tf === game.tf) return;
+  sfx('click'); stopAuto();
+  try { loading(true, `載入 ${TF[tf].long}…`); await ensureView(game.sel, tf); }
+  catch (err) { loading(false); toast(`😵 ${err.message}`, ''); return; }
+  loading(false);
+  game.tf = tf; renderTfChips(); rebuildChart(); renderAll();
+});
+
+function renderAssetTabs() {
+  const g = game; const el = $('#asset-tabs');
+  el.hidden = g.n < 2;
+  if (g.n < 2) return;
+  const p = prices();
+  el.innerHTML = g.A.map((x, a) => {
+    const p0 = x.base[x.idx[0]].close; const chg = p[a] / p0 - 1;
+    const ex = g.me.exposure(a, p);
+    const pos = Math.abs(ex) < 0.005 ? '' : `<em class="${ex > 0 ? 'pos-t' : 'neg-t'}">${ex > 0 ? '多' : '空'}${Math.round(Math.abs(ex) * 100)}%</em>`;
+    return `<button class="atab ${a === g.sel ? 'on' : ''}" data-a="${a}"><span>${assetIcon(g, a)}</span><b>${esc(assetLabel(g, a))}</b><small class="${chg >= 0 ? 'pos-t' : 'neg-t'}">${pct(chg, 1)}</small>${pos}</button>`;
+  }).join('');
+}
+$('#asset-tabs').addEventListener('click', async (e) => {
+  const b = e.target.closest('.atab'); if (!b || !game) return;
+  const a = +b.dataset.a; if (a === game.sel) return;
+  sfx('click');
+  try { loading(true, '載入 K 線…'); if (!tfList(a).includes(game.tf)) game.tf = DURATIONS[game.cfg.dur].view[game.kind]; await ensureView(a, game.tf); }
+  catch (err) { loading(false); toast(`😵 ${err.message}`, ''); return; }
+  loading(false);
+  game.sel = a; renderAssetTabs(); renderTfChips(); rebuildChart(); renderAll();
+});
+
 function updateParamChip() {
-  const k = presetKey(game ? game.cfg.asset.market : 'crypto');
+  const k = presetKey(game ? game.market : 'crypto');
   $('#btn-params').textContent = `⚙️ 參數：${k === 'custom' ? '自訂' : PRESETS[k].label}`;
 }
 
 // 遊戲中更換指標參數：重算指標並重畫圖
 function applyParamsInGame() {
   if (!game || game.over) return;
-  game.disp = computeDisplay(game.candles, currentParams(game.cfg.asset.market));
-  buildChart(true);
-  updateMarkers();
+  game.params = currentParams(game.market);
+  rebuildChart();
   updateParamChip();
   renderAll();
 }
 
-function price() { return game.candles[game.i].close; }
-
 function markAll() {
-  const p = price();
+  const p = prices();
   game.me.mark(p);
   game.ais.forEach((x) => x.acc.mark(p));
 }
 
+// AI：每檔標的各自用自己的策略判斷，資金平均分配
 function aiTurn(first = false) {
-  const { i, candles, ind } = game; const p = price();
-  for (const x of game.ais) {
-    const pos = x.acc.exposure(p);
-    const d = x.def.decide({ i, c: candles, ind, pos: Math.abs(pos) < 1e-9 ? 0 : pos, first, rand: x.rand });
-    if (!d) continue;
-    const t = x.acc.setExposure(d.target, p, i, candles[i].time);
-    if (t) { feedMsg(x.def, d.say, t); if (game.focus === x.def.id) updateMarkers(); }
+  const g = game; const p = prices(); const t = g.timeline[g.k]; const w = 1 / g.n;
+  for (const x of g.ais) {
+    for (let a = 0; a < g.n; a++) {
+      const X = g.A[a]; const i = X.idx[g.k];
+      if (X.base[i].time !== t && !first) continue; // 這檔這一步沒有新 K 棒
+      const pos = x.acc.exposure(a, p) / w;
+      const d = x.def.decide({ i, c: X.base, ind: X.ind, pos: Math.abs(pos) < 1e-6 ? 0 : pos, first, rand: x.rand });
+      if (!d) continue;
+      const tr = x.acc.setExposure(a, d.target * w, p, nowT());
+      if (tr) feedMsg(x.def, (g.n > 1 ? `【${assetLabel(g, a)}】` : '') + d.say, tr);
+    }
   }
+  if (g.focus) updateMarkers();
 }
 
-function nextCandle() {
-  if (!game || game.over) return;
-  if (game.i >= game.end) return finishGame();
-  game.i++;
-  chart.reveal(game.i);
+function nextStep() {
+  const g = game;
+  if (!g || g.over) return;
+  if (g.k >= g.timeline.length - 1) return finishGame();
+  g.k++;
   markAll();
   aiTurn();
+  const v = computeView();
+  chart.updateTail(v.bars, v.disp, v.ind);
   sfx('tick');
   $('#btn-next').classList.remove('pulse');
   renderAll();
-  if (game.i >= game.end) { stopAuto(); setTimeout(finishGame, 700); }
+  if (g.k >= g.timeline.length - 1) { stopAuto(); setTimeout(finishGame, 700); }
 }
 
 function playerTrade(kind) {
-  if (!game || game.over) return;
-  const p = price();
-  const cur = game.me.exposure(p);
-  const minE = game.cfg.allowShort ? -1 : 0;
+  const g = game;
+  if (!g || g.over) return;
+  const p = prices(); const a = g.sel;
+  const cur = g.me.exposure(a, p);
+  const minE = g.cfg.allowShort ? -1 : 0;
   let target;
-  if (kind === 'buy') target = Math.min(1, Math.round((cur + game.step) * 4) / 4);
-  else if (kind === 'sell') target = Math.max(minE, Math.round((cur - game.step) * 4) / 4);
+  if (kind === 'buy') target = Math.min(1, Math.round((cur + g.step) * 4) / 4);
+  else if (kind === 'sell') target = Math.max(minE, Math.round((cur - g.step) * 4) / 4);
   else target = 0;
-  const t = game.me.setExposure(target, p, game.i, game.candles[game.i].time);
+  const t = g.me.setExposure(a, target, p, nowT());
   if (!t) {
-    toast(kind === 'buy' ? '已經滿倉做多囉！' : kind === 'sell' ? (game.cfg.allowShort ? '已經滿倉放空囉！' : '手上沒有部位可以賣') : '目前沒有部位', '');
+    const room = 1 - (g.me.gross(p) - Math.abs(cur));
+    toast(kind === 'flat' ? '目前沒有部位' : room < 0.02 ? '資金都用完了，先賣掉其他標的吧！' : kind === 'buy' ? '已經滿倉做多囉！' : g.cfg.allowShort ? '已經滿倉放空囉！' : '手上沒有部位可以賣', '');
     sfx('error'); return;
   }
   sfx(t.side === 'buy' ? 'buy' : 'sell');
-  const label = target > 0 ? `做多 ${Math.round(target * 100)}%` : target < 0 ? `放空 ${Math.round(-target * 100)}%` : '平倉空手';
-  toast(`${t.side === 'buy' ? '🟢 買進' : '🔴 賣出'} @ ${priceFmt(p)} → ${label}`, t.side);
-  feedMsg({ name: '你', avatar: '😎', color: cssVar('--accent') }, label, t);
+  const after = g.me.exposure(a, p);
+  const label = Math.abs(after) < 0.005 ? '平倉空手' : after > 0 ? `做多 ${Math.round(after * 100)}%` : `放空 ${Math.round(-after * 100)}%`;
+  toast(`${t.side === 'buy' ? '🟢 買進' : '🔴 賣出'}${g.n > 1 ? ` ${assetLabel(g, a)}` : ''} @ ${priceFmt(p[a])} → ${label}`, t.side);
+  feedMsg({ name: '你', avatar: '😎', color: cssVar('--accent') }, (g.n > 1 ? `【${assetLabel(g, a)}】` : '') + label, t);
   updateMarkers();
   renderAll();
 }
 
 // ---------------- 畫面更新 ----------------
+function clockText(t) {
+  const g = game; const off = g.A[0].off;
+  if (g.cfg.blind) {
+    const day = Math.floor((t - g.ws) / 86400) + 1; const d = new Date((t + off(t)) * 1000);
+    return `第 ${day} 天${g.bsec < 86400 ? ` ${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}` : ''}`;
+  }
+  return fmtLocal(t + off(t), g.bsec < 86400);
+}
 function renderAll() {
-  const g = game; const p = price();
-  const done = g.i - g.start;
-  $('#hud-round').textContent = done;
-  $('#hud-bar').style.width = `${(done / g.rounds) * 100}%`;
+  const g = game; const p = prices();
+  const total = g.timeline.length - 1;
+  $('#hud-round').textContent = clockText(g.bsec < 86400 ? nowT() : g.timeline[g.k]);
+  $('#hud-total').textContent = `${g.k} / ${total} 步`;
+  $('#hud-bar').style.width = `${(g.k / total) * 100}%`;
   const eq = g.me.equity(p); const ret = eq / g.cash - 1;
   $('#hud-equity').textContent = g.cur + money(eq);
   const rEl = $('#hud-ret'); rEl.textContent = pct(ret); rEl.className = 'ret ' + (ret >= 0 ? 'pos' : 'neg');
 
-  // 部位
-  const ex = g.me.exposure(p);
+  // 目前標的的部位
+  const a = g.sel; const ex = g.me.exposure(a, p);
   const fill = $('#pos-fill');
   const w = Math.min(50, Math.abs(ex) * 50);
   fill.style.left = ex >= 0 ? '50%' : `${50 - w}%`;
   fill.style.width = `${w}%`;
   fill.style.background = ex >= 0 ? 'var(--up)' : 'var(--down)';
-  $('#pos-text').textContent = Math.abs(ex) < 0.005 ? '空手' : ex > 0 ? `做多 ${Math.round(ex * 100)}%` : `放空 ${Math.round(-ex * 100)}%`;
-  const pnlEl = $('#pos-pnl');
-  if (g.me.units !== 0) {
-    const unreal = g.me.units > 0 ? p / g.me.openCost - 1 : g.me.openCost / p - 1;
-    pnlEl.innerHTML = `成本 ${priceFmt(g.me.openCost)} <span class="${unreal >= 0 ? 'pos-t' : 'neg-t'}">${pct(unreal)}</span>`;
-    chart.setCostLine(g.me.openCost, g.me.units > 0 ? '多單成本' : '空單成本');
+  const gross = g.me.gross(p);
+  $('#pos-text').textContent = (g.n > 1 ? `${assetLabel(g, a)} ` : '') + (Math.abs(ex) < 0.005 ? '空手' : ex > 0 ? `做多 ${Math.round(ex * 100)}%` : `放空 ${Math.round(-ex * 100)}%`) + (g.n > 1 ? `（總 ${Math.round(gross * 100)}%）` : '');
+  const pnlEl = $('#pos-pnl'); const P = g.me.pos[a];
+  if (P.units !== 0) {
+    const unreal = P.units > 0 ? p[a] / P.cost - 1 : P.cost / p[a] - 1;
+    pnlEl.innerHTML = `成本 ${priceFmt(P.cost)} <span class="${unreal >= 0 ? 'pos-t' : 'neg-t'}">${pct(unreal)}</span>`;
+    chart.setCostLine(P.cost, P.units > 0 ? '多單成本' : '空單成本');
   } else { pnlEl.textContent = ''; chart.setCostLine(null); }
-  $('#btn-sell').disabled = !g.cfg.allowShort && g.me.units <= 0;
+  $('#btn-sell').disabled = !g.cfg.allowShort && P.units <= 0;
 
+  if (g.n > 1) renderAssetTabs();
   renderRanking();
   renderHelper();
-  renderLegend(g.i);
+  renderLegend(g.view.bars.length - 1);
 }
 
 function standings() {
-  const p = price();
+  const p = prices();
   const rows = [{ id: 'me', name: '你', avatar: '😎', color: cssVar('--accent'), acc: game.me }]
     .concat(game.ais.map((x) => ({ id: x.def.id, name: x.def.name, avatar: x.def.avatar, color: x.def.color, acc: x.acc })));
-  rows.forEach((r) => { r.eq = r.acc.equity(p); r.ret = r.eq / game.cash - 1; r.ex = r.acc.exposure(p); });
+  rows.forEach((r) => { r.eq = r.acc.equity(p); r.ret = r.eq / game.cash - 1; r.ex = r.acc.exposure(game.sel, p); r.gross = r.acc.gross(p); });
   return rows.sort((a, b) => b.ret - a.ret);
 }
 
 function renderRanking() {
   const rows = standings();
   const myRank = rows.findIndex((r) => r.id === 'me') + 1;
-  if (game.lastRank && myRank < game.lastRank && game.i > game.start) { toast(`⬆️ 排名上升到第 ${myRank} 名！`, 'buy'); sfx('rankup'); }
+  if (game.lastRank && myRank < game.lastRank && game.k > 0) { toast(`⬆️ 排名上升到第 ${myRank} 名！`, 'buy'); sfx('rankup'); }
   game.lastRank = myRank;
   $('#ranking').innerHTML = rows.map((r, i) => {
-    const pos = Math.abs(r.ex) < 0.005 ? '空手' : r.ex > 0 ? `多 ${Math.round(r.ex * 100)}%` : `空 ${Math.round(-r.ex * 100)}%`;
+    const pos = game.n > 1 ? `持股 ${Math.round(r.gross * 100)}%` : Math.abs(r.ex) < 0.005 ? '空手' : r.ex > 0 ? `多 ${Math.round(r.ex * 100)}%` : `空 ${Math.round(-r.ex * 100)}%`;
     return `<li class="rank ${r.id === 'me' ? 'me' : ''} ${game.focus === r.id ? 'focus' : ''}" data-id="${r.id}" style="--c:${r.color}">
       <span class="no">${['🥇', '🥈', '🥉'][i] || i + 1}</span><span class="ava">${r.avatar}</span>
       <div><div class="nm">${esc(r.name)}</div><div class="ps">${pos} · ${r.acc.trades.length} 筆</div></div>
@@ -377,16 +556,16 @@ $('#ranking').addEventListener('click', (e) => {
   if (game.focus) { const d = AI_MAP[game.focus]; toast(`👀 圖上顯示 ${d.avatar}${d.name} 的買賣點`, ''); }
 });
 
-function updateMarkers() {
+function tradeMarkers(trades, a, mine, def) {
   const up = cssVar('--up'), down = cssVar('--down');
-  const list = game.me.trades.map((t) => ({
-    time: t.time, position: t.side === 'buy' ? 'belowBar' : 'aboveBar', shape: t.side === 'buy' ? 'arrowUp' : 'arrowDown',
-    color: t.side === 'buy' ? up : down, text: t.side === 'buy' ? '我買' : '我賣', size: 1.4,
-  }));
-  if (game.focus) {
-    const x = game.ais.find((a) => a.def.id === game.focus);
-    x.acc.trades.forEach((t) => list.push({ time: t.time, position: t.side === 'buy' ? 'belowBar' : 'aboveBar', shape: 'circle', color: x.def.color, text: x.def.avatar + (t.side === 'buy' ? '買' : '賣'), size: 1 }));
-  }
+  return trades.filter((t) => t.a === a).map((t) => mine
+    ? { t: t.t - 1, position: t.side === 'buy' ? 'belowBar' : 'aboveBar', shape: t.side === 'buy' ? 'arrowUp' : 'arrowDown', color: t.side === 'buy' ? up : down, text: t.side === 'buy' ? '我買' : '我賣', size: 1.4 }
+    : { t: t.t - 1, position: t.side === 'buy' ? 'belowBar' : 'aboveBar', shape: 'circle', color: def.color, text: def.avatar + (t.side === 'buy' ? '買' : '賣'), size: 1 });
+}
+function updateMarkers() {
+  const g = game; if (!chart) return;
+  const list = tradeMarkers(g.me.trades, g.sel, true);
+  if (g.focus) { const x = g.ais.find((y) => y.def.id === g.focus); list.push(...tradeMarkers(x.acc.trades, g.sel, false, x.def)); }
   chart.setMarkers(list);
 }
 
@@ -394,19 +573,22 @@ function renderHelper() {
   const body = $('#helper-body');
   if (!settings.helper) { body.innerHTML = '<span class="sig neutral">小幫手休息中（點右上「顯示」打開）</span>'; $('#btn-helper-toggle').textContent = '顯示'; return; }
   $('#btn-helper-toggle').textContent = '隱藏';
-  const sigs = readDisplaySignals(game.disp, game.ind, game.candles, game.i);
-  body.innerHTML = sigs.map((s) => `<span class="sig ${s.tone}">${esc(s.text)}</span>`).join('') || '<span class="sig neutral">目前沒有明顯訊號</span>';
+  const v = game.view;
+  const sigs = v.bars.length > 2 ? readDisplaySignals(v.disp, v.ind, v.bars, v.bars.length - 1) : [];
+  body.innerHTML = `<span class="sig neutral">依 ${TF[game.tf].long} 判讀</span>` + (sigs.map((s) => `<span class="sig ${s.tone}">${esc(s.text)}</span>`).join('') || '<span class="sig neutral">目前沒有明顯訊號</span>');
 }
 $('#btn-helper-toggle').onclick = () => { settings.helper = !settings.helper; saveSettings(); renderHelper(); };
 
 function renderLegend(i) {
-  if (!game) return;
-  const c = game.candles[i], ind = game.ind, d = game.disp;
-  const chg = i > 0 ? c.close / game.candles[i - 1].close - 1 : 0;
+  if (!game || !game.view) return;
+  const { bars, disp: d, ind } = game.view; const c = bars[i]; if (!c) return;
+  const chg = i > 0 ? c.close / bars[i - 1].close - 1 : 0;
   const f = (v) => (v == null ? '-' : priceFmt(v));
   const n = (v, k = 2) => (v == null ? '-' : v.toFixed(k));
-  const volUnit = game.cfg.asset.market === 'tw' && !game.cfg.asset.id.startsWith('^') ? ' 張' : '';
-  let html = `<div class="ohlc">開 ${f(c.open)} 高 ${f(c.high)} 低 ${f(c.low)} 收 ${f(c.close)} <span class="${chg >= 0 ? 'pos-t' : 'neg-t'}">${pct(chg)}</span>　量 ${volFmt(c.volume)}${volUnit}</div>`;
+  const asset = game.A[game.sel].asset;
+  const volUnit = asset.market === 'tw' && !asset.id.startsWith('^') ? ' 張' : '';
+  const forming = i === bars.length - 1 && c.time + TF[game.tf].sec > nowT() ? '<span class="live">● 未收盤</span>' : '';
+  let html = `<div class="ohlc"><b>${TF[game.tf].long}</b> 開 ${f(c.open)} 高 ${f(c.high)} 低 ${f(c.low)} 收 ${f(c.close)} <span class="${chg >= 0 ? 'pos-t' : 'neg-t'}">${pct(chg)}</span>　量 ${volFmt(c.volume)}${volUnit} ${forming}</div>`;
   if (chart.overlays.ma) html += d.ma.map((m) => `<span style="color:${m.color}">MA${m.n} ${f(m.v[i])}</span>`).join('');
   if (chart.overlays.boll) html += `<span style="color:${COLORS.boll}">BOLL(${d.p.boll.n},${d.p.boll.k}) 上 ${f(d.boll.upper[i])} 中 ${f(d.boll.mid[i])} 下 ${f(d.boll.lower[i])}</span>`;
   if (chart.overlays.don) html += `<span style="color:${COLORS.don}">通道(20) ${f(ind.don20.upper[i])} / ${f(ind.don20.lower[i])}</span>`;
@@ -445,23 +627,23 @@ function toast(text, cls) {
 $('#btn-buy').onclick = () => playerTrade('buy');
 $('#btn-sell').onclick = () => playerTrade('sell');
 $('#btn-flat').onclick = () => playerTrade('flat');
-$('#btn-next').onclick = () => nextCandle();
+$('#btn-next').onclick = () => nextStep();
 $('#btn-auto').onclick = () => (autoTimer ? stopAuto() : startAuto());
 segBind($('#opt-step'), (v) => game && (game.step = +v));
 function startAuto() {
   if (!game || game.over) return;
   $('#btn-auto').classList.add('on');
-  autoTimer = setInterval(nextCandle, settings.speed);
+  autoTimer = setInterval(nextStep, settings.speed);
 }
 function stopAuto() { clearInterval(autoTimer); autoTimer = null; $('#btn-auto').classList.remove('on'); }
 
 $('#overlay-chips').addEventListener('click', (e) => {
   const c = e.target.closest('.chip'); if (!c || !chart) return;
-  c.classList.toggle('on'); chart.setOverlay(c.dataset.ov, c.classList.contains('on')); renderLegend(game.i); sfx('click');
+  c.classList.toggle('on'); chart.setOverlay(c.dataset.ov, c.classList.contains('on')); renderLegend(game.view.bars.length - 1); sfx('click');
 });
 $('#sub-chips').addEventListener('click', (e) => {
   const c = e.target.closest('.chip'); if (!c || !chart) return;
-  $$('#sub-chips .chip').forEach((x) => x.classList.toggle('on', x === c)); chart.setSub(c.dataset.sub); renderLegend(game.i); sfx('click');
+  $$('#sub-chips .chip').forEach((x) => x.classList.toggle('on', x === c)); chart.setSub(c.dataset.sub); renderLegend(game.view.bars.length - 1); sfx('click');
 });
 $('#btn-params').onclick = openParams;
 $('#btn-ind-help').onclick = () => {
@@ -474,8 +656,8 @@ $('#btn-ind-help').onclick = () => {
 
 $('#btn-pause').onclick = () => {
   stopAuto();
-  modal(`<h2>⏸ 暫停</h2><p>${game.cfg.blind ? '神秘標的' : esc(game.cfg.asset.name)}・第 ${game.i - game.start} / ${game.rounds} 回合</p>
-    <p>快捷鍵：<b>B</b> 買進、<b>S</b> 賣出、<b>C</b> 平倉、<b>空白鍵</b> 下一根、<b>A</b> 自動播放</p>
+  modal(`<h2>⏸ 暫停</h2><p>${esc($('#hud-name').textContent)}・${DURATIONS[game.cfg.dur].label}・第 ${game.k} / ${game.timeline.length - 1} 步</p>
+    <p>快捷鍵：<b>B</b> 買進、<b>S</b> 賣出、<b>C</b> 平倉、<b>空白鍵</b> 下一步、<b>A</b> 自動播放</p>
     <div class="modal-actions"><button class="btn" id="pm-params">⚙️ 指標參數</button><button class="btn" id="pm-tut">📖 玩法說明</button><button class="btn" id="pm-quit">🏳️ 放棄回主選單</button><button class="btn btn-primary" id="pm-go">▶ 繼續</button></div>`);
   $('#pm-go').onclick = closeModal;
   $('#pm-tut').onclick = showTutorial;
@@ -487,7 +669,7 @@ document.addEventListener('keydown', (e) => {
   if (!$('#screen-game').classList.contains('active') || !game || game.over || !$('#modal').hidden) return;
   if (e.target.matches('input, textarea')) return;
   const k = e.key.toLowerCase();
-  if (k === ' ' || k === 'arrowright' || k === 'n') { e.preventDefault(); nextCandle(); }
+  if (k === ' ' || k === 'arrowright' || k === 'n') { e.preventDefault(); nextStep(); }
   else if (k === 'b') playerTrade('buy');
   else if (k === 's') playerTrade('sell');
   else if (k === 'c') playerTrade('flat');
@@ -497,11 +679,11 @@ document.addEventListener('keydown', (e) => {
 function showTutorial() {
   stopAuto();
   const steps = [
-    ['🕯️', '看懂 K 線', '圖上每一根 K 線就是一天（或 4 小時）的價格。下面的小圖是成交量與 MACD/RSI/KD 指標，點上方按鈕可以切換。'],
+    ['🕯️', '看懂 K 線', '圖上方可以切換 K 線週期（5分、15分、1時、4時、日、週）：想做短線就看小週期，想看大方向就切到日K、週K。最後一根標「未收盤」的 K 棒會隨時間變動，跟實際盯盤一樣。'],
     ['🧭', '技術小幫手', '圖表下方的「技術小幫手」會用白話告訴你現在指標的狀態，▲ 偏多、▼ 偏空。不知道指標意思就按「❓ 這是什麼」。'],
-    ['🟢', '下單', '按「買進」做多、「賣出/空」減碼或放空、「平倉」全部出場。每次下單的大小可以選 25% / 50% / 100%。成交價是目前這根 K 線的收盤價，手續費 0.1%。'],
-    ['▶', '推進時間', '想好了就按「下一根 ▶」（或空白鍵）看下一根 K 線。⏩ 是自動播放。AI 對手也會同時交易，右邊可以看到牠們的想法。'],
-    ['🏆', '目標', '回合結束時資產最多的人獲勝！點排行榜上的 AI，可以在圖上看到它的買賣點，偷學它的招式。'],
+    ['🟢', '下單', '按「買進」做多、「賣出/空」減碼或放空、「平倉」全部出場。每次下單的大小可以選 25% / 50% / 100%。成交價是目前的最新價格，手續費 0.1%。多標的模式可以用上方的標的分頁切換要交易哪一檔。'],
+    ['▶', '推進時間', '想好了就按「下一步 ▶」（或空白鍵）讓時間往前走一小段（當沖每步 15 分鐘或 5 分鐘、長期每步 1 天）。⏩ 是自動播放。AI 對手也會同時交易，右邊可以看到牠們的想法。'],
+    ['🏆', '目標', '時間到時資產最多的人獲勝！點排行榜上的 AI，可以在圖上看到它的買賣點，偷學它的招式。'],
   ];
   let k = 0;
   const render = () => {
@@ -524,16 +706,19 @@ function finishGame() {
   const myRank = rows.findIndex((r) => r.id === 'me') + 1;
   const myStats = g.me.stats();
   const total = rows.length;
-  const a = g.cfg.asset;
-  const c0 = g.candles[g.start], c1 = g.candles[g.end];
-  const mkt = c1.close / c0.close - 1;
+  const a = g.A[0].asset;
+  const last = g.timeline.length - 1;
+  const rets = g.A.map((x) => x.base[x.idx[last]].close / x.base[x.idx[0]].close - 1);
+  const mkt = rets.reduce((p, q) => p + q, 0) / g.n; // 平均分配買進持有
 
   // 標題
   const titles = { 1: ['🏆 冠軍！你就是老大！', 'win'], 2: ['🥈 第二名，差一點點！', 'ok'], 3: ['🥉 第三名，表現不錯！', 'ok'] };
   const [tt] = titles[myRank] || [myRank === total ? '🐒 最後一名…再接再厲！' : `第 ${myRank} 名，繼續加油！`];
   $('#result-title').textContent = tt;
-  const fmtD = (t) => new Date(t * 1000).toLocaleDateString('zh-TW');
-  $('#result-sub').innerHTML = `${g.cfg.blind ? '🙈 謎底揭曉：' : ''}<b>${a.icon} ${esc(a.name)} ${esc(a.ticker)}</b>（${esc(a.exchange)}）｜${fmtD(c0.time)} → ${fmtD(c1.time)}｜同期漲跌 <b class="${mkt >= 0 ? 'pos-t' : 'neg-t'}">${pct(mkt)}</b>`;
+  const off = g.A[0].off;
+  const span = `${fmtLocal(g.ws + off(g.ws), g.bsec < 86400)} → ${fmtLocal(g.timeline[last] + g.bsec + off(g.timeline[last]), g.bsec < 86400)}`;
+  const names = g.A.map((x, i) => `<b>${x.asset.icon} ${esc(x.asset.name)} ${esc(x.asset.ticker)}</b>（${esc(x.asset.exchange)}，<span class="${rets[i] >= 0 ? 'pos-t' : 'neg-t'}">${pct(rets[i])}</span>）`).join('、');
+  $('#result-sub').innerHTML = `${g.cfg.blind ? '🙈 謎底揭曉：' : ''}${names}<br>${DURATIONS[g.cfg.dur].label}｜${span}${g.n > 1 ? `｜平均漲跌 <b class="${mkt >= 0 ? 'pos-t' : 'neg-t'}">${pct(mkt)}</b>` : ''}`;
 
   // 頒獎台
   const order = rows.length >= 3 ? [1, 0, 2] : rows.map((_, i) => i);
@@ -546,7 +731,7 @@ function finishGame() {
   $('#my-stats').innerHTML = [
     ['最終資產', g.cur + money(rows.find((r) => r.id === 'me').eq)],
     ['報酬率', `<span class="${myStats.ret >= 0 ? 'pos-t' : 'neg-t'}">${pct(myStats.ret)}</span>`],
-    ['同期買進持有', `<span class="${mkt >= 0 ? 'pos-t' : 'neg-t'}">${pct(mkt)}</span>`],
+    [g.n > 1 ? '平均買進持有' : '同期買進持有', `<span class="${mkt >= 0 ? 'pos-t' : 'neg-t'}">${pct(mkt)}</span>`],
     ['最大回撤', pct(-myStats.mdd)],
     ['交易次數', myStats.trades],
     ['勝率', myStats.winRate == null ? '-' : `${Math.round(myStats.winRate * 100)}%`],
@@ -578,7 +763,7 @@ function finishGame() {
   unlock('five_win', g.ais.length >= 5 && myRank === 1);
   unlock('daily', !!g.cfg.daily);
   unlock('zen', myStats.trades === 0);
-  profile.history.unshift({ t: Date.now(), name: a.name, icon: a.icon, rank: myRank, total, ret: myStats.ret, mkt: a.market });
+  profile.history.unshift({ t: Date.now(), name: g.n > 1 ? `${g.n} 檔組合（${g.A.map((x) => x.asset.name).join('、')}）` : a.name, icon: g.n > 1 ? '🧺' : a.icon, rank: myRank, total, ret: myStats.ret, mkt: a.market, dur: DURATIONS[g.cfg.dur].label });
   profile.history = profile.history.slice(0, 30);
   saveProfile();
   const after = levelInfo(profile.xp);
@@ -599,19 +784,20 @@ function coachTips(g, rows, myRank, st, mkt) {
   const winner = rows[0];
   const hold = mkt;
   // 判斷行情型態：效率比（淨變動 / 總路徑）
+  const X = g.A[0]; const i0 = X.idx[0], i1 = X.idx[g.timeline.length - 1];
   let path = 0;
-  for (let i = g.start + 1; i <= g.end; i++) path += Math.abs(g.candles[i].close - g.candles[i - 1].close);
-  const er = Math.abs(g.candles[g.end].close - g.candles[g.start].close) / (path || 1);
+  for (let i = i0 + 1; i <= i1; i++) path += Math.abs(X.base[i].close - X.base[i - 1].close);
+  const er = Math.abs(X.base[i1].close - X.base[i0].close) / (path || 1);
   const trend = er > 0.25 || (er > 0.1 && Math.abs(mkt) > 0.1);
   const regime = er > 0.25 ? (mkt > 0 ? '上升趨勢盤' : '下跌趨勢盤') : trend ? (mkt > 0 ? '震盪向上' : '震盪向下') : '盤整震盪盤';
-  tips.push(`這段行情屬於 <b>${regime}</b>（趨勢效率 ${(er * 100).toFixed(0)}%，越高代表走勢越直）。${trend ? '有方向的行情適合用均線、MACD、海龜突破等「順勢」策略，或乾脆抱住部位。' : '盤整盤適合用 RSI、KD、布林通道等「逆勢」策略，追高殺低容易被巴。'}`);
+  tips.push(`${g.n > 1 ? `以 ${esc(X.asset.name)} 來看，` : ''}這段行情屬於 <b>${regime}</b>（趨勢效率 ${(er * 100).toFixed(0)}%，越高代表走勢越直）。${trend ? '有方向的行情適合用均線、MACD、海龜突破等「順勢」策略，或乾脆抱住部位。' : '盤整盤適合用 RSI、KD、布林通道等「逆勢」策略，追高殺低容易被巴。'}`);
   if (winner.id !== 'me') {
     const d = AI_MAP[winner.id];
     tips.push(`本局冠軍是 ${d.avatar} <b>${d.name}</b>，它的策略是「${d.style}」，使用 <b>${d.indicator}</b>。下次可以多留意這個指標！`);
   } else tips.push('你打敗了所有 AI！試試更長的回合或盲測模式來挑戰自己。');
-  if (st.ret < hold - 0.02 && hold > 0) tips.push(`同期「買進持有」可以賺 ${pct(hold)}，比你多。上漲趨勢中，<b>抱得住</b>往往比頻繁進出更重要。`);
+  if (st.ret < hold - 0.02 && hold > 0) tips.push(`同期「買進持有」（平均分配）可以賺 ${pct(hold)}，比你多。上漲趨勢中，<b>抱得住</b>往往比頻繁進出更重要。`);
   if (hold < -0.05 && st.ret > hold) tips.push(`標的同期下跌 ${pct(hold)}，你成功躲過了大部分跌幅${st.ret > 0 ? '，還賺到錢，太強了' : ''}！`);
-  if (st.trades > g.rounds / 4) tips.push(`你交易了 ${st.trades} 次，手續費共 ${g.cur}${money(st.fees)}。<b>過度交易</b>是散戶最常見的問題，等明確訊號再出手。`);
+  if (st.trades > (g.timeline.length - 1) / 4) tips.push(`你交易了 ${st.trades} 次，手續費共 ${g.cur}${money(st.fees)}。<b>過度交易</b>是散戶最常見的問題，等明確訊號再出手。`);
   if (st.trades === 0) tips.push('整局都沒出手。觀察也是一種學習，但試著在小幫手出現強烈訊號時，用 25% 小部位試試看！');
   if (st.mdd > 0.15) tips.push(`你的最大回撤達 ${pct(-st.mdd)}。看錯方向時要果斷<b>停損</b>，或降低每次下單比例。`);
   if (st.winRate != null && st.closed >= 3) tips.push(st.winRate >= 0.5 ? `出場勝率 ${Math.round(st.winRate * 100)}%，判斷力不錯！` : `出場勝率 ${Math.round(st.winRate * 100)}%。勝率低不一定不好，只要「賺的時候賺多、賠的時候賠少」就行。`);
@@ -637,15 +823,21 @@ function renderRaceChart(g, rows) {
   }
   raceChart.timeScale().fitContent();
 }
-function renderReplay(g) {
+function renderReplay(g, a = 0) {
+  const tabs = $('#replay-tabs');
+  tabs.hidden = g.n < 2;
+  tabs.innerHTML = g.A.map((x, i) => `<button class="chip ${i === a ? 'on' : ''}" data-a="${i}">${x.asset.icon} ${esc(x.asset.name)}</button>`).join('');
+  tabs.onclick = (e) => { const c = e.target.closest('.chip'); if (c) renderReplay(g, +c.dataset.a); };
   if (replayChart) replayChart.remove();
-  replayChart = new GameChart($('#replay-chart'), { up: cssVar('--up'), down: cssVar('--down'), intraday: g.cfg.tf !== '1d', minimal: true, disp: g.disp });
-  replayChart.load(g.candles, Math.max(0, g.start - 40), g.end);
-  const up = cssVar('--up'), down = cssVar('--down');
-  const m = g.me.trades.map((t) => ({ time: t.time, position: t.side === 'buy' ? 'belowBar' : 'aboveBar', shape: t.side === 'buy' ? 'arrowUp' : 'arrowDown', color: t.side === 'buy' ? up : down, text: t.side === 'buy' ? '我買' : '我賣' }));
-  m.push({ time: g.candles[g.start].time, position: 'aboveBar', shape: 'square', color: '#ffc94d', text: '開賽' });
+  const X = g.A[a];
+  replayChart = new GameChart($('#replay-chart'), { up: cssVar('--up'), down: cssVar('--down'), intraday: g.bsec < 86400, minimal: true, offset: X.off, params: g.params });
+  replayChart.setAll(X.base, computeDisplay(X.base, g.params), X.ind);
+  const i0 = X.idx[0], i1 = X.idx[g.timeline.length - 1];
+  const m = tradeMarkers(g.me.trades, a, true);
+  m.push({ t: X.base[i0].time, position: 'aboveBar', shape: 'square', color: '#ffc94d', text: '開賽' });
   replayChart.setMarkers(m);
-  replayChart.chart.timeScale().fitContent();
+  replayChart.chart.timeScale().setVisibleLogicalRange({ from: Math.max(0, i0 - 40), to: i1 + 3 });
+  $('#replay-title').textContent = `🔁 復盤：${X.asset.name} 完整走勢（${TF[g.btf].long}）與我的買賣點`;
 }
 
 function confetti() {
@@ -670,7 +862,7 @@ function renderRecords() {
     ['勝率', profile.games ? `${Math.round((profile.wins / profile.games) * 100)}%` : '-'], ['單局最佳', profile.best == null ? '-' : pct(profile.best)],
   ].map(([k, v]) => `<div class="stat"><small>${k}</small><b>${v}</b></div>`).join('');
   $('#ach-grid').innerHTML = ACHIEVEMENTS.map(([id, ic, n, d]) => `<div class="ach ${profile.ach[id] ? '' : 'locked'}"><span class="ic">${ic}</span><div><b>${n}</b><small>${d}</small></div></div>`).join('');
-  $('#history').innerHTML = profile.history.length ? profile.history.map((h) => `<div class="hrow"><span class="rk">${['🥇', '🥈', '🥉'][h.rank - 1] || h.rank}</span><div>${h.icon} ${esc(h.name)} <small>${MARKET_NAME[h.mkt] || ''} · ${new Date(h.t).toLocaleDateString('zh-TW')}</small></div><small>${h.rank}/${h.total}</small><b class="${h.ret >= 0 ? 'pos-t' : 'neg-t'}">${pct(h.ret, 1)}</b></div>`).join('') : '<div class="empty">還沒有對戰紀錄，快去開一局吧！</div>';
+  $('#history').innerHTML = profile.history.length ? profile.history.map((h) => `<div class="hrow"><span class="rk">${['🥇', '🥈', '🥉'][h.rank - 1] || h.rank}</span><div>${h.icon} ${esc(h.name)} <small>${MARKET_NAME[h.mkt] || ''}${h.dur ? ` · ${h.dur}` : ''} · ${new Date(h.t).toLocaleDateString('zh-TW')}</small></div><small>${h.rank}/${h.total}</small><b class="${h.ret >= 0 ? 'pos-t' : 'neg-t'}">${pct(h.ret, 1)}</b></div>`).join('') : '<div class="empty">還沒有對戰紀錄，快去開一局吧！</div>';
 }
 
 $('#btn-settings').onclick = () => {

@@ -1,52 +1,53 @@
 // 帳戶與 AI 交易者
 export const FEE = 0.001; // 單邊手續費 0.1%
 
+// 多標的帳戶：positions[a] = { units（負數＝放空）, cost（平均成本） }
 export class Account {
-  constructor(id, cash) {
+  constructor(id, cash, n = 1) {
     this.id = id;
     this.startCash = cash;
     this.cash = cash;
-    this.units = 0; // 負數代表放空
-    this.trades = []; // {i, time, side, price, units, exposure}
+    this.pos = Array.from({ length: n }, () => ({ units: 0, cost: 0 }));
+    this.trades = []; // {a, i, t, side, price, units, exposure}
     this.equityCurve = [];
     this.fees = 0;
-    this.roundTrips = []; // 已實現的每筆交易報酬
-    this.openCost = 0; // 目前部位平均成本
+    this.roundTrips = [];
   }
-  equity(price) { return this.cash + this.units * price; }
-  exposure(price) { const e = this.equity(price); return e > 0 ? (this.units * price) / e : 0; }
+  equity(prices) { return this.pos.reduce((s, p, a) => s + p.units * prices[a], this.cash); }
+  exposure(a, prices) { const e = this.equity(prices); return e > 0 ? (this.pos[a].units * prices[a]) / e : 0; }
+  gross(prices) { const e = this.equity(prices); return e > 0 ? this.pos.reduce((s, p, a) => s + Math.abs(p.units * prices[a]), 0) / e : 0; }
 
-  // 將部位調整至目標曝險（-1 ~ 1）
-  setExposure(target, price, i, time) {
-    target = Math.max(-1, Math.min(1, target));
-    const eq = this.equity(price);
-    if (eq <= 0) return null;
+  // 把標的 a 的部位調整到目標曝險（佔總資產比例，-1 ~ 1），總曝險不超過 maxGross
+  setExposure(a, target, prices, t, maxGross = 1) {
+    const price = prices[a];
+    const eq = this.equity(prices);
+    if (eq <= 0 || !(price > 0)) return null;
+    const others = this.gross(prices) - Math.abs(this.exposure(a, prices));
+    const room = Math.max(0, maxGross - others);
+    target = Math.max(-room, Math.min(room, Math.max(-1, Math.min(1, target))));
+    const P = this.pos[a];
     const targetUnits = (target * eq) / (price * (1 + FEE));
-    const delta = targetUnits - this.units;
+    const delta = targetUnits - P.units;
     if (Math.abs(delta * price) < eq * 0.01) return null; // 太小不動作
     const fee = Math.abs(delta * price) * FEE;
-    const prevUnits = this.units;
-
-    // 計算已實現損益（減倉或反向的部分）
+    const prevUnits = P.units;
     if (prevUnits !== 0 && Math.sign(delta) !== Math.sign(prevUnits)) {
       const closed = Math.min(Math.abs(delta), Math.abs(prevUnits));
-      const ret = prevUnits > 0 ? price / this.openCost - 1 : this.openCost / price - 1;
+      const ret = prevUnits > 0 ? price / P.cost - 1 : P.cost / price - 1;
       this.roundTrips.push({ ret, size: closed * price, dir: Math.sign(prevUnits) });
     }
-    // 更新平均成本
     const newUnits = prevUnits + delta;
-    if (newUnits === 0) this.openCost = 0;
-    else if (prevUnits === 0 || Math.sign(newUnits) !== Math.sign(prevUnits)) this.openCost = price;
-    else if (Math.abs(newUnits) > Math.abs(prevUnits)) this.openCost = (this.openCost * Math.abs(prevUnits) + price * Math.abs(delta)) / Math.abs(newUnits);
-
+    if (Math.abs(newUnits * price) < eq * 0.001) P.cost = 0;
+    else if (prevUnits === 0 || Math.sign(newUnits) !== Math.sign(prevUnits)) P.cost = price;
+    else if (Math.abs(newUnits) > Math.abs(prevUnits)) P.cost = (P.cost * Math.abs(prevUnits) + price * Math.abs(delta)) / Math.abs(newUnits);
     this.cash -= delta * price + fee;
-    this.units = newUnits;
+    P.units = Math.abs(newUnits * price) < eq * 0.001 ? 0 : newUnits;
     this.fees += fee;
-    const t = { i, time, side: delta > 0 ? 'buy' : 'sell', price, units: delta, exposure: target };
-    this.trades.push(t);
-    return t;
+    const tr = { a, t, side: delta > 0 ? 'buy' : 'sell', price, units: delta, exposure: target };
+    this.trades.push(tr);
+    return tr;
   }
-  mark(price) { this.equityCurve.push(this.equity(price)); }
+  mark(prices) { this.equityCurve.push(this.equity(prices)); }
 
   stats() {
     const curve = this.equityCurve;

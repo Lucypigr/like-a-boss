@@ -146,6 +146,8 @@ export const ASSETS = [
 ];
 
 // 時間週期：日 K 全部都有；加密貨幣另有 4 小時 K
+const twSuffix = new Map();
+const ONLY = process.env.ONLY_TF ? process.env.ONLY_TF.split(',') : null;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function getJSON(url, tries = 3) {
@@ -221,25 +223,40 @@ const fetchers = {
     return j.result[key].map((k) => [k[0], num(k[1]), num(k[2]), num(k[3]), num(k[4]), num(k[6])]);
   },
   // 台股：先試上市 (.TW)，失敗再試上櫃 (.TWO)
-  async yahootw(code) {
-    try {
-      const rows = await fetchers.yahoo(`${code}.TW`);
-      if (rows.length) { rows.exchange = '上市'; return rows; }
-    } catch {}
-    const rows = await fetchers.yahoo(`${code}.TWO`);
-    rows.exchange = '上櫃';
+  // 台股：先試上市 (.TW)，失敗再試上櫃 (.TWO)，判斷結果記下來給其他週期用
+  async yahootw(code, tf) {
+    const known = twSuffix.get(code);
+    if (!known) {
+      try {
+        const rows = await fetchers.yahoo(`${code}.TW`, tf);
+        if (rows.length) { twSuffix.set(code, '.TW'); rows.exchange = '上市'; return rows; }
+      } catch {}
+    }
+    const suf = known || '.TWO';
+    const rows = await fetchers.yahoo(`${code}${suf}`, tf);
+    twSuffix.set(code, suf);
+    rows.exchange = suf === '.TW' ? '上市' : '上櫃';
     return rows;
   },
-  async yahoo(symbol) {
-    const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?range=10y&interval=1d`;
+  // 週 K 抓上市以來全部；日 K 抓 10 年；1 小時 K 抓 730 天；5 分 K 抓 60 天（Yahoo 提供的上限）
+  async yahoo(symbol, tf = '1d') {
+    // 週 K 用 period1=0 才會拿到真正的週線（range=max 會被 Yahoo 降成月線）
+    const qs = { '1w': `period1=0&period2=${Math.floor(Date.now() / 1000)}&interval=1wk`, '1d': 'range=10y&interval=1d', '1h': 'range=730d&interval=60m', '5m': 'range=60d&interval=5m' }[tf];
+    const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?${qs}`;
     const j = await getJSON(url);
     const r = j.chart.result[0];
     const q = r.indicators.quote[0];
     const out = [];
     for (let i = 0; i < r.timestamp.length; i++) {
+      const t = r.timestamp[i];
       if ([q.open[i], q.high[i], q.low[i], q.close[i]].some((v) => v == null)) continue;
-      out.push([r.timestamp[i], q.open[i], q.high[i], q.low[i], q.close[i], q.volume[i] || 0]);
+      if (tf === '1h' || tf === '5m') {
+        if (t % 300 !== 0) continue; // 盤中即時跳動的未完成 K 棒
+        if (!q.volume[i] && q.high[i] === q.low[i]) continue; // 沒有成交的空 K 棒
+      }
+      out.push([t, q.open[i], q.high[i], q.low[i], q.close[i], q.volume[i] || 0]);
     }
+    if (tf === '1h' || tf === '5m') out.pop(); // 最後一根可能還沒收完
     return out;
   },
 };
@@ -262,24 +279,31 @@ function clean(rows) {
 }
 
 async function main() {
-  await mkdir(DATA_DIR, { recursive: true });
+  await mkdir(join(DATA_DIR, 'intraday'), { recursive: true });
   let oldManifest = { assets: [] };
   try { oldManifest = JSON.parse(await readFile(join(DATA_DIR, 'manifest.json'), 'utf8')); } catch {}
   const manifest = { updated: new Date().toISOString(), assets: [] };
   let ok = 0, fail = 0;
 
   for (const a of ASSETS) {
-    const tfs = a.market === 'crypto' ? ['1d', '4h'] : ['1d'];
+    // 幣安在瀏覽器即時抓任何週期，這裡只存日 K 當備援；其他交易所存日 K 與 4 小時 K；股票存日 K、1 小時、5 分
+    const tfs = a.src.type === 'binance' ? ['1d'] : a.market === 'crypto' ? ['1d', '4h'] : ['1d', '1w', '1h', '5m'];
     const entry = { id: a.id, name: a.name, ticker: a.ticker, market: a.market, exchange: a.exchange, icon: a.icon, cat: a.cat, src: a.src, timeframes: {} };
     for (const tf of tfs) {
-      const file = `${a.id.replace(/[^A-Za-z0-9.-]/g, '_')}_${tf}.json`;
+      // ONLY_TF=1w 之類：只更新指定週期，其他沿用既有資料
+      if (ONLY && !ONLY.includes(tf)) {
+        const prev = oldManifest.assets.find((x) => x.id === a.id);
+        if (prev?.timeframes?.[tf]) { entry.timeframes[tf] = prev.timeframes[tf]; entry.exchange = prev.exchange; }
+        continue;
+      }
+      const file = `${tf === '1d' || tf === '1w' || a.market === 'crypto' ? '' : 'intraday/'}${a.id.replace(/[^A-Za-z0-9.-]/g, '_')}_${tf}.json`;
       try {
         const raw = await fetchers[a.src.type](a.src.symbol, tf);
         if (raw.exchange) entry.exchange = raw.exchange;
         const rows = clean(raw);
-        if (rows.length < 200) throw new Error(`資料太少 (${rows.length})`);
+        if (rows.length < (tf === '1d' ? 200 : 100)) throw new Error(`資料太少 (${rows.length})`);
         await writeFile(join(DATA_DIR, file), JSON.stringify(rows));
-        entry.timeframes[tf] = { file, label: tf === '1d' ? '日K' : a.src.type === 'coinbase' ? '6小時K' : '4小時K', count: rows.length, from: rows[0][0], to: rows[rows.length - 1][0] };
+        entry.timeframes[tf] = { file, label: { '1w': '週K', '1d': '日K', '4h': '4小時K', '1h': '1小時K', '5m': '5分K' }[tf], count: rows.length, from: rows[0][0], to: rows[rows.length - 1][0] };
         console.log(`✔ ${a.id} ${tf}: ${rows.length} 根 K 線`);
         ok++;
       } catch (e) {

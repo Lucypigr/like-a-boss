@@ -22,29 +22,31 @@ export function volFmt(v) {
   return a >= 100 ? Math.round(v).toLocaleString('en-US') : v.toFixed(2);
 }
 
-// 資料的 time 已經換算成「當地時間」顯示用，所以這裡用 UTC 方法讀
-function fmtTime(t, intraday) {
+const pad = (n) => String(n).padStart(2, '0');
+// t 為已換算時區的秒數，所以用 UTC 方法讀
+export function fmtLocal(t, withTime) {
   const d = new Date(t * 1000);
-  const pad = (n) => String(n).padStart(2, '0');
   const s = `${d.getUTCFullYear()}/${pad(d.getUTCMonth() + 1)}/${pad(d.getUTCDate())}`;
-  return intraday ? `${s} ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}` : s;
+  return withTime ? `${s} ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}` : s;
 }
 
 const PF = { type: 'custom', minMove: 1e-10, formatter: priceFmt };
 const NF = { type: 'custom', minMove: 0.01, formatter: (v) => v.toFixed(2) };
 
 export class GameChart {
-  constructor(el, { up, down, intraday = false, blind = false, baseIndex = 0, minimal = false, disp, ind }) {
-    this.el = el;
-    this.up = up; this.down = down;
-    this.timeToIdx = new Map();
-    this.baseIndex = baseIndex;
-    this.blind = blind;
-    this.intraday = intraday;
-    this.disp = disp;
+  // opts: up, down, intraday, minimal, offset(t)=>秒, blind, blindStart(UTC 秒), params（指標參數）
+  constructor(el, opts) {
+    const { up, down, intraday = false, minimal = false, offset = () => 0, blind = false, blindStart = 0, params } = opts;
+    Object.assign(this, { el, up, down, intraday, minimal, offset, blind, blindStart, params });
+    this.idxOf = new Map(); // 顯示時間 → index
     const label = (t) => {
-      if (this.blind) { const i = this.timeToIdx.get(t); return i == null ? '' : `第 ${i - this.baseIndex} 根`; }
-      return fmtTime(t, this.intraday);
+      if (this.blind) {
+        const i = this.idxOf.get(t); if (i == null) return '';
+        const real = this.bars[i].time; const day = Math.floor((real - this.blindStart) / 86400);
+        const d = new Date(t * 1000);
+        return `${day >= 0 ? `第 ${day + 1} 天` : `開賽前 ${-day} 天`}${this.intraday ? ` ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}` : ''}`;
+      }
+      return fmtLocal(t, this.intraday);
     };
     this.chart = L.createChart(el, {
       autoSize: true,
@@ -54,8 +56,10 @@ export class GameChart {
       timeScale: {
         borderColor: C.border, rightOffset: 6, barSpacing: 8, timeVisible: intraday,
         tickMarkFormatter: (t) => {
-          if (this.blind) { const i = this.timeToIdx.get(t); return i == null ? '' : String(i - this.baseIndex); }
-          return null;
+          if (!this.blind) return null;
+          const i = this.idxOf.get(t); if (i == null) return '';
+          const day = Math.floor((this.bars[i].time - this.blindStart) / 86400);
+          return day >= 0 ? `D${day + 1}` : `-${-day}`;
         },
       },
       localization: { timeFormatter: label },
@@ -64,48 +68,45 @@ export class GameChart {
     });
 
     const ch = this.chart;
-    this.s = {};
-    this.getters = {};
-    const add = (key, series, get) => { this.s[key] = series; this.getters[key] = get; };
+    this.s = {}; this.get = {};
+    const add = (key, series, get) => { this.s[key] = series; this.get[key] = get; };
     const line = (color, w = 1.5, pane = 0, extra = {}) => ch.addSeries(L.LineSeries, { priceFormat: pane === 0 ? PF : NF, color, lineWidth: w, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false, ...extra }, pane);
-    const val = (arr) => (i, t) => (arr[i] == null ? { time: t } : { time: t, value: arr[i] });
+    const val = (pick) => (i, t) => { const v = pick()[i]; return v == null ? { time: t } : { time: t, value: v }; };
+    const P = params;
 
     add('candle', ch.addSeries(L.CandlestickSeries, { priceFormat: PF, upColor: up, downColor: down, borderUpColor: up, borderDownColor: down, wickUpColor: up, wickDownColor: down }),
-      (i, t) => { const c = this.candles[i]; return { time: t, open: c.open, high: c.high, low: c.low, close: c.close }; });
-    disp.ma.forEach((m, j) => add(`ma${j}`, line(m.color), val(m.v)));
-    add('bu', line(C.boll, 1), val(disp.boll.upper));
-    add('bm', line(C.bollMid, 1, 0, { lineStyle: 2 }), val(disp.boll.mid));
-    add('bl', line(C.boll, 1), val(disp.boll.lower));
-    if (ind) {
-      add('du', line(C.don, 1, 0, { lineStyle: 1 }), val(ind.don20.upper));
-      add('dl', line(C.don, 1, 0, { lineStyle: 1 }), val(ind.don20.lower));
-    }
+      (i, t) => { const c = this.bars[i]; return { time: t, open: c.open, high: c.high, low: c.low, close: c.close }; });
+    P.ma.forEach((n, j) => add(`ma${j}`, line(this.maColor(j)), val(() => this.disp.ma[j].v)));
+    add('bu', line(C.boll, 1), val(() => this.disp.boll.upper));
+    add('bm', line(C.bollMid, 1, 0, { lineStyle: 2 }), val(() => this.disp.boll.mid));
+    add('bl', line(C.boll, 1), val(() => this.disp.boll.lower));
+    add('du', line(C.don, 1, 0, { lineStyle: 1 }), val(() => this.ind.don20.upper));
+    add('dl', line(C.don, 1, 0, { lineStyle: 1 }), val(() => this.ind.don20.lower));
     this.markers = L.createSeriesMarkers(this.s.candle, []);
 
-    this.minimal = minimal;
     if (!minimal) {
       add('vol', ch.addSeries(L.HistogramSeries, { priceFormat: { type: 'custom', minMove: 0.01, formatter: volFmt }, priceLineVisible: false, lastValueVisible: false }, 1),
-        (i, t) => { const c = this.candles[i]; return { time: t, value: c.volume, color: (c.close >= c.open ? this.up : this.down) + '88' }; });
+        (i, t) => { const c = this.bars[i]; return { time: t, value: c.volume, color: (c.close >= c.open ? this.up : this.down) + '88' }; });
       add('hist', ch.addSeries(L.HistogramSeries, { priceFormat: PF, priceLineVisible: false, lastValueVisible: false }, 2),
-        (i, t) => { const h = disp.macd.hist[i]; return h == null ? { time: t } : { time: t, value: h, color: h >= 0 ? this.up : this.down }; });
-      const pline = (color, w = 1.5, extra = {}) => ch.addSeries(L.LineSeries, { priceFormat: PF, color, lineWidth: w, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false, ...extra }, 2);
-      add('dif', pline(C.dif), val(disp.macd.dif));
-      add('dea', pline(C.dea), val(disp.macd.dea));
-      disp.rsi.forEach((r, j) => {
-        const s = line(r.color, 1.5, 2, { lastValueVisible: j === 0 });
+        (i, t) => { const h = this.disp.macd.hist[i]; return h == null ? { time: t } : { time: t, value: h, color: h >= 0 ? this.up : this.down }; });
+      const pline = (color) => ch.addSeries(L.LineSeries, { priceFormat: PF, color, lineWidth: 1.5, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false }, 2);
+      add('dif', pline(C.dif), val(() => this.disp.macd.dif));
+      add('dea', pline(C.dea), val(() => this.disp.macd.dea));
+      P.rsi.forEach((n, j) => {
+        const s = line(this.rsiColor(j), 1.5, 2, { lastValueVisible: j === 0 });
         if (j === 0) {
-          const hi = r.n <= 9 ? 80 : 70, lo = r.n <= 9 ? 20 : 30;
+          const hi = n <= 9 ? 80 : 70, lo = n <= 9 ? 20 : 30;
           s.createPriceLine({ price: hi, color: 'rgba(255,77,109,.6)', lineStyle: 2, lineWidth: 1, axisLabelVisible: true, title: '超買' });
           s.createPriceLine({ price: lo, color: 'rgba(47,212,122,.6)', lineStyle: 2, lineWidth: 1, axisLabelVisible: true, title: '超賣' });
         }
-        add(`rsi${j}`, s, val(r.v));
+        add(`rsi${j}`, s, val(() => this.disp.rsi[j].v));
       });
       const ks = line(C.k, 1.5, 2, { lastValueVisible: true });
       ks.createPriceLine({ price: 80, color: 'rgba(255,77,109,.5)', lineStyle: 2, lineWidth: 1, axisLabelVisible: false });
       ks.createPriceLine({ price: 20, color: 'rgba(47,212,122,.5)', lineStyle: 2, lineWidth: 1, axisLabelVisible: false });
-      add('k', ks, val(disp.kd.K));
-      add('d', line(C.d, 1.5, 2), val(disp.kd.D));
-      if (disp.p.kd.j) add('j', line(C.j, 1.2, 2), val(disp.kd.J));
+      add('k', ks, val(() => this.disp.kd.K));
+      add('d', line(C.d, 1.5, 2), val(() => this.disp.kd.D));
+      if (P.kd.j) add('j', line(C.j, 1.2, 2), val(() => this.disp.kd.J));
       const panes = ch.panes();
       panes[0].setStretchFactor(3.2);
       panes[1].setStretchFactor(0.8);
@@ -114,26 +115,37 @@ export class GameChart {
     this.overlays = { ma: true, boll: false, don: false };
     this.sub = 'macd';
     this.costLine = null;
+    this.bars = [];
   }
+  maColor(j) { return ['#ffd43b', '#ff6bcb', '#4dabf7', '#51cf66', '#ff922b'][j % 5]; }
+  rsiColor(j) { return ['#e056fd', '#ffd43b', '#4dabf7'][j % 3]; }
 
-  point(key, i) { return this.getters[key](i, this.candles[i].time); }
+  dtime(i) { const t = this.bars[i].time; return t + this.offset(t); }
+  point(key, i) { return this.get[key](i, this.dtime(i)); }
 
-  load(candles, from, upto) {
-    this.candles = candles; this.from = from; this.upto = upto;
-    candles.forEach((c, i) => this.timeToIdx.set(c.time, i));
-    for (const key of Object.keys(this.s)) {
-      const arr = [];
-      for (let i = from; i <= upto; i++) arr.push(this.point(key, i));
-      this.s[key].setData(arr);
-    }
+  // 整批載入（換週期、換標的時）
+  setAll(bars, disp, ind, visible = 110) {
+    this.bars = bars; this.disp = disp; this.ind = ind;
+    this.idxOf = new Map(); bars.forEach((_, i) => this.idxOf.set(this.dtime(i), i));
+    for (const key of Object.keys(this.s)) this.s[key].setData(bars.map((_, i) => this.point(key, i)));
     this.applyVisibility();
-    const n = upto - from;
-    this.chart.timeScale().setVisibleLogicalRange({ from: Math.max(0, n - 90), to: n + 6 });
+    const n = bars.length - 1;
+    this.chart.timeScale().setVisibleLogicalRange({ from: Math.max(-5, n - visible), to: n + 6 });
   }
 
-  reveal(i) {
-    this.upto = i;
-    for (const key of Object.keys(this.s)) this.s[key].update(this.point(key, i));
+  // 推進時間：前面的 K 棒不變，只更新最後幾根（含尚未收完的那一根）
+  updateTail(bars, disp, ind) {
+    const prevLen = this.bars.length;
+    if (bars.length < prevLen || bars.length > prevLen + 30 || (prevLen && bars[prevLen - 2] && bars[prevLen - 2].time !== this.bars[prevLen - 2].time)) {
+      const r = this.chart.timeScale().getVisibleLogicalRange();
+      this.setAll(bars, disp, ind); if (r) this.chart.timeScale().setVisibleLogicalRange(r); return;
+    }
+    this.bars = bars; this.disp = disp; this.ind = ind;
+    const from = Math.max(0, prevLen - 1);
+    for (let i = from; i < bars.length; i++) {
+      this.idxOf.set(this.dtime(i), i);
+      for (const key of Object.keys(this.s)) this.s[key].update(this.point(key, i));
+    }
   }
 
   setOverlay(key, on) { this.overlays[key] = on; this.applyVisibility(); }
@@ -151,7 +163,24 @@ export class GameChart {
     }
   }
 
-  setMarkers(list) { this.markers.setMarkers(list.slice().sort((a, b) => a.time - b.time)); }
+  // UTC 時間 → 所在 K 棒的顯示時間
+  barTimeOf(t) {
+    const b = this.bars; let lo = 0, hi = b.length - 1, ans = -1;
+    while (lo <= hi) { const m = (lo + hi) >> 1; if (b[m].time <= t) { ans = m; lo = m + 1; } else hi = m - 1; }
+    return ans < 0 ? null : this.dtime(ans);
+  }
+  // list: [{t(UTC), position, shape, color, text, size}]
+  setMarkers(list) {
+    const seen = new Map();
+    const out = [];
+    for (const m of list) {
+      const time = this.barTimeOf(m.t); if (time == null) continue;
+      const k = `${time}|${m.position}|${m.text}`;
+      if (seen.has(k)) continue; seen.set(k, 1);
+      out.push({ time, position: m.position, shape: m.shape, color: m.color, text: m.text, size: m.size || 1 });
+    }
+    this.markers.setMarkers(out.sort((a, b) => a.time - b.time));
+  }
 
   setCostLine(price, label) {
     if (this.costLine) { this.s.candle.removePriceLine(this.costLine); this.costLine = null; }
@@ -160,13 +189,11 @@ export class GameChart {
 
   onCrosshair(fn) {
     this.chart.subscribeCrosshairMove((param) => {
-      const i = param.time != null ? this.timeToIdx.get(param.time) : null;
-      fn(i != null && i <= this.upto ? i : this.upto);
+      const i = param.time != null ? this.idxOf.get(param.time) : null;
+      fn(i != null ? i : this.bars.length - 1);
     });
   }
 
-  getRange() { return this.chart.timeScale().getVisibleLogicalRange(); }
-  setRange(r) { if (r) this.chart.timeScale().setVisibleLogicalRange(r); }
   remove() { this.chart.remove(); }
 }
 

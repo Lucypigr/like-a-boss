@@ -140,7 +140,9 @@ export class Account {
 // 可重現的亂數
 export function rng(seed) {
   let s = seed >>> 0 || 1;
-  return () => { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; return ((s >>> 0) % 1e9) / 1e9; };
+  const f = () => { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; return ((s >>> 0) % 1e9) / 1e9; };
+  f.get = () => s; f.set = (v) => { s = v >>> 0 || 1; }; // 存檔用
+  return f;
 }
 
 // ================= AI 交易者 =================

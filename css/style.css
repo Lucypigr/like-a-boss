@@ -635,3 +635,39 @@ small { font-weight: 500; }
   .pchip, .ord { flex: none; }
   .pos-label, .pos-pnl { display: none !important; }
 }
+
+/* ===== 看盤／倉位 兩頁 ===== */
+.game-tabs { display: flex; gap: 6px; padding: 6px 12px 0; flex: none; }
+.game-tabs button { flex: 1; max-width: 260px; border: 0; border-radius: 12px 12px 0 0; padding: 8px 10px; background: var(--panel); color: var(--muted); font-weight: 900; font-size: 15px; border-bottom: 3px solid transparent; }
+.game-tabs button.on { color: var(--text); background: var(--panel2); border-bottom-color: var(--accent); }
+.tab-badge { font-size: 11px; font-weight: 700; color: var(--gold); margin-left: 4px; }
+.game-main.acct-mode > .chart-col, .game-main.acct-mode > .side-col { display: none; }
+.acct-page { flex: 1; display: grid; grid-template-columns: 1.4fr 1fr; gap: 12px; overflow-y: auto; min-height: 0; align-content: start; }
+.acct-page[hidden] { display: none; }
+.acct-main, .acct-side { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.acct-side .feed { max-height: 360px; }
+.arow { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; background: #0f1738; border-radius: 10px; padding: 6px 10px; font-size: 13px; font-family: var(--num); margin-bottom: 6px; }
+.arow b { font-family: var(--font); }
+.trades { max-height: 360px; overflow-y: auto; }
+.trow { display: grid; grid-template-columns: 1.6fr 1fr .7fr .5fr 1fr 1fr 1fr; gap: 6px; font-size: 12px; font-family: var(--num); padding: 4px 6px; border-bottom: 1px solid var(--line); }
+.trow.th { color: var(--muted); font-family: var(--font); position: sticky; top: 0; background: var(--panel); }
+.btn-continue { background: linear-gradient(180deg, #4de1ff, #00a6d6); box-shadow: 0 5px 0 #006a8a; color: #00222e; }
+.btn-continue small { color: #00384a; }
+.save-list { display: flex; flex-direction: column; gap: 8px; }
+.save-row { display: flex; gap: 8px; align-items: center; background: #0f1738; border-radius: 12px; padding: 8px 10px; }
+.save-row > div { flex: 1; min-width: 0; }
+.save-row b { display: block; font-size: 14px; }
+.save-row small { color: var(--muted); font-size: 12px; }
+@media (max-width: 980px) {
+  .acct-page { grid-template-columns: 1fr; }
+  .side-col { display: none; }
+  .game-tabs { padding: 6px 8px 0; }
+}
+@media (max-width: 560px) {
+  .trow { grid-template-columns: 1.4fr 1fr .8fr .5fr .9fr 1fr; font-size: 11px; }
+  .trow span:last-child { display: none; }
+}
+
+/* 倉位頁：下方只留時間控制 */
+#screen-game.acct-tab .action-bar > :not(.play-box) { display: none !important; }
+#screen-game.acct-tab .play-box { margin-left: auto; }

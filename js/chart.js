@@ -267,6 +267,78 @@ export class GameChart {
     if (!this.bars.length) return;
     list.forEach((d, i) => this._draw(d, this.drawn, false, i === selected));
   }
+  // 點擊位置附近的畫線把手：{ idx, part: 'p1' | 'p2' | 'body' }
+  hitHandle(list, x, y) {
+    const ts = this.chart.timeScale(); const py = (v) => this.s.candle.priceToCoordinate(v);
+    const idx = this.hitDrawing(list, x, y); if (idx < 0) return null;
+    const d = list[idx];
+    if (d.type === 'trend') {
+      for (const part of ['p1', 'p2']) {
+        const xx = ts.logicalToCoordinate(this.idxOfTime(d[part].t)), yy = py(d[part].price);
+        if (xx != null && yy != null && Math.hypot(xx - x, yy - y) < 18) return { idx, part };
+      }
+    } else if (d.type === 'fib') {
+      const y1 = py(d.p1.price), y2 = py(d.p2.price);
+      if (y1 != null && Math.abs(y1 - y) < 10) return { idx, part: 'p1' };
+      if (y2 != null && Math.abs(y2 - y) < 10) return { idx, part: 'p2' };
+    }
+    return { idx, part: 'body' };
+  }
+  // 像素 → 資料座標（K 棒索引、價格）
+  dataAt(x, y) {
+    const lg = this.chart.timeScale().coordinateToLogical(x); const price = this.s.candle.coordinateToPrice(y);
+    if (lg == null || price == null) return null;
+    return { i: Math.max(0, Math.min(this.bars.length - 1, Math.round(lg))), price };
+  }
+  // 拖曳畫線：拖線身整條移動，拖端點只移動那一端
+  enableDrag({ enabled, getList, magnet, onUpdate, onEnd }) {
+    const el = this.el; const opt = { signal: this.ac.signal, capture: true };
+    let drag = null, raf = 0, last = null;
+    const rel = (e) => { const r = el.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+    el.addEventListener('pointerdown', (e) => {
+      if (!enabled() || this.removed) return;
+      const { x, y } = rel(e); if (y > this.chart.paneSize(0).height || x > this.chart.timeScale().width()) return;
+      const list = getList(); const h = this.hitHandle(list, x, y); if (!h) return;
+      const start = this.dataAt(x, y); if (!start) return;
+      drag = { ...h, start, orig: JSON.parse(JSON.stringify(list[h.idx])), moved: false, x0: x, y0: y };
+      el.style.cursor = 'grabbing';
+    }, opt);
+    // 攔住圖表自己的拖曳（平移），改成拖線
+    const block = (e) => { if (drag) { e.stopPropagation(); if (e.cancelable) e.preventDefault(); } };
+    el.addEventListener('mousedown', block, opt);
+    el.addEventListener('touchstart', block, { ...opt, passive: false });
+    el.addEventListener('touchmove', block, { ...opt, passive: false });
+    el.addEventListener('mousemove', (e) => { if (drag) e.stopPropagation(); }, opt);
+    window.addEventListener('pointermove', (e) => {
+      if (!drag) return;
+      last = rel(e);
+      if (!drag.moved && Math.hypot(last.x - drag.x0, last.y - drag.y0) < 4) return;
+      drag.moved = true;
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0; if (!drag || this.removed) return;
+        const cur = this.dataAt(last.x, last.y); if (!cur) return;
+        const o = drag.orig; const d = JSON.parse(JSON.stringify(o));
+        const at = (i) => this.bars[Math.max(0, Math.min(this.bars.length - 1, i))].time;
+        if (drag.part === 'body') {
+          const di = cur.i - drag.start.i, dp = cur.price - drag.start.price;
+          d.p1 = { t: at(this.idxOfTime(o.p1.t) + di), price: o.p1.price + dp };
+          if (o.p2) d.p2 = { t: at(this.idxOfTime(o.p2.t) + di), price: o.p2.price + dp };
+        } else {
+          let price = cur.price;
+          if (magnet()) { const pt = this.pointFromClick({ point: last, paneIndex: 0 }, true); if (pt && !pt.wrongPane) price = pt.price; }
+          d[drag.part] = { t: at(cur.i), price };
+        }
+        onUpdate(drag.idx, d);
+      });
+    }, { signal: this.ac.signal });
+    window.addEventListener('pointerup', () => {
+      if (!drag) return;
+      const was = drag; drag = null; el.style.cursor = '';
+      onEnd(was.idx, was.moved, was.part);
+    }, { signal: this.ac.signal });
+  }
+
   // 點擊位置附近的畫線（回傳索引，沒有則 -1）
   hitDrawing(list, x, y) {
     const ts = this.chart.timeScale(); const py = (v) => this.s.candle.priceToCoordinate(v);

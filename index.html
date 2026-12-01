@@ -26,6 +26,7 @@
       </header>
       <p class="tagline">用<b>真實市場</b>的 K 線，學會看技術指標，<br class="br-m">打敗 AI 交易者，成為交易界的老大！</p>
       <div class="menu">
+        <button class="btn btn-xl btn-continue" id="btn-continue" hidden>▶ 繼續遊戲 <small id="continue-tag"></small></button>
         <button class="btn btn-xl btn-primary" data-go="setup">⚔️ 開始對戰</button>
         <button class="btn btn-xl btn-gold" id="btn-daily">📅 每日挑戰 <small id="daily-tag"></small></button>
         <div class="menu-row">
@@ -136,7 +137,28 @@
       </div>
     </div>
 
+    <div class="game-tabs" id="game-tabs">
+      <button data-tab="chart" class="on">📈 看盤交易</button>
+      <button data-tab="acct">💼 倉位帳戶 <span class="tab-badge" id="tab-badge"></span></button>
+    </div>
     <div class="game-main">
+      <section class="acct-page" id="acct-page" hidden>
+        <div class="acct-main">
+          <div class="card wallet-card">
+            <div class="card-head">💼 我的帳戶與持倉</div>
+            <div id="wallet"></div>
+          </div>
+          <div class="card">
+            <div class="card-head">📌 掛單</div>
+            <div id="acct-orders"></div>
+          </div>
+          <div class="card">
+            <div class="card-head">🧾 交易紀錄 <small>最近 80 筆</small></div>
+            <div class="trades" id="acct-trades"></div>
+          </div>
+        </div>
+        <div class="acct-side" id="acct-side"></div>
+      </section>
       <div class="chart-col">
         <div class="asset-tabs" id="asset-tabs" hidden></div>
         <div class="chart-tools">
@@ -184,15 +206,11 @@
       </div>
 
       <aside class="side-col">
-        <div class="card wallet-card">
-          <div class="card-head">💼 我的帳戶</div>
-          <div id="wallet"></div>
-        </div>
-        <div class="card">
+        <div class="card" id="rank-card">
           <div class="card-head">🏁 即時排行 <small>點 AI 可在圖上看它的買賣點</small></div>
           <ol class="ranking" id="ranking"></ol>
         </div>
-        <div class="card feed-card">
+        <div class="card feed-card" id="feed-card">
           <div class="card-head">💬 交易頻道</div>
           <div class="feed" id="feed"></div>
         </div>

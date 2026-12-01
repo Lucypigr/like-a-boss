@@ -11,9 +11,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Russo+One&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/theme.css" />
 </head>
 <body>
   <div id="bg-grid" aria-hidden="true"></div>
+  <div id="bg-fx" aria-hidden="true"></div>
 
   <!-- ===================== 主選單 ===================== -->
   <section id="screen-home" class="screen active">
@@ -130,6 +132,7 @@
         <div class="round-text">🕒 <b id="hud-round"></b>　<span id="hud-total"></span></div>
         <div class="bar"><i id="hud-bar"></i></div>
       </div>
+      <div class="hud-rank" id="hud-rank" title="目前名次"><small>名次</small><b>-</b></div>
       <div class="hud-equity">
         <small>我的資產</small>
         <b id="hud-equity">100,000</b>
@@ -163,6 +166,7 @@
         <div class="asset-tabs" id="asset-tabs" hidden></div>
         <div class="chart-tools">
           <div class="chips tf-chips" id="tf-chips"></div>
+          <div class="tool-scroll">
           <div class="chips" id="overlay-chips">
             <button data-ov="ma" class="chip on">MA</button>
             <button data-ov="ema" class="chip">EMA</button>
@@ -192,6 +196,7 @@
           </div>
           <button class="chip chip-help" id="btn-params">⚙️ 參數</button>
           <button class="chip chip-help" id="btn-ind-help">❓ 這是什麼</button>
+          </div>
         </div>
         <div class="draw-list" id="draw-list" hidden></div>
         <div class="chart-box">

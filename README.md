@@ -77,6 +77,7 @@ python3 -m http.server 8000     # 然後開 http://localhost:8000
 ```
 index.html                 遊戲頁面
 css/style.css              介面樣式
+css/theme.css              遊戲化外觀主題（霓虹框、街機按鈕、HUD、動畫）
 js/main.js                 遊戲流程、畫面、結算、成就
 js/chart.js                K 線圖（TradingView Lightweight Charts）
 js/indicators.js           技術指標計算與白話解讀

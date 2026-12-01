@@ -200,6 +200,7 @@ function renderAIs() {
         <div><b>${a.name}</b><span class="lv">${a.level}</span><div class="ai-ind">📐 ${a.indicator}</div></div></div>
       <div class="ai-style">${a.style}</div>
       <div class="ai-habit">${a.smart ? '🧠 跟你看一樣的 K 線與指標・' : '📏 '}⚠️ ${a.habit}</div>
+      ${a.smart ? `<div class="ai-stats"><span>判斷力</span><div class="sbar"><i style="width:${Math.round((1 - a.err / 0.22) * 100)}%"></i></div><span>積極度</span><div class="sbar"><i style="width:${Math.round(Math.min(1, (a.maxLev || 1) / 5) * 100)}%"></i></div><span>多空</span><div class="sbar"><i style="width:${a.short ? 100 : 50}%"></i></div></div>` : ''}
       <p>${a.intro}</p>
     </button>`).join('');
 }
@@ -1170,6 +1171,7 @@ function renderRanking() {
   const myRank = rows.findIndex((r) => r.id === 'me') + 1;
   if (game.lastRank && myRank < game.lastRank && game.k > 0 && myRank <= 3 && game.k - (game.rankToastK ?? -99) >= 6) { game.rankToastK = game.k; toast(`⬆️ 排名上升到第 ${myRank} 名！`, 'buy'); sfx('rankup'); }
   game.lastRank = myRank;
+  const hr = $('#hud-rank'); if (hr) { const prev = hr.dataset.r; hr.querySelector('b').textContent = `${myRank}/${rows.length}`; hr.classList.toggle('r1', myRank === 1); if (prev && +prev !== myRank) { hr.classList.remove('bump'); void hr.offsetWidth; hr.classList.add('bump'); } hr.dataset.r = myRank; }
   $('#ranking').innerHTML = rows.map((r, i) => {
     const pos = game.n > 1 ? `持股 ${Math.round(r.gross * 100)}%` : Math.abs(r.ex) < 0.005 ? '空手' : r.ex > 0 ? `多 ${Math.round(r.ex * 100)}%` : `空 ${Math.round(-r.ex * 100)}%`;
     return `<li class="rank ${r.id === 'me' ? 'me' : ''} ${game.focus === r.id ? 'focus' : ''}" data-id="${r.id}" style="--c:${r.color}">
@@ -1664,7 +1666,19 @@ function openParams() {
 }
 
 // ---------------- 啟動 ----------------
+function buildBgFx() {
+  const el = $('#bg-fx'); if (!el) return;
+  const small = window.innerWidth < 600; let html = '';
+  for (let i = 0; i < (small ? 8 : 16); i++) {
+    const up = Math.random() > 0.45; const h = 20 + Math.random() * 50;
+    html += `<i style="left:${Math.random() * 100}%;height:${h}px;background:var(${up ? '--up' : '--down'});animation-duration:${14 + Math.random() * 18}s;animation-delay:${-Math.random() * 30}s"></i>`;
+  }
+  for (let i = 0; i < (small ? 25 : 50); i++) html += `<i class="star" style="left:${Math.random() * 100}%;top:${Math.random() * 100}%;animation-delay:${-Math.random() * 3}s;opacity:${0.1 + Math.random() * 0.3}"></i>`;
+  el.innerHTML = html;
+}
+
 (async function init() {
+  buildBgFx();
   applySettings();
   renderHome();
   try {

@@ -449,12 +449,19 @@ function showSaves() {
 }
 
 // 載入某檔標的某週期的 K 線（含足夠的歷史，讓指標與看盤軟體一致）
+// 需要的歷史根數：MA 週期 + 300；EMA 會受很久以前的價格影響，載入週期的 7 倍（誤差 < 0.0001%）
+function histBars() {
+  const p = game.params;
+  return Math.min(7000, Math.max(620, Math.max(...p.ma) + 300, Math.max(...p.ema) * 7 + 200, (p.macd.s + p.macd.sig) * 7, Math.max(...p.rsi) * 12));
+}
 async function ensureView(a, tf) {
-  const g = game; const x = g.A[a];
-  if (x.views[tf]) return x.views[tf];
-  const sec = TF[tf].sec;
-  const rows = await getRows(x.asset, tf, g.ws - Math.max(620 * sec, 8 * 86400), g.we + sec);
-  x.views[tf] = toCandles(rows);
+  const g = game; const x = g.A[a]; const sec = TF[tf].sec;
+  const from = g.ws - Math.max(histBars() * sec, 8 * 86400);
+  const cur = x.views[tf];
+  // 已載入的夠用就不重抓（存檔資料與幣安日K／週K 本來就從最早開始）
+  if (cur && (cur.loadedFrom <= from || x.asset.src?.type !== 'binance' || tf === '1d' || tf === '1w')) return cur;
+  const rows = await getRows(x.asset, tf, from, g.we + sec);
+  x.views[tf] = toCandles(rows); x.views[tf].loadedFrom = from;
   return x.views[tf];
 }
 function tfList(a) {
@@ -668,9 +675,15 @@ function updateParamChip() {
 }
 
 // 遊戲中更換指標參數：重算指標並重畫圖
-function applyParamsInGame() {
+async function applyParamsInGame() {
   if (!game || game.over) return;
   game.params = currentParams(game.market);
+  // 週期變長時補載更多歷史，讓長天期 EMA 也和看盤軟體一致
+  try {
+    loading(true, '載入更多歷史 K 線…');
+    for (let a = 0; a < game.n; a++) for (const tf of Object.keys(game.A[a].views)) await ensureView(a, tf);
+  } catch (e) { toast(`⚠️ ${e.message}`, ''); }
+  loading(false);
   rebuildChart();
   updateParamChip();
   renderAll();
@@ -1584,7 +1597,7 @@ function openMaEditor() {
     const q = e.target.closest('[data-q]'); if (q) { st[q.dataset.k] = q.dataset.q.split(',').map(Number); render(); sfx('click'); }
   };
   $('#ma-body').onkeydown = (e) => { if (e.key === 'Enter' && e.target.id?.startsWith('add-')) add(e.target.id.slice(4)); };
-  $('#ma-ok').onclick = () => {
+  $('#ma-ok').onclick = async () => {
     if (!st.ma.length && !st.ema.length) { toast('至少留一條均線', ''); return; }
     // 以目前的參數為底，只換掉 MA／EMA，存成「自訂」
     const cur = game ? game.params : currentParams(setup.market);
@@ -1592,7 +1605,7 @@ function openMaEditor() {
     settings.preset = 'custom'; saveSettings();
     closeModal();
     if (game && !game.over) {
-      applyParamsInGame();
+      await applyParamsInGame();
       // 自動打開對應的均線
       for (const k of ['ma', 'ema']) { const c = $(`#overlay-chips .chip[data-ov="${k}"]`); if (st[k].length && !c.classList.contains('on')) { c.classList.add('on'); chart.setOverlay(k, true); } }
       renderLegend(game.view.bars.length - 1);

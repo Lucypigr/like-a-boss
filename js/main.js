@@ -1547,6 +1547,61 @@ $('#btn-settings').onclick = () => {
   $('#st-reset').onclick = () => { if (confirm('確定要清除等級、成就與戰績嗎？')) { store.set('profile', {}); location.reload(); } };
 };
 
+// ---------- 快速設定 MA／EMA 週期 ----------
+const MA_COLORS_UI = ['#ffd43b', '#ff6bcb', '#4dabf7', '#51cf66', '#ff922b'];
+const EMA_COLORS_UI = ['#38d9a9', '#f783ac', '#74c0fc', '#ffa94d'];
+const MA_QUICK = [[5, 10, 20, 60], [5, 20, 60, 120, 240], [7, 25, 99], [20, 50, 200], [10, 30, 60]];
+const EMA_QUICK = [[12, 26], [7, 25, 99], [9, 21], [20, 50, 200], [8, 13, 21, 55]];
+function openMaEditor() {
+  const was = game?.playing; stopAuto();
+  const base = game ? game.params : currentParams(setup.market);
+  const st = { ma: [...base.ma], ema: [...base.ema] };
+  const MAX = { ma: 5, ema: 4 };
+  const render = () => {
+    const sec = (k, name, colors, quick) => `
+      <div class="ma-sec">
+        <div class="ma-head"><b>${name}</b><small>最多 ${MAX[k]} 條，點數字可移除</small></div>
+        <div class="ma-chips">${st[k].map((n, i) => `<button class="ma-chip" data-k="${k}" data-i="${i}" style="--c:${colors[i % colors.length]}">${name}${n} ✕</button>`).join('') || '<span class="wempty">還沒有設定</span>'}</div>
+        <div class="ma-add"><input type="number" min="2" max="400" inputmode="numeric" placeholder="輸入週期，例如 30" id="add-${k}"><button class="btn" data-add="${k}" ${st[k].length >= MAX[k] ? 'disabled' : ''}>＋ 加入</button></div>
+        <div class="ma-quick">常用：${quick.map((q) => `<button class="mini" data-k="${k}" data-q="${q.join(',')}">${q.join('/')}</button>`).join('')}</div>
+      </div>`;
+    $('#ma-body').innerHTML = sec('ma', 'MA', MA_COLORS_UI, MA_QUICK) + sec('ema', 'EMA', EMA_COLORS_UI, EMA_QUICK);
+  };
+  modal(`<h2>✎ 均線週期</h2><p class="note">MA＝簡單移動平均，EMA＝指數移動平均。週期是「幾根 K 線」，例如日K 的 MA20 就是 20 天均線。其他指標參數不會改變。</p>
+    <div id="ma-body"></div>
+    <div class="modal-actions"><button class="btn btn-primary" id="ma-ok">套用</button></div>`, () => { if (was) play(); });
+  render();
+  const add = (k) => {
+    const inp = $(`#add-${k}`); const v = Math.round(+inp.value);
+    if (!(v >= 2 && v <= 400)) { toast('週期要介於 2～400', ''); return; }
+    if (st[k].includes(v)) { toast('這個週期已經有了', ''); return; }
+    if (st[k].length >= MAX[k]) return;
+    st[k].push(v); st[k].sort((a, b) => a - b); render(); sfx('click');
+  };
+  $('#ma-body').onclick = (e) => {
+    const chip = e.target.closest('.ma-chip'); if (chip) { st[chip.dataset.k].splice(+chip.dataset.i, 1); render(); sfx('click'); return; }
+    const ad = e.target.closest('[data-add]'); if (ad) { add(ad.dataset.add); return; }
+    const q = e.target.closest('[data-q]'); if (q) { st[q.dataset.k] = q.dataset.q.split(',').map(Number); render(); sfx('click'); }
+  };
+  $('#ma-body').onkeydown = (e) => { if (e.key === 'Enter' && e.target.id?.startsWith('add-')) add(e.target.id.slice(4)); };
+  $('#ma-ok').onclick = () => {
+    if (!st.ma.length && !st.ema.length) { toast('至少留一條均線', ''); return; }
+    // 以目前的參數為底，只換掉 MA／EMA，存成「自訂」
+    const cur = game ? game.params : currentParams(setup.market);
+    settings.custom = normalizeParams({ ...cur, label: '自訂', ma: st.ma.length ? st.ma : cur.ma, ema: st.ema.length ? st.ema : cur.ema });
+    settings.preset = 'custom'; saveSettings();
+    closeModal();
+    if (game && !game.over) {
+      applyParamsInGame();
+      // 自動打開對應的均線
+      for (const k of ['ma', 'ema']) { const c = $(`#overlay-chips .chip[data-ov="${k}"]`); if (st[k].length && !c.classList.contains('on')) { c.classList.add('on'); chart.setOverlay(k, true); } }
+      renderLegend(game.view.bars.length - 1);
+      toast(`✅ MA ${st.ma.join('/') || '（不變）'}・EMA ${st.ema.join('/') || '（不變）'}`, '');
+    }
+  };
+}
+$('#btn-ma-edit').onclick = () => { sfx('click'); openMaEditor(); };
+
 function openParams() {
   stopAuto();
   const cur = settings.preset;

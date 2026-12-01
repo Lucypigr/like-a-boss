@@ -671,3 +671,16 @@ small { font-weight: 500; }
 /* 倉位頁：下方只留時間控制 */
 #screen-game.acct-tab .action-bar > :not(.play-box) { display: none !important; }
 #screen-game.acct-tab .play-box { margin-left: auto; }
+
+/* 均線週期設定 */
+.chip-edit { color: var(--gold) !important; }
+.ma-sec { background: #0f1738; border-radius: 12px; padding: 10px; margin-bottom: 10px; }
+.ma-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 6px; }
+.ma-head small { color: var(--muted); font-size: 11px; }
+.ma-chips { display: flex; flex-wrap: wrap; gap: 6px; min-height: 30px; }
+.ma-chip { border: 2px solid var(--c); background: transparent; color: var(--c); border-radius: 99px; padding: 3px 10px; font-family: var(--num); font-size: 13px; cursor: pointer; }
+.ma-add { display: flex; gap: 6px; margin-top: 8px; }
+.ma-add input { flex: 1; min-width: 0; background: #0b1230; border: 2px solid var(--line); border-radius: 10px; color: var(--text); padding: 6px 10px; font: inherit; font-family: var(--num); }
+.ma-add input:focus { border-color: var(--accent); outline: none; }
+.ma-quick { margin-top: 8px; font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.ma-quick .mini { font-family: var(--num); }

@@ -104,7 +104,7 @@ function renderHome() {
 }
 
 // ---------------- 設定頁 ----------------
-const setup = { market: 'crypto', cat: '全部', q: '', multi: false, asset: 'random', assets: [], dur: 'month', mode: 'open', short: true, ais: ['ma', 'rsi', 'macd', 'quant', 'hold'], aiLevel: 'normal', account: 'margin', capital: 0, capMarket: '' };
+const setup = { market: 'crypto', cat: '全部', q: '', multi: false, free: false, asset: 'random', assets: [], dur: 'month', mode: 'open', short: true, ais: ['ma', 'rsi', 'macd', 'quant', 'hold'], aiLevel: 'normal', account: 'margin', capital: 0, capMarket: '' };
 
 function segBind(el, cb) {
   el.addEventListener('click', (e) => {
@@ -128,6 +128,7 @@ function renderAssets() {
   const on = (id) => (setup.multi ? (id === 'random' ? setup.assets.length === 0 : setup.assets.includes(id)) : setup.asset === id);
   $('#asset-count').textContent = setup.multi
     ? `（已選 ${setup.assets.length} / 5 檔${setup.assets.length ? '' : '，不選就隨機 3 檔'}）`
+    : setup.free ? `（開局先看哪一檔？遊戲中可隨時從全部 ${all.length} 檔加入買賣）`
     : `（共 ${all.length} 檔${list.length !== all.length ? `，顯示 ${list.length} 檔` : ''}）`;
   $('#asset-grid').innerHTML = `<button class="asset random ${on('random') ? 'on' : ''}" data-id="random"><span class="ai">🎲</span><div><b>${setup.multi ? '隨機 3 檔' : '隨機抽一檔'}</b><small>${setup.cat === '全部' ? '考驗臨場判斷' : `從「${esc(setup.cat)}」抽`}</small></div></button>` +
     list.map((a) => {
@@ -184,7 +185,7 @@ segBind($('#opt-dur'), (v) => { setup.dur = v; renderAssets(); });
 segBind($('#opt-account'), (v) => { setup.account = v; renderAccount(); });
 segBind($('#opt-capital'), (v) => { if (v === 'custom') { $('#cap-custom').hidden = false; $('#cap-input').focus(); } else { setup.capital = +v; renderAccount(); } });
 $('#cap-input').addEventListener('input', (e) => { const v = Math.round(+e.target.value); if (v >= 100) setup.capital = v; });
-segBind($('#opt-multi'), (v) => { setup.multi = v === '1'; renderAssets(); });
+segBind($('#opt-multi'), (v) => { setup.multi = v === '1'; setup.free = v === '2'; if (setup.free) toast2('🌐 全市場模式：開局先看一檔，遊戲中按「＋ 加入標的」就能買市場上任何一檔'); renderAssets(); });
 segBind($('#opt-mode'), (v) => (setup.mode = v));
 // 設定頁用的小提示（不在遊戲畫面）
 function toast2(text) {
@@ -222,8 +223,13 @@ $('#btn-start').onclick = () => {
   if (setup.multi) assets = setup.assets.length ? setup.assets.map((id) => manifest.assets.find((a) => a.id === id)) : shuffle(pool).slice(0, 3);
   else assets = [setup.asset === 'random' ? shuffle(pool)[0] : manifest.assets.find((a) => a.id === setup.asset)];
   if (!assets.length || assets.some((a) => !a)) { toast2('這個分類沒有符合的標的'); return; }
+  if (setup.free) {
+    // 全市場模式：開局先載入你選的那檔＋幾檔市場龍頭（AI 對手會從這些裡面挑自己的組合）
+    const lead = FREE_LEADERS[setup.market].map((id) => manifest.assets.find((a) => a.id === id)).filter((a) => a && durOk(a, setup.dur) && a.id !== assets[0].id);
+    assets = [assets[0], ...lead.slice(0, 4)];
+  }
   const capital = Math.max(100, Math.round(setup.capital) || 100000);
-  startGame({ assets, dur: setup.dur, blind: setup.mode === 'blind', account: setup.account, capital, ais: [...setup.ais], aiLevel: setup.aiLevel, seed: Math.floor(Math.random() * 1e9) });
+  startGame({ assets, free: setup.free, dur: setup.dur, blind: setup.mode === 'blind' && !setup.free, account: setup.account, capital, ais: [...setup.ais], aiLevel: setup.aiLevel, seed: Math.floor(Math.random() * 1e9) });
 };
 $('#btn-continue').onclick = () => { sfx('click'); showSaves(); };
 $('#btn-daily').onclick = () => {
@@ -232,6 +238,13 @@ $('#btn-daily').onclick = () => {
   const list = manifest.assets.filter((a) => durOk(a, 'month'));
   const asset = list[Math.floor(r() * list.length)];
   startGame({ assets: [asset], dur: 'month', blind: true, account: 'margin', capital: asset.market === 'tw' ? 1000000 : 100000, ais: ['ma', 'rsi', 'macd', 'turtle', 'quant'], aiLevel: 'normal', seed: +key, daily: key });
+};
+
+// 全市場模式開局先載入的龍頭股（AI 對手從這些挑組合；玩家可以再加入任何一檔）
+const FREE_LEADERS = {
+  crypto: ['BTCUSDT', 'ETHUSDT', 'SOLUSDT', 'BNBUSDT', 'XRPUSDT'],
+  us: ['SPY', 'QQQ', 'NVDA', 'AAPL', 'MSFT'],
+  tw: ['2330.TW', '0050.TW', '2317.TW', '2454.TW', '2881.TW'],
 };
 
 // ---------------- 遊戲核心 ----------------
@@ -328,7 +341,7 @@ async function startGame(cfg, restore = null) {
     const lev = 1;
     const fees = A.map((x) => feeModel(x.asset, { leverage: margin ? 2 : 1, allowShort: margin, dayTrade: cfg.dur === 'day' }));
     game = {
-      cfg, A, n, kind, btf, bsec, ws, we, timeline, k: 0, market, T: ws, lev, maxLev, margin, fees, mmr: MMR[market],
+      cfg, A, n, kind, btf, bsec, ws, we, timeline, warmSec, k: 0, market, T: ws, lev, maxLev, margin, fees, mmr: MMR[market],
       speed: 5, playing: false, drawings: A.map(() => []), tool: null, selDraw: -1, orders: [], orderType: 'market', oid: 1, sizePct: 0.5, sizeMode: 'pct',
       cur: isTW ? 'NT$' : '$', cash, over: false,
       me: new Account('me', cash, n, fees),
@@ -338,6 +351,11 @@ async function startGame(cfg, restore = null) {
       params: currentParams(market),
     };
     game.id = restore?.id || Date.now();
+    // 每個 AI 操作的標的：一般模式＝全部；全市場模式＝各自從開局的龍頭裡挑 3 檔
+    for (const x of game.ais) {
+      const all = A.map((_, a) => a);
+      x.basket = cfg.free ? all.map((a) => [x.rand(), a]).sort((p, q) => p[0] - q[0]).slice(0, Math.min(3, n)).map((p) => p[1]).sort((p, q) => p - q) : all;
+    }
     if (restore) { game.sel = Math.min(restore.sel || 0, n - 1); game.tf = restore.tf || game.tf; if (!tfList(game.sel).includes(game.tf)) game.tf = dur.view[kind]; }
     await ensureView(game.sel, game.tf);
     // AI 跟玩家一樣看圖：進場週期（＝每步的時間）＋ 較大的趨勢週期
@@ -355,9 +373,7 @@ async function startGame(cfg, restore = null) {
   const g = game;
 
   // HUD
-  const a0 = g.A[0].asset;
-  $('#hud-icon').textContent = g.cfg.blind ? '❓' : g.n > 1 ? '🧺' : a0.icon;
-  $('#hud-name').textContent = g.cfg.blind ? (g.n > 1 ? `神秘組合（${g.n} 檔）` : '神秘標的 ???') : g.n > 1 ? `組合：${g.A.map((x) => x.asset.name).join('、')}` : `${a0.name} ${a0.ticker}`;
+  renderHudName();
   $('#hud-meta').innerHTML = `${MARKET_NAME[g.market]} · ${DURATIONS[g.cfg.dur].label} · ${ACCOUNTS[g.market][g.margin ? 'margin' : 'spot'][0]} · <button class="linkbtn" id="btn-fee">手續費 ${esc(g.fees[0].name)}</button>${g.cfg.blind ? ' · 盲測' : ''}${g.cfg.daily ? ' · 每日挑戰' : ''}`;
   $('#btn-fee').onclick = showFees;
   $('#sell-label').textContent = g.cfg.allowShort ? '賣出/空' : '賣出';
@@ -381,6 +397,7 @@ async function startGame(cfg, restore = null) {
     return;
   }
 
+  if (g.cfg.free) sysMsg(`🌐 全市場自由配置：整個${MARKET_NAME[g.market]}市場都能買！按上方「＋ 加入標的」挑任何一檔，自己搭配投資組合。AI 對手也各自挑了組合：${g.ais.map((x) => `${x.def.avatar}${x.def.name}（${x.basket.map((a) => g.A[a].asset.name).join('、')}）`).join('、')}。`);
   sysMsg(`🔔 比賽開始！${DURATIONS[g.cfg.dur].label}、${ACCOUNTS[g.market][g.margin ? 'margin' : 'spot'][0]}${g.margin ? `（槓桿可隨時調整，最高 ${g.maxLev}x）` : ''}，起始資金 ${g.cur}${money(g.cash)}。按 ▶ 讓時間開始流動，預設速度「${SPEEDS.find(([v]) => v === g.speed)[1]}」，照這個速度大約 ${fmtDur(g.active / g.speed)} 玩完；隨時可以暫停想策略或切換倍速。手續費：${g.fees[0].note}。`);
   g.ais.forEach((x) => feedMsg(x.def, x.def.intro.replace(/[「」]/g, ''), null));
   aiTurn(g.ws, true);
@@ -390,6 +407,14 @@ async function startGame(cfg, restore = null) {
   if (!profile.tutorial) showTutorial();
 }
 
+function renderHudName() {
+  const g = game; const a0 = g.A[0].asset;
+  $('#hud-icon').textContent = g.cfg.blind ? '❓' : g.cfg.free ? '🌐' : g.n > 1 ? '🧺' : a0.icon;
+  $('#hud-name').textContent = g.cfg.blind ? (g.n > 1 ? `神秘組合（${g.n} 檔）` : '神秘標的 ???')
+    : g.cfg.free ? `全市場自由配置（已開啟 ${g.n} 檔）`
+    : g.n > 1 ? `組合：${g.A.map((x) => x.asset.name).join('、')}` : `${a0.name} ${a0.ticker}`;
+}
+
 // ---------------- 存檔 ----------------
 const SAVE_MAX = 6;
 const accSnap = (a) => ({ cash: a.cash, pos: a.pos, trades: a.trades, equityCurve: a.equityCurve, fees: a.fees, roundTrips: a.roundTrips, liquidated: a.liquidated });
@@ -397,13 +422,13 @@ function snapshot(g) {
   const pctDone = Math.round(((g.T - g.ws) / (g.we - g.ws)) * 100);
   return {
     v: 1, id: g.id, savedAt: Date.now(),
-    label: `${g.cfg.blind ? '神秘標的' : g.A.map((x) => x.asset.name).join('、')}・${DURATIONS[g.cfg.dur].label}・進度 ${pctDone}%`,
+    label: `${g.cfg.blind ? '神秘標的' : g.cfg.free ? `🌐 全市場（${g.n} 檔）` : g.A.map((x) => x.asset.name).join('、')}・${DURATIONS[g.cfg.dur].label}・進度 ${pctDone}%`,
     ret: g.me.equity(prices()) / g.cash - 1, market: g.market,
-    cfg: { assetIds: g.A.map((x) => x.asset.id), dur: g.cfg.dur, blind: g.cfg.blind, account: g.cfg.account, capital: g.cash, ais: g.cfg.ais, aiLevel: g.cfg.aiLevel, seed: g.cfg.seed, daily: g.cfg.daily || null },
+    cfg: { assetIds: g.A.map((x) => x.asset.id), free: !!g.cfg.free, dur: g.cfg.dur, blind: g.cfg.blind, account: g.cfg.account, capital: g.cash, ais: g.cfg.ais, aiLevel: g.cfg.aiLevel, seed: g.cfg.seed, daily: g.cfg.daily || null },
     ws: g.ws, we: g.we, T: g.T, k: g.k, lev: g.lev, speed: g.speed, sel: g.sel, tf: g.tf,
     orderType: g.orderType, sizePct: g.sizePct, orders: g.orders, oid: g.oid, drawings: g.drawings, focus: g.focus,
     me: accSnap(g.me),
-    ais: g.ais.map((x) => ({ id: x.def.id, acc: accSnap(x.acc), rand: x.rand.get(), last: x.last, held: x.held, mistakes: x.mistakes, mistakeLog: x.mistakeLog })),
+    ais: g.ais.map((x) => ({ id: x.def.id, acc: accSnap(x.acc), rand: x.rand.get(), last: x.last, held: x.held, basket: x.basket, mistakes: x.mistakes, mistakeLog: x.mistakeLog })),
     feed: $('#feed').innerHTML.slice(0, 40000),
   };
 }
@@ -412,7 +437,7 @@ function applyRestore(g, r) {
   Object.assign(g.me, r.me);
   for (const s2 of r.ais || []) {
     const x = g.ais.find((y) => y.def.id === s2.id); if (!x) continue;
-    Object.assign(x.acc, s2.acc); x.rand.set(s2.rand); x.last = s2.last; x.held = s2.held; x.mistakes = s2.mistakes || {}; x.mistakeLog = s2.mistakeLog || [];
+    Object.assign(x.acc, s2.acc); x.rand.set(s2.rand); x.last = s2.last; x.held = s2.held; if (s2.basket) x.basket = s2.basket.filter((a) => a < g.n); x.mistakes = s2.mistakes || {}; x.mistakeLog = s2.mistakeLog || [];
   }
   $('#feed').innerHTML = r.feed || '';
 }
@@ -650,10 +675,10 @@ $('#tf-chips').addEventListener('click', async (e) => {
 
 function renderAssetTabs() {
   const g = game; const el = $('#asset-tabs');
-  el.hidden = g.n < 2;
-  if (g.n < 2) return;
+  el.hidden = g.n < 2 && !g.cfg.free;
+  if (el.hidden) return;
   const p = prices();
-  el.innerHTML = g.A.map((x, a) => {
+  el.innerHTML = (g.cfg.free ? '<button class="atab atab-add" id="btn-add-asset">＋ 加入標的</button>' : '') + g.A.map((x, a) => {
     const chg = p[a] / x.p0 - 1;
     const ex = g.me.exposure(a, p);
     const pos = Math.abs(ex) < 0.005 ? '' : `<em class="${ex > 0 ? 'pos-t' : 'neg-t'}">${ex > 0 ? '多' : '空'}${Math.round(Math.abs(ex) * 100)}%</em>`;
@@ -661,14 +686,122 @@ function renderAssetTabs() {
   }).join('');
 }
 $('#asset-tabs').addEventListener('click', async (e) => {
+  if (e.target.closest('#btn-add-asset')) { sfx('click'); openMarket(); return; }
   const b = e.target.closest('.atab'); if (!b || !game) return;
   const a = +b.dataset.a; if (a === game.sel) return;
   sfx('click');
+  await selectAsset(a);
+});
+async function selectAsset(a) {
   try { loading(true, '載入 K 線…'); if (!tfList(a).includes(game.tf)) game.tf = DURATIONS[game.cfg.dur].view[game.kind]; await ensureView(a, game.tf); }
   catch (err) { loading(false); toast(`😵 ${err.message}`, ''); return; }
   loading(false);
-  game.sel = a; renderAssetTabs(); renderTfChips(); rebuildChart(); renderAll();
-});
+  game.sel = a; game.tool = null; setTool(null); renderAssetTabs(); renderTfChips(); rebuildChart(); renderAll();
+  $(`.atab[data-a="${a}"]`)?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+}
+
+// ---------- 全市場模式：市場清單＋遊戲中加入標的 ----------
+const MARKET_CAT_ALL = '全部';
+const freeState = { cat: MARKET_CAT_ALL, q: '', filter: 'all' };
+// 這檔在比賽期間有沒有資料（開賽前也要有一段歷史）
+function freeOk(asset) {
+  const g = game; const c = coverage(asset, g.btf);
+  return !!c && c.from <= g.ws - 40 * g.bsec && c.to >= g.we - 2 * g.bsec;
+}
+function openMarket() {
+  const g = game; if (!g || g.over) return;
+  const was = g.playing; stopAuto();
+  modal(`<h2>🌐 ${MARKET_NAME[g.market]}市場</h2>
+    <p class="note">點任何一檔就能打開它的 K 線來交易，自己搭配投資組合。比賽時間會暫停，選好再繼續。</p>
+    <div class="mk-bar"><input type="search" id="mk-q" class="search" placeholder="🔍 搜尋名稱或代號" autocomplete="off" value="${esc(freeState.q)}">
+      <div class="seg mk-filter" id="mk-filter"><button data-v="all">全部</button><button data-v="open">已開啟</button><button data-v="held">持倉</button></div></div>
+    <div class="chips cat-chips" id="mk-cats"></div>
+    <div class="mk-grid" id="mk-grid"></div>`, () => { if (was && game && !game.over) play(); });
+  const render = () => {
+    const p = prices();
+    const all = manifest.assets.filter((a) => a.market === g.market);
+    const cats = [...new Set(all.map((a) => a.cat).filter(Boolean))];
+    $('#mk-cats').innerHTML = [MARKET_CAT_ALL, ...cats].map((c) => `<button class="chip ${c === freeState.cat ? 'on' : ''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('');
+    $$('#mk-filter button').forEach((b) => b.classList.toggle('on', b.dataset.v === freeState.filter));
+    const q = freeState.q.trim().toLowerCase();
+    const idxOf = (id) => g.A.findIndex((x) => x.asset.id === id);
+    const list = all.filter((a) => {
+      if (freeState.cat !== MARKET_CAT_ALL && a.cat !== freeState.cat) return false;
+      if (q && ![a.name, a.ticker, a.id].some((s) => String(s).toLowerCase().includes(q))) return false;
+      const i = idxOf(a.id);
+      if (freeState.filter === 'open' && i < 0) return false;
+      if (freeState.filter === 'held' && (i < 0 || !g.me.pos[i].units)) return false;
+      return true;
+    });
+    // 已開啟的排前面
+    list.sort((x, y) => (idxOf(y.id) >= 0) - (idxOf(x.id) >= 0));
+    $('#mk-grid').innerHTML = list.map((a) => {
+      const i = idxOf(a.id); const ok = i >= 0 || freeOk(a);
+      let badge = '';
+      if (i >= 0) {
+        const chg = p[i] / g.A[i].p0 - 1; const ex = g.me.exposure(i, p);
+        const ais = g.ais.filter((x) => x.acc.pos[i].units).length;
+        badge = `<span class="mk-chg ${chg >= 0 ? 'pos-t' : 'neg-t'}">${pct(chg, 1)}</span>` +
+          (Math.abs(ex) >= 0.005 ? `<em class="${ex > 0 ? 'pos-t' : 'neg-t'}">我${ex > 0 ? '多' : '空'}${Math.round(Math.abs(ex) * 100)}%</em>` : '') +
+          (ais ? `<em>🤖×${ais}</em>` : '') + (i === g.sel ? '<em class="mk-now">看盤中</em>' : '');
+      } else if (!ok) badge = '<em class="mk-na">這段期間沒資料</em>';
+      return `<button class="mk-item ${i >= 0 ? 'open' : ''} ${ok ? '' : 'na'}" data-id="${esc(a.id)}"><span class="ai">${a.icon}</span><div><b>${esc(a.name)}</b><small>${esc(a.ticker)}${a.cat ? ` · ${esc(a.cat)}` : ''}</small></div><div class="mk-badges">${badge}</div></button>`;
+    }).join('') || '<div class="empty" style="grid-column:1/-1">找不到符合的標的</div>';
+  };
+  render();
+  $('#mk-q').addEventListener('input', (e) => { freeState.q = e.target.value; render(); });
+  $('#mk-cats').onclick = (e) => { const c = e.target.closest('.chip'); if (!c) return; sfx('click'); freeState.cat = c.dataset.cat; render(); };
+  $('#mk-filter').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; sfx('click'); freeState.filter = b.dataset.v; render(); };
+  $('#mk-grid').onclick = async (e) => {
+    const b = e.target.closest('.mk-item'); if (!b) return;
+    if (b.classList.contains('na')) { sfx('error'); toast('這檔在這段比賽期間沒有足夠的歷史資料（可能還沒上市）', ''); return; }
+    sfx('click');
+    const asset = manifest.assets.find((a) => a.id === b.dataset.id);
+    let a = g.A.findIndex((x) => x.asset.id === asset.id);
+    if (a < 0) {
+      try { a = await loadAsset(asset); }
+      catch (err) { loading(false); toast(`😵 ${err.message}`, ''); return; }
+      sysMsg(`➕ 加入 ${asset.icon} ${asset.name}（${asset.ticker}）到觀察清單，可以開始交易了。`);
+    }
+    closeModal();
+    if (a !== g.sel) await selectAsset(a);
+  };
+}
+// 比賽中途載入一檔新標的（和開局載入的方式一樣：基準 K 線＋盤中走勢）
+async function loadAsset(asset) {
+  const g = game;
+  loading(true, `載入 ${asset.name} 的 K 線…`);
+  const base = toCandles(await getRows(asset, g.btf, g.ws - g.warmSec, g.we + g.bsec));
+  const x = { asset, base, off: tzOffsetFn(asset), views: {} };
+  x.idx = g.timeline.map((t) => lastLE(base, t));
+  if (!(x.idx[0] >= 30)) throw new Error(`${asset.name} 在比賽開始前的歷史資料不足（可能還沒上市）`);
+  x.ind = computeAll(base);
+  const ftf = g.kind === 'crypto'
+    ? (g.cfg.dur === 'day' ? '1m' : g.btf === '1d' ? '1h' : '15m')
+    : ['5m', '1h', '1d'].find((tf) => tfAvailable(asset, tf, g.ws, g.we)) || g.btf;
+  loading(true, `載入 ${asset.name} 的盤中走勢…`);
+  x.fine = toCandles(await getRows(asset, ftf, g.ws, g.we + TF[ftf].sec)).filter((c) => c.time >= g.ws && c.time < g.we);
+  if (!x.fine.length) x.fine = base.filter((c) => c.time >= g.ws && c.time < g.we);
+  if (!x.fine.length) throw new Error(`${asset.name} 在這段期間沒有交易資料`);
+  x.ftf = ftf; x.fsec = TF[ftf].sec;
+  const pi = lowerBound(base, g.ws) - 1;
+  x.prevClose = pi >= 0 ? base[pi].close : x.fine[0].open;
+  x.p0 = x.prevClose;
+  // 加進遊戲：所有帳戶多一個部位欄位（手續費表和帳戶共用同一個陣列）
+  const a = g.A.length;
+  g.A.push(x); g.n = g.A.length;
+  g.fees.push(feeModel(asset, { leverage: g.margin ? 2 : 1, allowShort: g.margin, dayTrade: g.cfg.dur === 'day' }));
+  for (const acc of [g.me, ...g.ais.map((y) => y.acc)]) acc.pos.push({ units: 0, cost: 0 });
+  for (const y of g.ais) { y.last.push(-99); y.held.push(false); }
+  g.drawings.push([]);
+  const higher = TF_ORDER.filter((tf) => TF[tf].sec >= g.bsec * 4 && tfList(a).includes(tf));
+  g.aiTf.push({ entry: g.btf, trend: higher[0] || null });
+  loading(true, `載入 ${asset.name} 的 K 線…`);
+  try { await ensureView(a, tfList(a).includes(g.tf) ? g.tf : DURATIONS[g.cfg.dur].view[g.kind]); } catch (e) { /* 換到這檔時會再試一次 */ }
+  loading(false);
+  renderHudName(); renderAssetTabs();
+  return a;
+}
 
 function updateParamChip() {
   const k = presetKey(game ? game.market : 'crypto');
@@ -707,14 +840,17 @@ function aiCharts(a, te) {
   return out;
 }
 function aiTurn(te, first = false) {
-  const g = game; const p = prices(te); const w = 1 / g.n;
+  const g = game; const p = prices(te);
+  const used = new Set(g.ais.flatMap((x) => x.basket));
   const charts = g.A.map((x, a) => {
+    if (!used.has(a)) return null;
     const i = idxLE(x.base, te - 1);
     return first || (i >= 0 && x.base[i].time + g.bsec === te) ? aiCharts(a, te) : null;
   });
   for (const x of g.ais) {
     if (x.acc.equity(p) <= 0) continue; // 已經爆倉歸零
-    for (let a = 0; a < g.n; a++) {
+    const w = 1 / x.basket.length;
+    for (const a of x.basket) {
       if (!charts[a]) continue; // 這檔這一步沒有新 K 棒
       const P = x.acc.pos[a];
       const pos = x.acc.exposure(a, p) / (w * x.lev);
@@ -1114,7 +1250,7 @@ function renderAll() {
   updateOrderInfo();
   $('#last-price').textContent = priceFmt(p[a]);
 
-  if (g.n > 1) renderAssetTabs();
+  if (g.n > 1 || g.cfg.free) renderAssetTabs();
   renderWallet();
   if (gameTab === 'acct') renderAcctPage();
   renderPositions();
@@ -1389,7 +1525,8 @@ function finishGame() {
   $('#result-title').textContent = tt;
   const off = g.A[0].off;
   const span = `${fmtLocal(g.ws + off(g.ws), g.bsec < 86400)} → ${fmtLocal(g.timeline[last] + g.bsec + off(g.timeline[last]), g.bsec < 86400)}｜${ACCOUNTS[g.market][g.margin ? 'margin' : 'spot'][0]}${g.margin ? `（最後槓桿 ${g.lev}x）` : ''}`;
-  const names = g.A.map((x, i) => `<b>${x.asset.icon} ${esc(x.asset.name)} ${esc(x.asset.ticker)}</b>（${esc(x.asset.exchange)}，<span class="${rets[i] >= 0 ? 'pos-t' : 'neg-t'}">${pct(rets[i])}</span>）`).join('、');
+  const shown = g.cfg.free ? g.A.map((_, i) => i).filter((i) => g.me.trades.some((t) => t.a === i)) : g.A.map((_, i) => i);
+  const names = (g.cfg.free ? `🌐 全市場自由配置・開啟 ${g.n} 檔${shown.length ? '・你交易過：' : '・你沒有交易任何一檔'}` : '') + shown.map((i) => g.A[i]).map((x, j, arr) => { const i = shown[j]; return `<b>${x.asset.icon} ${esc(x.asset.name)} ${esc(x.asset.ticker)}</b>（${esc(x.asset.exchange)}，<span class="${rets[i] >= 0 ? 'pos-t' : 'neg-t'}">${pct(rets[i])}</span>）`; }).join('、');
   $('#result-sub').innerHTML = `${g.cfg.blind ? '🙈 謎底揭曉：' : ''}${names}<br>${DURATIONS[g.cfg.dur].label}｜${span}${g.n > 1 ? `｜平均漲跌 <b class="${mkt >= 0 ? 'pos-t' : 'neg-t'}">${pct(mkt)}</b>` : ''}`;
 
   // 頒獎台
@@ -1437,7 +1574,7 @@ function finishGame() {
   unlock('five_win', g.ais.length >= 5 && myRank === 1);
   unlock('daily', !!g.cfg.daily);
   unlock('zen', myStats.trades === 0);
-  profile.history.unshift({ t: Date.now(), name: g.n > 1 ? `${g.n} 檔組合（${g.A.map((x) => x.asset.name).join('、')}）` : a.name, icon: g.n > 1 ? '🧺' : a.icon, rank: myRank, total, ret: myStats.ret, mkt: a.market, dur: DURATIONS[g.cfg.dur].label });
+  profile.history.unshift({ t: Date.now(), name: g.cfg.free ? `全市場自由配置（開啟 ${g.n} 檔）` : g.n > 1 ? `${g.n} 檔組合（${g.A.map((x) => x.asset.name).join('、')}）` : a.name, icon: g.cfg.free ? '🌐' : g.n > 1 ? '🧺' : a.icon, rank: myRank, total, ret: myStats.ret, mkt: a.market, dur: DURATIONS[g.cfg.dur].label });
   profile.history = profile.history.slice(0, 30);
   saveProfile();
   const after = levelInfo(profile.xp);

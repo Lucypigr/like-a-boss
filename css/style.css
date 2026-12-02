@@ -716,3 +716,11 @@ small { font-weight: 500; }
 .mk-item small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mk-filter button { white-space: nowrap; }
 @media (max-width: 560px) { .mk-item .mk-badges em { font-size: 9px; padding: 0 4px; } .mk-item .mk-badges .mk-now { display: none; } .mk-item.open:has(.mk-now) { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(255, 201, 77, .25); } }
+
+/* 畫線鎖定 */
+.draw-sel { display: flex; gap: 0; padding: 0 !important; overflow: hidden; background: transparent !important; }
+.draw-sel button { border: 0; color: #fff; font-weight: 700; padding: 6px 14px; font: inherit; font-weight: 700; cursor: pointer; }
+#draw-lock { background: #5c7cfa; }
+#draw-del { background: #ff6b6b; }
+.dl.locked { border-style: dashed; color: var(--muted); }
+.dl-lockall { border: 1px solid var(--line); background: #0f1738; color: var(--text); border-radius: 8px; font-size: 11px; padding: 2px 8px; cursor: pointer; }

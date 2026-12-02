@@ -241,24 +241,29 @@ export class GameChart {
     const alpha = preview ? 'aa' : '';
     const W = selected ? 3 : 1; const hi = (c) => (selected ? '#ffffff' : c);
     if (d.type === 'hline') {
-      out.push({ line: this.s.candle.createPriceLine({ price: d.p1.price, color: hi(d.color || '#ffd43b') + alpha, lineWidth: W, lineStyle: preview ? 2 : 0, axisLabelVisible: true, title: selected ? '已選取' : '' }) });
+      out.push({ line: this.s.candle.createPriceLine({ price: d.p1.price, color: hi(d.color || '#ffd43b') + alpha, lineWidth: W, lineStyle: preview ? 2 : d.locked ? 1 : 0, axisLabelVisible: true, title: (d.locked ? '🔒' : '') + (selected ? '已選取' : '') }) });
     } else if (d.type === 'trend') {
       let i1 = this.idxOfTime(d.p1.t), i2 = this.idxOfTime(d.p2.t); let a = d.p1, b = d.p2;
       if (i2 < i1) { [i1, i2] = [i2, i1]; [a, b] = [b, a]; }
       if (i1 === i2) return;
       const slope = (b.price - a.price) / (i2 - i1);
       const last = this.bars.length - 1;
-      const ser = this.chart.addSeries(L.LineSeries, { priceFormat: PF, color: hi(d.color || '#4dabf7') + alpha, lineWidth: selected ? 4 : 2, lineStyle: preview ? 2 : 0, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false, pointMarkersVisible: true, pointMarkersRadius: 3, ...noScale }, 0);
+      const ser = this.chart.addSeries(L.LineSeries, { priceFormat: PF, color: hi(d.color || '#4dabf7') + alpha, lineWidth: selected ? 4 : 2, lineStyle: preview ? 2 : d.locked ? 1 : 0, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false, pointMarkersVisible: false, ...noScale }, 0);
       const pts = [{ time: this.dtime(i1), value: a.price }];
       if (i2 < last) pts.push({ time: this.dtime(i2), value: b.price });
       pts.push({ time: this.dtime(Math.max(i2, last)), value: a.price + slope * (Math.max(i2, last) - i1) });
       ser.setData(pts);
       out.push({ series: ser });
+      // 端點把手：選取（且沒鎖定）時放大，表示可以拖
+      const big = selected && !d.locked;
+      const hs = this.chart.addSeries(L.LineSeries, { priceFormat: PF, color: big ? '#ffffff' : (d.color || '#4dabf7') + alpha, lineVisible: false, pointMarkersVisible: true, pointMarkersRadius: big ? 7 : 3, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false, ...noScale }, 0);
+      hs.setData([{ time: this.dtime(i1), value: a.price }, { time: this.dtime(i2), value: b.price }]);
+      out.push({ series: hs });
     } else if (d.type === 'fib') {
       const LV = [[0, '#868e96'], [0.236, '#ff6b6b'], [0.382, '#ffa94d'], [0.5, '#ffd43b'], [0.618, '#51cf66'], [0.786, '#4dabf7'], [1, '#868e96']];
       for (const [r, col] of LV) {
         const price = d.p2.price + (d.p1.price - d.p2.price) * r;
-        out.push({ line: this.s.candle.createPriceLine({ price, color: (selected ? '#ffffff' : col) + alpha, lineWidth: W, lineStyle: r === 0 || r === 1 ? 0 : 2, axisLabelVisible: !preview || r === 0 || r === 1, title: `Fib ${r}` }) });
+        out.push({ line: this.s.candle.createPriceLine({ price, color: (selected ? '#ffffff' : col) + alpha, lineWidth: selected && !d.locked && (r === 0 || r === 1) ? 3 : W, lineStyle: r === 0 || r === 1 ? 0 : 2, axisLabelVisible: !preview || r === 0 || r === 1, title: `${d.locked && r === 0 ? '🔒' : ''}Fib ${r}` }) });
       }
     }
   }
@@ -268,21 +273,24 @@ export class GameChart {
     list.forEach((d, i) => this._draw(d, this.drawn, false, i === selected));
   }
   // 點擊位置附近的畫線把手：{ idx, part: 'p1' | 'p2' | 'body' }
-  hitHandle(list, x, y) {
+  hitHandle(list, x, y, idx) {
     const ts = this.chart.timeScale(); const py = (v) => this.s.candle.priceToCoordinate(v);
-    const idx = this.hitDrawing(list, x, y); if (idx < 0) return null;
-    const d = list[idx];
+    const d = list[idx]; if (!d || d.locked) return null;
     if (d.type === 'trend') {
+      // 兩個端點取比較近的那個
+      let best = null, bd = 24;
       for (const part of ['p1', 'p2']) {
         const xx = ts.logicalToCoordinate(this.idxOfTime(d[part].t)), yy = py(d[part].price);
-        if (xx != null && yy != null && Math.hypot(xx - x, yy - y) < 18) return { idx, part };
+        if (xx == null || yy == null) continue;
+        const dist = Math.hypot(xx - x, yy - y); if (dist < bd) { bd = dist; best = part; }
       }
+      if (best) return { idx, part: best };
     } else if (d.type === 'fib') {
       const y1 = py(d.p1.price), y2 = py(d.p2.price);
-      if (y1 != null && Math.abs(y1 - y) < 10) return { idx, part: 'p1' };
-      if (y2 != null && Math.abs(y2 - y) < 10) return { idx, part: 'p2' };
+      const d1 = y1 == null ? Infinity : Math.abs(y1 - y), d2 = y2 == null ? Infinity : Math.abs(y2 - y);
+      if (Math.min(d1, d2) < 12) return { idx, part: d1 <= d2 ? 'p1' : 'p2' };
     }
-    return { idx, part: 'body' };
+    return this.distTo(d, x, y) < 16 ? { idx, part: 'body' } : null;
   }
   // 像素 → 資料座標（K 棒索引、價格）
   dataAt(x, y) {
@@ -291,14 +299,15 @@ export class GameChart {
     return { i: Math.max(0, Math.min(this.bars.length - 1, Math.round(lg))), price };
   }
   // 拖曳畫線：拖線身整條移動，拖端點只移動那一端
-  enableDrag({ enabled, getList, magnet, onUpdate, onEnd }) {
+  enableDrag({ enabled, getList, getSel, magnet, onUpdate, onEnd }) {
     const el = this.el; const opt = { signal: this.ac.signal, capture: true };
     let drag = null, raf = 0, last = null;
     const rel = (e) => { const r = el.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
     el.addEventListener('pointerdown', (e) => {
       if (!enabled() || this.removed) return;
       const { x, y } = rel(e); if (y > this.chart.paneSize(0).height || x > this.chart.timeScale().width()) return;
-      const list = getList(); const h = this.hitHandle(list, x, y); if (!h) return;
+      // 只能拖「已選取」而且沒鎖定的線，避免平移圖表時誤動到線
+      const list = getList(); const h = this.hitHandle(list, x, y, getSel()); if (!h) return;
       const start = this.dataAt(x, y); if (!start) return;
       drag = { ...h, start, orig: JSON.parse(JSON.stringify(list[h.idx])), moved: false, x0: x, y0: y };
       el.style.cursor = 'grabbing';
@@ -341,9 +350,14 @@ export class GameChart {
 
   // 點擊位置附近的畫線（回傳索引，沒有則 -1）
   hitDrawing(list, x, y) {
-    const ts = this.chart.timeScale(); const py = (v) => this.s.candle.priceToCoordinate(v);
     let best = -1, bestD = 16;
-    list.forEach((d, idx) => {
+    list.forEach((d, idx) => { const dist = this.distTo(d, x, y); if (dist < bestD) { bestD = dist; best = idx; } });
+    return best;
+  }
+  // 游標到某條畫線的像素距離
+  distTo(d, x, y) {
+    const ts = this.chart.timeScale(); const py = (v) => this.s.candle.priceToCoordinate(v);
+    {
       let dist = Infinity;
       if (d.type === 'hline') { const yy = py(d.p1.price); if (yy != null) dist = Math.abs(yy - y); }
       else if (d.type === 'fib') {
@@ -351,16 +365,15 @@ export class GameChart {
       } else if (d.type === 'trend') {
         let i1 = this.idxOfTime(d.p1.t), i2 = this.idxOfTime(d.p2.t); let a = d.p1, b = d.p2;
         if (i2 < i1) { [i1, i2] = [i2, i1]; [a, b] = [b, a]; }
-        if (i1 === i2) return;
+        if (i1 === i2) return Infinity;
         const end = Math.max(i2, this.bars.length - 1); const slope = (b.price - a.price) / (i2 - i1);
         const x1 = ts.logicalToCoordinate(i1), y1 = py(a.price), x2 = ts.logicalToCoordinate(end), y2 = py(a.price + slope * (end - i1));
-        if ([x1, y1, x2, y2].some((v) => v == null)) return;
+        if ([x1, y1, x2, y2].some((v) => v == null)) return Infinity;
         const dx = x2 - x1, dy = y2 - y1; const tt = Math.max(0, Math.min(1, ((x - x1) * dx + (y - y1) * dy) / (dx * dx + dy * dy || 1)));
         dist = Math.hypot(x - (x1 + tt * dx), y - (y1 + tt * dy));
       }
-      if (dist < bestD) { bestD = dist; best = idx; }
-    });
-    return best;
+      return dist;
+    }
   }
   // 畫線預覽（跟著游標移動）
   setPreview(d) {

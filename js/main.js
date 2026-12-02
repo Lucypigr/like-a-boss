@@ -581,6 +581,7 @@ function rebuildChart() {
   chart.enableDrag({
     enabled: () => !game.tool,
     getList: () => game.drawings[game.sel],
+    getSel: () => game.selDraw,
     magnet: () => settings.magnet,
     onUpdate: (idx, d) => { const list = game.drawings[game.sel]; list[idx] = d; game.selDraw = idx; chart.setDrawings(list, idx); },
     onEnd: (idx, moved, part) => { if (!moved) return; game.selDraw = idx; renderDrawCount(); toast(part === 'body' ? '✋ 已移動整條線' : '✋ 已移動端點', ''); },
@@ -623,7 +624,15 @@ function onChartClick(param) {
 }
 function onChartMove(param) {
   const g = game; if (!g) return;
-  if (!g.tool) { const h = param.paneIndex === 0 ? chart.hitHandle(g.drawings[g.sel], param.point.x, param.point.y) : null; $('#chart').style.cursor = h ? (h.part === 'body' ? 'move' : 'grab') : ''; return; }
+  if (!g.tool) {
+    const list = g.drawings[g.sel]; let cur = '';
+    if (param.paneIndex === 0) {
+      const h = chart.hitHandle(list, param.point.x, param.point.y, g.selDraw);
+      if (h) cur = h.part === 'body' ? 'move' : 'grab';
+      else if (chart.hitDrawing(list, param.point.x, param.point.y) >= 0) cur = 'pointer';
+    }
+    $('#chart').style.cursor = cur; return;
+  }
   const pt = chart.pointFromClick(param, settings.magnet); if (!pt || pt.wrongPane) return;
   if (g.tool === 'hline') chart.setPreview({ type: 'hline', p1: pt });
   else if (g.drawP1) chart.setPreview({ type: g.tool, p1: g.drawP1, p2: pt });
@@ -633,13 +642,19 @@ function renderDrawCount() {
   const g = game; const list = g.drawings[g.sel]; const n = list.length;
   $('#draw-undo').disabled = !n; $('#draw-clear').disabled = !n;
   const el = $('#draw-list'); el.hidden = !n;
-  el.innerHTML = n ? `<span class="dl-title">我的畫線</span>` + list.map((d, i) => `<span class="dl ${i === g.selDraw ? 'on' : ''}" data-i="${i}">${i + 1}. ${DRAW_NAME[d.type]} ${d.type === 'hline' ? priceFmt(d.p1.price) : `${priceFmt(d.p1.price)}→${priceFmt(d.p2.price)}`}<button data-del="${i}" aria-label="刪除">✕</button></span>`).join('') : '';
-  $('#draw-sel').hidden = g.selDraw < 0;
+  const allLocked = n && list.every((d) => d.locked);
+  el.innerHTML = n ? `<span class="dl-title">我的畫線</span><button class="dl-lockall" id="draw-lockall">${allLocked ? '🔓 全部解鎖' : '🔒 全部鎖定'}</button>` + list.map((d, i) => `<span class="dl ${i === g.selDraw ? 'on' : ''} ${d.locked ? 'locked' : ''}" data-i="${i}">${i + 1}. ${DRAW_NAME[d.type]} ${d.type === 'hline' ? priceFmt(d.p1.price) : `${priceFmt(d.p1.price)}→${priceFmt(d.p2.price)}`}<button data-lock="${i}" aria-label="${d.locked ? '解鎖' : '鎖定'}" title="${d.locked ? '已鎖定，點一下解鎖' : '點一下鎖定（固定住不能拖）'}">${d.locked ? '🔒' : '🔓'}</button><button data-del="${i}" aria-label="刪除">✕</button></span>`).join('') : '';
+  const sd = list[g.selDraw];
+  $('#draw-sel').hidden = !sd;
+  if (sd) $('#draw-lock').textContent = sd.locked ? '🔓 解鎖' : '🔒 鎖定';
 }
 function selectDrawing(i) {
   const g = game; g.selDraw = i;
   chart.setDrawings(g.drawings[g.sel], i); renderDrawCount();
-  if (i >= 0) { sfx('click'); toast(`已選取「${DRAW_NAME[g.drawings[g.sel][i].type]}」，可以按「🗑 刪除這條線」`, ''); }
+  if (i >= 0) {
+    sfx('click'); const d = g.drawings[g.sel][i];
+    toast(d.locked ? '🔒 已鎖定，要移動請先解鎖' : d.type === 'trend' ? '拖白點＝只動一端・拖線身＝整條移動' : d.type === 'fib' ? '拖 0／1 線＝只動一端・拖中間＝整組移動' : '上下拖可以移動這條線', '');
+  }
 }
 function deleteDrawing(i) {
   const g = game; g.drawings[g.sel].splice(i, 1); g.selDraw = -1;
@@ -647,9 +662,22 @@ function deleteDrawing(i) {
 }
 $('#draw-list').addEventListener('click', (e) => {
   const del = e.target.closest('button[data-del]'); if (del) { deleteDrawing(+del.dataset.del); return; }
+  const lk = e.target.closest('button[data-lock]'); if (lk) { toggleLock(+lk.dataset.lock); return; }
+  if (e.target.closest('#draw-lockall')) {
+    const list = game.drawings[game.sel]; const lock = !list.every((d) => d.locked);
+    list.forEach((_, i) => toggleLock(i, lock)); toast(lock ? '🔒 這檔的畫線全部鎖定' : '🔓 已全部解鎖', ''); return;
+  }
   const c = e.target.closest('.dl'); if (c) selectDrawing(+c.dataset.i === game.selDraw ? -1 : +c.dataset.i);
 });
-$('#draw-sel').addEventListener('click', () => { if (game.selDraw >= 0) deleteDrawing(game.selDraw); });
+$('#draw-del').addEventListener('click', () => { if (game.selDraw >= 0) deleteDrawing(game.selDraw); });
+$('#draw-lock').addEventListener('click', () => { if (game.selDraw >= 0) toggleLock(game.selDraw); });
+// 鎖定：固定住的線不能被拖動（還是可以選取、刪除）
+function toggleLock(i, force) {
+  const g = game; const d = g.drawings[g.sel][i]; if (!d) return;
+  d.locked = force ?? !d.locked;
+  chart.setDrawings(g.drawings[g.sel], g.selDraw); renderDrawCount(); sfx('click');
+  if (force == null) toast(d.locked ? `🔒 已鎖定這條${DRAW_NAME[d.type]}，不會再被拖動` : `🔓 已解鎖，可以拖動了`, '');
+}
 $('#draw-chips').addEventListener('click', (e) => {
   const c = e.target.closest('.chip'); if (!c || !game) return;
   const t = c.dataset.draw; sfx('click');

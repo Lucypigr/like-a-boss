@@ -188,12 +188,15 @@
             <button data-sub="dmi" class="chip">DMI</button>
           </div>
           <div class="chips draw-chips" id="draw-chips">
-            <button data-draw="hline" class="chip" title="水平線：點一下">➖ 水平線</button>
             <button data-draw="trend" class="chip" title="趨勢線：點兩下">📐 趨勢線</button>
-            <button data-draw="fib" class="chip" title="斐波那契：先點起點，再點終點">🌀 斐波那契</button>
+            <button data-draw="hline" class="chip" title="水平線：點一下">➖ 水平線</button>
+            <button data-draw="long" class="chip" title="多單部位：看盈虧比">🟩 多單</button>
+            <button data-draw="short" class="chip" title="空單部位：看盈虧比">🟥 空單</button>
+            <button data-draw="more" class="chip" id="draw-more" title="更多畫線工具">✏️ 更多工具 ▾</button>
             <button data-draw="magnet" class="chip on" title="磁鐵：吸到 K 線開高低收">🧲</button>
             <button data-draw="undo" class="chip" id="draw-undo" title="刪除上一條線">↶</button>
             <button data-draw="clear" class="chip" id="draw-clear" title="清除這檔的畫線">🗑</button>
+            <button data-draw="max" class="chip chip-max" title="放大圖表">⛶ 放大</button>
           </div>
           <button class="chip chip-help" id="btn-params">⚙️ 參數</button>
           <button class="chip chip-help" id="btn-ind-help">❓ 這是什麼</button>
@@ -204,6 +207,9 @@
           <div id="chart"></div>
           <div class="legend" id="legend"></div>
           <div class="toast-zone" id="toast-zone"></div>
+          <button class="chart-max-btn" id="btn-max" title="放大圖表">⛶ 放大</button>
+          <div class="draw-palette" id="draw-palette" hidden></div>
+          <div class="max-bar" id="max-bar" hidden><span id="mx-info"></span><button id="mx-play">▶ 開始</button><button id="mx-skip" title="下一根">⏭</button><button id="mx-exit">🗗 縮小</button></div>
           <div class="draw-sel" id="draw-sel" hidden><button id="draw-lock">🔒 鎖定</button><button id="draw-del">🗑 刪除</button></div>
         </div>
         <div class="helper" id="helper">

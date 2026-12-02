@@ -2,6 +2,7 @@ import { loadManifest, getRows, toCandles, coverage, tfAvailable, tzOffsetFn, cl
 import { computeAll, computeDisplay, readDisplaySignals, PRESETS, DEFAULT_PRESET_BY_MARKET, normalizeParams } from './indicators.js';
 import { Account, AI_TRADERS, AI_LEVELS, readChart, rng, feeModel, MMR } from './traders.js';
 import { GameChart, priceFmt, volFmt, fmtLocal, COLORS } from './chart.js';
+import { TOOLS, TOOL_GROUPS } from './drawings.js';
 import { LESSONS, lessonHTML } from './lessons.js';
 import { sfx, setSound } from './sound.js';
 
@@ -587,6 +588,8 @@ function rebuildChart() {
     onEnd: (idx, moved, part) => { if (!moved) return; game.selDraw = idx; renderDrawCount(); toast(part === 'body' ? '✋ 已移動整條線' : '✋ 已移動端點', ''); },
   });
   chart.setMagnet(!!g.tool && settings.magnet);
+  // 部位工具試算：以目前資產 × 槓桿
+  chart.setPosInfo(() => ({ notional: Math.max(0, game.me.equity(prices())) * (game.margin ? game.lev : 1), money: (v) => game.cur + moneyF(v) }));
   g.selDraw = -1; chart.setDrawings(g.drawings[g.sel]); g.drawLen = v.bars.length; renderDrawCount();
   $('#draw-chips .chip[data-draw=magnet]').classList.toggle('on', settings.magnet);
   updateMarkers();
@@ -594,16 +597,30 @@ function rebuildChart() {
 }
 
 // ---------- 畫線 ----------
-const DRAW_TIP = { hline: '點一下圖表放水平線', trend: '點第一個點', trend2: '再點第二個點', fib: '點起點（例如波段低點）', fib2: '再點終點（例如波段高點）' };
+// 工具清單在 drawings.js（參考 TradingView：趨勢線、線段、延長線、水平線／射線、垂直線、平行通道、矩形、斐波那契、價格測量、多空部位）
+const QUICK_TOOLS = ['trend', 'hline', 'long', 'short'];
+function toolTip(t, k) { return `${TOOLS[t].icon} ${TOOLS[t].name}：${TOOLS[t].tip[k] || ''}`; }
 function setTool(t) {
-  const g = game; g.tool = t; g.drawP1 = null;
+  const g = game; g.tool = t; g.drawPts = [];
   $$('#draw-chips .chip[data-draw]').forEach((c) => c.classList.toggle('on', c.dataset.draw === t || (c.dataset.draw === 'magnet' && settings.magnet)));
+  const more = $('#draw-more'); const inQuick = QUICK_TOOLS.includes(t);
+  more.classList.toggle('on', !!t && !inQuick);
+  more.textContent = t && !inQuick ? `${TOOLS[t].icon} ${TOOLS[t].name} ▾` : '✏️ 更多工具 ▾';
+  $('#draw-palette').hidden = true;
   $('.chart-box').classList.toggle('drawing', !!t);
   if (chart) { chart.setPreview(null); chart.setMagnet(!!t && settings.magnet); }
   let tip = $('#draw-tip');
   if (!t) { tip?.remove(); return; }
   if (!tip) { tip = document.createElement('div'); tip.id = 'draw-tip'; tip.className = 'draw-tip'; $('.chart-box').appendChild(tip); }
-  tip.textContent = DRAW_TIP[t] + (settings.magnet ? '（🧲 會吸到 K 線開高低收）' : '');
+  tip.textContent = toolTip(t, 0) + (settings.magnet ? '（🧲 會吸到開高低收）' : '');
+}
+// 用目前點到的點＋游標位置組出一條（預覽中的）線
+function buildDrawing(type, pts) {
+  if (type === 'long' || type === 'short') return chart.makePosition(type, pts[0]);
+  const d = { type, p1: pts[0] };
+  if (TOOLS[type].pts >= 2) d.p2 = pts[1] || pts[0];
+  if (TOOLS[type].pts >= 3) d.p3 = pts[2] || d.p2;
+  return d;
 }
 function onChartClick(param) {
   const g = game; if (!g) return;
@@ -615,12 +632,18 @@ function onChartClick(param) {
   }
   const pt = chart.pointFromClick(param, settings.magnet); if (!pt) return;
   if (pt.wrongPane) { toast('請點在上方 K 線區域畫線', ''); return; }
-  const list = g.drawings[g.sel];
+  const T = TOOLS[g.tool]; const list = g.drawings[g.sel];
   const snapTxt = pt.snap ? `（吸到${pt.snap} ${priceFmt(pt.price)}）` : '';
-  if (g.tool === 'hline') { list.push({ type: 'hline', p1: pt }); setTool(null); toast(`➖ 水平線 ${priceFmt(pt.price)}${snapTxt}`, ''); }
-  else if (!g.drawP1) { g.drawP1 = pt; $('#draw-tip').textContent = DRAW_TIP[g.tool + '2'] + snapTxt; sfx('click'); return; }
-  else { list.push({ type: g.tool, p1: g.drawP1, p2: pt }); setTool(null); }
-  sfx('click'); g.selDraw = -1; chart.setDrawings(list); renderDrawCount();
+  g.drawPts.push({ t: pt.t, price: pt.price });
+  if (g.drawPts.length < T.pts) { $('#draw-tip').textContent = toolTip(g.tool, g.drawPts.length) + snapTxt; sfx('click'); return; }
+  const d = buildDrawing(g.tool, g.drawPts);
+  if (d.p2 && d.type !== 'channel' && d.p2.t === d.p1.t && d.p2.price === d.p1.price) { g.drawPts.pop(); toast('兩個點太近了，換個位置再點一次', ''); return; }
+  list.push(d);
+  const type = g.tool; setTool(null);
+  sfx('click');
+  // 部位工具畫好直接選取，方便馬上拖動調整目標／停損
+  if (type === 'long' || type === 'short') { selectDrawing(list.length - 1, true); toast(`${TOOLS[type].icon} 已放好${TOOLS[type].name}：拖綠色上緣調目標、紅色下緣調停損、右邊調時間`, ''); }
+  else { g.selDraw = -1; chart.setDrawings(list); renderDrawCount(); toast(`${TOOLS[type].icon} 已畫好${TOOLS[type].name}${snapTxt}`, ''); }
 }
 function onChartMove(param) {
   const g = game; if (!g) return;
@@ -634,26 +657,44 @@ function onChartMove(param) {
     $('#chart').style.cursor = cur; return;
   }
   const pt = chart.pointFromClick(param, settings.magnet); if (!pt || pt.wrongPane) return;
-  if (g.tool === 'hline') chart.setPreview({ type: 'hline', p1: pt });
-  else if (g.drawP1) chart.setPreview({ type: g.tool, p1: g.drawP1, p2: pt });
+  const T = TOOLS[g.tool];
+  if (T.pts === 1 || g.drawPts.length) chart.setPreview(buildDrawing(g.tool, [...g.drawPts, { t: pt.t, price: pt.price }]));
 }
-const DRAW_NAME = { hline: '水平線', trend: '趨勢線', fib: '斐波那契' };
+const DRAW_NAME = Object.fromEntries(Object.entries(TOOLS).map(([k, v]) => [k, v.name]));
+function drawLabel(d) {
+  const f = priceFmt;
+  if (d.type === 'long' || d.type === 'short') {
+    const s = d.type === 'long' ? 1 : -1; const rw = s * (d.tp - d.p1.price), rk = s * (d.p1.price - d.p2.price);
+    return `${DRAW_NAME[d.type]} ${f(d.p1.price)}・盈虧比 ${rw > 0 && rk > 0 ? (rw / rk).toFixed(2) : '—'}`;
+  }
+  if (d.type === 'vline') return DRAW_NAME[d.type];
+  if (!d.p2) return `${DRAW_NAME[d.type]} ${f(d.p1.price)}`;
+  if (d.type === 'range') { const p = (d.p2.price / d.p1.price - 1) * 100; return `${DRAW_NAME[d.type]} ${p >= 0 ? '+' : ''}${p.toFixed(2)}%`; }
+  return `${DRAW_NAME[d.type] || d.type} ${f(d.p1.price)}→${f(d.p2.price)}`;
+}
 function renderDrawCount() {
   const g = game; const list = g.drawings[g.sel]; const n = list.length;
   $('#draw-undo').disabled = !n; $('#draw-clear').disabled = !n;
   const el = $('#draw-list'); el.hidden = !n;
   const allLocked = n && list.every((d) => d.locked);
-  el.innerHTML = n ? `<span class="dl-title">我的畫線</span><button class="dl-lockall" id="draw-lockall">${allLocked ? '🔓 全部解鎖' : '🔒 全部鎖定'}</button>` + list.map((d, i) => `<span class="dl ${i === g.selDraw ? 'on' : ''} ${d.locked ? 'locked' : ''}" data-i="${i}">${i + 1}. ${DRAW_NAME[d.type]} ${d.type === 'hline' ? priceFmt(d.p1.price) : `${priceFmt(d.p1.price)}→${priceFmt(d.p2.price)}`}<button data-lock="${i}" aria-label="${d.locked ? '解鎖' : '鎖定'}" title="${d.locked ? '已鎖定，點一下解鎖' : '點一下鎖定（固定住不能拖）'}">${d.locked ? '🔒' : '🔓'}</button><button data-del="${i}" aria-label="刪除">✕</button></span>`).join('') : '';
+  el.innerHTML = n ? `<span class="dl-title">我的畫線</span><button class="dl-lockall" id="draw-lockall">${allLocked ? '🔓 全部解鎖' : '🔒 全部鎖定'}</button>` + list.map((d, i) => `<span class="dl ${i === g.selDraw ? 'on' : ''} ${d.locked ? 'locked' : ''}" data-i="${i}">${i + 1}. ${drawLabel(d)}<button data-lock="${i}" aria-label="${d.locked ? '解鎖' : '鎖定'}" title="${d.locked ? '已鎖定，點一下解鎖' : '點一下鎖定（固定住不能拖）'}">${d.locked ? '🔒' : '🔓'}</button><button data-del="${i}" aria-label="刪除">✕</button></span>`).join('') : '';
   const sd = list[g.selDraw];
   $('#draw-sel').hidden = !sd;
   if (sd) $('#draw-lock').textContent = sd.locked ? '🔓 解鎖' : '🔒 鎖定';
 }
-function selectDrawing(i) {
+const DRAG_TIP = {
+  trend: '拖白點＝只動一端・拖線身＝整條移動', seg: '拖白點＝只動一端・拖線身＝整條移動', xline: '拖白點＝只動一端・拖線身＝整條移動',
+  hline: '上下拖可以移動這條線', hray: '拖白點或線身移動', vline: '左右拖可以移動這條線',
+  channel: '拖兩端白點改方向、中間白點改寬度・拖通道內整個移動', rect: '拖四個角改大小・拖中間整個移動',
+  fib: '拖白點改起訖・拖線身整組移動', range: '拖白點改起訖・拖中間整個移動',
+  long: '拖綠色上緣＝目標、紅色下緣＝停損、左邊＝進場、右邊＝時間', short: '拖綠色下緣＝目標、紅色上緣＝停損、左邊＝進場、右邊＝時間',
+};
+function selectDrawing(i, quiet) {
   const g = game; g.selDraw = i;
   chart.setDrawings(g.drawings[g.sel], i); renderDrawCount();
-  if (i >= 0) {
+  if (i >= 0 && !quiet) {
     sfx('click'); const d = g.drawings[g.sel][i];
-    toast(d.locked ? '🔒 已鎖定，要移動請先解鎖' : d.type === 'trend' ? '拖白點＝只動一端・拖線身＝整條移動' : d.type === 'fib' ? '拖 0／1 線＝只動一端・拖中間＝整組移動' : '上下拖可以移動這條線', '');
+    toast(d.locked ? '🔒 已鎖定，要移動請先解鎖' : DRAG_TIP[d.type] || '拖動可以移動', '');
   }
 }
 function deleteDrawing(i) {
@@ -678,14 +719,43 @@ function toggleLock(i, force) {
   chart.setDrawings(g.drawings[g.sel], g.selDraw); renderDrawCount(); sfx('click');
   if (force == null) toast(d.locked ? `🔒 已鎖定這條${DRAW_NAME[d.type]}，不會再被拖動` : `🔓 已解鎖，可以拖動了`, '');
 }
+// 工具面板（像 TradingView 左邊的畫線工具列）
+function renderPalette() {
+  $('#draw-palette').innerHTML = `<div class="dp-head"><b>✏️ 畫線工具</b><button class="mini" id="dp-close">✕</button></div>` +
+    TOOL_GROUPS.map(([name, ids]) => `<div class="dp-group"><small>${name}</small><div class="dp-grid">${ids.map((t) => `<button class="dp-tool ${game?.tool === t ? 'on' : ''}" data-tool="${t}"><span>${TOOLS[t].icon}</span>${TOOLS[t].name}</button>`).join('')}</div></div>`).join('');
+}
+$('#draw-palette').addEventListener('click', (e) => {
+  if (e.target.closest('#dp-close')) { $('#draw-palette').hidden = true; return; }
+  const b = e.target.closest('.dp-tool'); if (!b || !game) return;
+  sfx('click'); setTool(b.dataset.tool);
+});
 $('#draw-chips').addEventListener('click', (e) => {
   const c = e.target.closest('.chip'); if (!c || !game) return;
   const t = c.dataset.draw; sfx('click');
+  if (t === 'more') { const p = $('#draw-palette'); if (p.hidden) renderPalette(); p.hidden = !p.hidden; return; }
   if (t === 'clear') { game.drawings[game.sel] = []; game.selDraw = -1; chart.setDrawings([]); setTool(null); renderDrawCount(); toast('🗑 已清除這檔的畫線', ''); return; }
   if (t === 'undo') { game.drawings[game.sel].pop(); game.selDraw = -1; chart.setDrawings(game.drawings[game.sel]); renderDrawCount(); toast('↶ 已刪除上一條線', ''); return; }
   if (t === 'magnet') { settings.magnet = !settings.magnet; saveSettings(); c.classList.toggle('on', settings.magnet); chart.setMagnet(!!game.tool && settings.magnet); toast(settings.magnet ? '🧲 磁鐵開啟：畫線會吸到 K 線的開高低收' : '磁鐵關閉：可以畫在任意位置', ''); return; }
+  if (t === 'max') { setChartMax(!document.body.classList.contains('chart-max')); return; }
   setTool(game.tool === t ? null : t);
 });
+// 圖表放大（全螢幕看盤＋畫線）
+function setChartMax(on) {
+  document.body.classList.toggle('chart-max', on);
+  $('#draw-chips .chip[data-draw=max]').textContent = on ? '🗗 縮小' : '⛶ 放大';
+  $('#max-bar').hidden = !on;
+  renderMaxBar();
+  if (on) toast('⛶ 放大看盤：雙指或滾輪縮放 K 線，拖曳左右移動；按「🗗 縮小」或 Esc 回去', '');
+}
+function renderMaxBar() {
+  const g = game; if (!g || $('#max-bar').hidden) return;
+  $('#mx-play').textContent = g.speed === 'bar' ? '▶ 下一根' : g.playing ? '⏸ 暫停' : '▶ 開始';
+  $('#mx-info').innerHTML = `${esc($('#hud-round').textContent)}・${esc($('#hud-total').textContent)}　<b>${esc($('#hud-equity').textContent)}</b> <span class="${$('#hud-ret').className}">${esc($('#hud-ret').textContent)}</span>`;
+}
+$('#mx-play').addEventListener('click', () => { togglePlay(); renderMaxBar(); });
+$('#mx-skip').addEventListener('click', () => { skipNext(); renderMaxBar(); });
+$('#mx-exit').addEventListener('click', () => setChartMax(false));
+$('#btn-max').addEventListener('click', () => { sfx('click'); setChartMax(true); });
 
 function renderTfChips() {
   const g = game; const list = tfList(g.sel);
@@ -921,7 +991,7 @@ function renderSpeed() {
   const bar = game.speed === 'bar';
   $('#btn-play').innerHTML = bar ? `<span>▶</span><small>下一根 ${TF[game.tf].label}</small>` : game.playing ? '<span>⏸</span><small>暫停</small>' : '<span>▶</span><small>開始</small>';
   $('#btn-play').classList.toggle('on', game.playing);
-  renderSpeedEta();
+  renderSpeedEta(); renderMaxBar();
 }
 function play() {
   const g = game; if (!g || g.over || g.playing) return;
@@ -1031,7 +1101,7 @@ function refresh() {
   const g = game; if (!chart) return;
   const v = computeView();
   chart.updateTail(v.bars, v.disp, v.ind);
-  if (v.bars.length !== g.drawLen && g.drawings[g.sel].some((d) => d.type === 'trend')) { chart.setDrawings(g.drawings[g.sel], g.selDraw); }
+  if (v.bars.length !== g.drawLen && g.drawings[g.sel].length) chart.setDrawings(g.drawings[g.sel], g.selDraw);
   g.drawLen = v.bars.length;
   renderAll();
 }
@@ -1254,6 +1324,7 @@ function renderAll() {
   $('#hud-bar').style.width = `${((g.T - g.ws) / (g.we - g.ws)) * 100}%`;
   const eq = g.me.equity(p); const ret = eq / g.cash - 1;
   $('#hud-equity').textContent = g.cur + money(eq);
+  queueMicrotask(renderMaxBar);
   const rEl = $('#hud-ret'); rEl.textContent = pct(ret); rEl.className = 'ret ' + (ret >= 0 ? 'pos' : 'neg');
 
   // 目前標的的部位
@@ -1503,6 +1574,8 @@ document.addEventListener('keydown', (e) => {
   if (e.target.matches('input, textarea')) return;
   const k = e.key.toLowerCase();
   if (k === 'escape' && game.tool) { setTool(null); return; }
+  if (k === 'escape' && !$('#draw-palette').hidden) { $('#draw-palette').hidden = true; return; }
+  if (k === 'escape' && document.body.classList.contains('chart-max')) { setChartMax(false); return; }
   if ((k === 'delete' || k === 'backspace') && game.selDraw >= 0) { e.preventDefault(); deleteDrawing(game.selDraw); return; }
   if (k === ' ') { e.preventDefault(); togglePlay(); }
   else if (k === 'arrowright' || k === 'n') { e.preventDefault(); skipNext(); }

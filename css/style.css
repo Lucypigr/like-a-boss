@@ -724,3 +724,37 @@ small { font-weight: 500; }
 #draw-del { background: #ff6b6b; }
 .dl.locked { border-style: dashed; color: var(--muted); }
 .dl-lockall { border: 1px solid var(--line); background: #0f1738; color: var(--text); border-radius: 8px; font-size: 11px; padding: 2px 8px; cursor: pointer; }
+
+/* 畫線工具面板 */
+.draw-palette { position: absolute; left: 8px; top: 8px; z-index: 9; width: min(340px, calc(100% - 16px)); max-height: calc(100% - 16px); overflow-y: auto; background: rgba(13, 20, 49, .97); border: 2px solid var(--accent); border-radius: 14px; padding: 10px; box-shadow: 0 10px 30px rgba(0, 0, 0, .5); }
+.dp-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.dp-group small { display: block; color: var(--muted); font-size: 11px; margin: 6px 0 4px; }
+.dp-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.dp-tool { display: flex; flex-direction: column; align-items: center; gap: 2px; border: 1px solid var(--line); background: #0f1738; color: var(--text); border-radius: 10px; padding: 7px 4px; font: inherit; font-size: 12px; cursor: pointer; }
+.dp-tool span { font-size: 18px; line-height: 1.1; }
+.dp-tool:hover { border-color: var(--accent); }
+.dp-tool.on { border-color: var(--gold); background: #3a2f10; }
+#draw-more.on { background: var(--gold); color: #3a2400; }
+/* 放大看盤 */
+.max-bar { position: absolute; right: 70px; bottom: 34px; z-index: 7; display: flex; gap: 6px; align-items: center; background: rgba(13, 20, 49, .9); border: 1px solid var(--line); border-radius: 99px; padding: 4px 6px 4px 12px; font-size: 12px; }
+.max-bar button { border: 0; border-radius: 99px; background: var(--accent); color: #fff; font: inherit; font-weight: 700; padding: 5px 12px; cursor: pointer; }
+.max-bar #mx-exit { background: #3d4766; }
+#mx-info { color: var(--muted); white-space: nowrap; }
+#mx-info b { color: var(--text); }
+body.chart-max { overflow: hidden; }
+body.chart-max .chart-col { position: fixed; inset: 0; z-index: 40; background: var(--bg, #070b1f); padding: 8px; display: flex !important; flex-direction: column; gap: 6px; margin: 0; max-width: none; width: auto; height: auto; }
+body.chart-max .chart-box { flex: 1 1 auto !important; height: auto !important; min-height: 0 !important; }
+body.chart-max .helper { display: none !important; }
+@media (max-width: 560px) {
+  .max-bar { right: 8px; left: 8px; bottom: 30px; justify-content: flex-end; }
+  #mx-info { margin-right: auto; overflow: hidden; text-overflow: ellipsis; }
+  .dp-grid { grid-template-columns: repeat(3, 1fr); }
+}
+.draw-list { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; padding-bottom: 2px; }
+.draw-list > * { flex: none; white-space: nowrap; }
+@media (max-width: 560px) { .tool-scroll .chips { max-width: none; overflow: visible; } }
+/* 圖表右上角的放大按鈕 */
+.chart-max-btn { position: absolute; right: 74px; top: 6px; z-index: 6; border: 1px solid var(--line); background: rgba(13, 20, 49, .85); color: var(--text); border-radius: 8px; font-size: 13px; padding: 3px 8px; cursor: pointer; }
+body.chart-max .chart-max-btn { display: none; }
+.max-bar button { white-space: nowrap; flex: none; }
+@media (max-width: 560px) { .max-bar { font-size: 11px; padding-left: 10px; } .max-bar button { padding: 5px 10px; } }
